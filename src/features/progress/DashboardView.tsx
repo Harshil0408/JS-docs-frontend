@@ -7,8 +7,10 @@ import {
   Bookmark,
   CheckCircle2,
   Flame,
+  Hammer,
   Layers,
   RefreshCw,
+  Sparkles,
   Terminal,
   Trophy,
 } from 'lucide-react';
@@ -16,14 +18,22 @@ import { AppShell } from '@/components/layout/AppShell';
 import { Badge } from '@/components/ui/badge';
 import { WEEK_1 } from '@/config/weeks/week-1';
 import { getAllTopics, getTopicById, getTopicHref } from '@/config/curriculum';
+import { WEEK_1_REAL_WORLD_PROJECTS } from '@/content/week-1/real-world-projects';
 import { calculateLearningStreak } from '@/lib/utils/streak';
-import { getChallengeDifficultyStats } from '@/features/revision/lib/revision-scheduler';
+import {
+  getChallengeDifficultyStats,
+  getRevisionCandidates,
+} from '@/features/revision/lib/revision-scheduler';
 import { useLearningStore } from '@/stores/useLearningStore';
 import { cn } from '@/lib/utils/cn';
 
 export function DashboardView() {
   const topicProgress = useLearningStore((s) => s.topicProgress);
   const challengeAttempts = useLearningStore((s) => s.challengeAttempts);
+  const practiceSessions = useLearningStore((s) => s.practiceSessions);
+  const questionHistory = useLearningStore((s) => s.questionHistory);
+  const revisionSchedule = useLearningStore((s) => s.revisionSchedule);
+  const realWorldProgress = useLearningStore((s) => s.realWorldProgress);
   const activeDays = useLearningStore((s) => s.activeDays);
   const lastVisitedTopicId = useLearningStore((s) => s.lastVisitedTopicId);
   const hydrated = useLearningStore((s) => s.hydrated);
@@ -57,6 +67,32 @@ export function DashboardView() {
     const difficultyBreakdown = getChallengeDifficultyStats(challengeAttempts);
 
     const streak = calculateLearningStreak(activeDays);
+    const totalPracticeSessions = practiceSessions.length;
+    const avgPracticePct =
+      totalPracticeSessions > 0
+        ? Math.round(
+            practiceSessions.reduce((acc, s) => acc + s.percentage, 0) /
+              totalPracticeSessions
+          )
+        : null;
+    const weakConcepts = Array.from(
+      new Set(
+        Object.values(questionHistory)
+          .filter((q) => !q.lastCorrect)
+          .map((q) => q.conceptTag)
+      )
+    );
+    const solvedProjects = WEEK_1_REAL_WORLD_PROJECTS.filter(
+      (p) => realWorldProgress[p.id]?.solved
+    ).length;
+    const dueRevisionCount = getRevisionCandidates({
+      topics: allTopics,
+      topicProgress,
+      challengeAttempts,
+      practiceSessions,
+      questionHistory,
+      revisionSchedule,
+    }).filter((c) => c.reason !== 'mastered').length;
 
     return {
       totalTopics: allTopics.length,
@@ -68,8 +104,22 @@ export function DashboardView() {
       totalChallenges,
       difficultyBreakdown,
       streak,
+      totalPracticeSessions,
+      avgPracticePct,
+      weakConcepts,
+      solvedProjects,
+      dueRevisionCount,
     };
-  }, [activeDays, allTopics, challengeAttempts, topicProgress]);
+  }, [
+    activeDays,
+    allTopics,
+    challengeAttempts,
+    practiceSessions,
+    questionHistory,
+    realWorldProgress,
+    revisionSchedule,
+    topicProgress,
+  ]);
 
   const resumeTopic = useMemo(() => {
     if (lastVisitedTopicId) {
@@ -180,6 +230,74 @@ export function DashboardView() {
             </p>
           </div>
         </section>
+
+        {/* Practice & Spaced-Repetition Snapshot */}
+        {hydrated &&
+        (metrics.totalPracticeSessions > 0 ||
+          metrics.solvedProjects > 0 ||
+          metrics.dueRevisionCount > 0) ? (
+          <section
+            aria-label="Practice & Revision Telemetry"
+            className="grid gap-3 md:grid-cols-3"
+          >
+            <div className="rounded-md border border-border bg-surface p-3.5 space-y-1.5">
+              <div className="flex items-center justify-between text-xs font-semibold text-foreground">
+                <span className="flex items-center gap-1.5">
+                  <Sparkles className="h-3.5 w-3.5 text-accent" />
+                  <span>Practice Mastery</span>
+                </span>
+                <span className="font-mono text-xs text-accent">
+                  {metrics.avgPracticePct !== null ? `${metrics.avgPracticePct}% avg` : '—'}
+                </span>
+              </div>
+              <p className="text-[11px] text-muted-foreground">
+                {metrics.totalPracticeSessions} randomized 5-question{' '}
+                {metrics.totalPracticeSessions === 1 ? 'session' : 'sessions'} logged.
+              </p>
+              {metrics.weakConcepts.length > 0 ? (
+                <p className="truncate font-mono text-[10px] text-amber-600 dark:text-amber-400">
+                  Focus areas: {metrics.weakConcepts.slice(0, 3).join(', ')}
+                </p>
+              ) : null}
+            </div>
+
+            <Link
+              href="/revision"
+              className="rounded-md border border-border bg-surface p-3.5 space-y-1.5 transition-colors hover:border-accent/50"
+            >
+              <div className="flex items-center justify-between text-xs font-semibold text-foreground">
+                <span className="flex items-center gap-1.5">
+                  <RefreshCw className="h-3.5 w-3.5 text-amber-500" />
+                  <span>Spaced-Repetition Due</span>
+                </span>
+                <Badge variant={metrics.dueRevisionCount > 0 ? 'warning' : 'success'}>
+                  {metrics.dueRevisionCount} due
+                </Badge>
+              </div>
+              <p className="text-[11px] text-muted-foreground">
+                Active recall drills ordered by missed concepts and schedule (1d → 3d → 7d → 14d) →
+              </p>
+            </Link>
+
+            <Link
+              href="/projects"
+              className="rounded-md border border-border bg-surface p-3.5 space-y-1.5 transition-colors hover:border-accent/50"
+            >
+              <div className="flex items-center justify-between text-xs font-semibold text-foreground">
+                <span className="flex items-center gap-1.5">
+                  <Hammer className="h-3.5 w-3.5 text-accent" />
+                  <span>Build It in Real Life</span>
+                </span>
+                <span className="font-mono text-xs text-foreground">
+                  {metrics.solvedProjects}/{WEEK_1_REAL_WORLD_PROJECTS.length}
+                </span>
+              </div>
+              <p className="text-[11px] text-muted-foreground">
+                Apply closures, clones, composition &amp; caches in 7 tested production builds →
+              </p>
+            </Link>
+          </section>
+        ) : null}
 
         {/* Week 1 Modules */}
         <section aria-label="Week 1 curriculum" className="space-y-4">

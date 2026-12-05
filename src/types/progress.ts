@@ -5,56 +5,160 @@ export const TopicStatusSchema = z.enum([
   'explored',
   'understood',
 ]);
-
 export type TopicStatus = z.infer<typeof TopicStatusSchema>;
 
 export const TopicProgressRecordSchema = z.object({
   topicId: z.string(),
   status: TopicStatusSchema,
-  bookmarked: z.boolean().default(false),
-  needsRevision: z.boolean().default(false),
-  exploredAt: z.string().nullable().default(null),
-  understoodAt: z.string().nullable().default(null),
-  lastVisitedAt: z.string().nullable().default(null),
-  lastReviewedAt: z.string().nullable().default(null),
-  revisionCount: z.number().int().nonnegative().default(0),
+  bookmarked: z.boolean(),
+  needsRevision: z.boolean(),
+  exploredAt: z.string().nullable(),
+  understoodAt: z.string().nullable(),
+  lastVisitedAt: z.string().nullable(),
+  lastReviewedAt: z.string().nullable(),
+  revisionCount: z.number().int().nonnegative(),
 });
-
 export type TopicProgressRecord = z.infer<typeof TopicProgressRecordSchema>;
 
 export const ChallengeAttemptSchema = z.object({
   challengeId: z.string(),
   topicId: z.string(),
-  solved: z.boolean().default(false),
-  attempts: z.number().int().nonnegative().default(0),
-  hintsRevealed: z.number().int().nonnegative().default(0),
+  solved: z.boolean(),
+  attempts: z.number().int().nonnegative(),
   lastCode: z.string().optional(),
-  selectedOptionIndex: z.number().int().optional(),
-  solvedAt: z.string().nullable().default(null),
+  selectedOptionIndex: z.number().int().nullable().optional(),
+  hintsRevealed: z.number().int().nonnegative(),
+  solvedAt: z.string().nullable(),
 });
-
 export type ChallengeAttempt = z.infer<typeof ChallengeAttemptSchema>;
 
 export const EditorPreferencesSchema = z.object({
   fontSize: z.number().int().min(11).max(20).default(13),
-  autoPlaySpeedMs: z.number().int().min(150).max(2500).default(700),
   showLineNumbers: z.boolean().default(true),
+  autoPlaySpeedMs: z.number().int().min(200).max(2500).default(700),
 });
-
 export type EditorPreferences = z.infer<typeof EditorPreferencesSchema>;
 
-export const LearningStateSchema = z.object({
-  version: z.literal(1).default(1),
+export const PracticeQuestionAttemptSchema = z.object({
+  questionId: z.string(),
+  topicId: z.string(),
+  conceptTag: z.string(),
+  type: z.enum(['mcq', 'predict-output', 'find-bug', 'code', 'scenario']),
+  difficulty: z.enum(['beginner', 'intermediate', 'advanced']),
+  attempts: z.number().int().nonnegative(),
+  correctCount: z.number().int().nonnegative(),
+  lastCorrect: z.boolean(),
+  lastAttemptedAt: z.string(),
+});
+export type PracticeQuestionAttempt = z.infer<
+  typeof PracticeQuestionAttemptSchema
+>;
+
+export const PracticeSessionSummarySchema = z.object({
+  sessionId: z.string(),
+  topicId: z.string(),
+  completedAt: z.string(),
+  durationSeconds: z.number().nonnegative(),
+  score: z.number().int().nonnegative(),
+  totalQuestions: z.number().int().positive(),
+  percentage: z.number().min(0).max(100),
+  questionIds: z.array(z.string()),
+  missedQuestionIds: z.array(z.string()),
+  weakConcepts: z.array(z.string()),
+  accuracyByType: z.record(
+    z.string(),
+    z.object({
+      correct: z.number().int().nonnegative(),
+      total: z.number().int().nonnegative(),
+    })
+  ),
+});
+export type PracticeSessionSummary = z.infer<
+  typeof PracticeSessionSummarySchema
+>;
+
+export const RevisionScheduleEntrySchema = z.object({
+  topicId: z.string(),
+  intervalDays: z.number().min(1),
+  repetitionCount: z.number().int().nonnegative(),
+  lastReviewedAt: z.string().nullable(),
+  nextDueAt: z.string(),
+  lastScorePct: z.number().min(0).max(100).nullable(),
+  failedConcepts: z.array(z.string()).default([]),
+});
+export type RevisionScheduleEntry = z.infer<
+  typeof RevisionScheduleEntrySchema
+>;
+
+export const RealWorldProjectRecordSchema = z.object({
+  projectId: z.string(),
+  solved: z.boolean().default(false),
+  lastCode: z.string().optional(),
+  checkedExtensions: z.array(z.string()).default([]),
+  solvedAt: z.string().nullable().default(null),
+});
+export type RealWorldProjectRecord = z.infer<
+  typeof RealWorldProjectRecordSchema
+>;
+
+export const LearningStateV1Schema = z.object({
+  version: z.literal(1),
+  topicProgress: z.record(z.string(), TopicProgressRecordSchema),
+  challengeAttempts: z.record(z.string(), ChallengeAttemptSchema),
+  activeDays: z.array(z.string()),
+  lastVisitedTopicId: z.string().nullable(),
+  preferences: EditorPreferencesSchema,
+});
+export type LearningStateV1 = z.infer<typeof LearningStateV1Schema>;
+
+export const LearningStateV2Schema = z.object({
+  version: z.literal(2),
   topicProgress: z.record(z.string(), TopicProgressRecordSchema).default({}),
   challengeAttempts: z.record(z.string(), ChallengeAttemptSchema).default({}),
-  /** ISO YYYY-MM-DD local activity dates recorded strictly when real learning actions occur */
   activeDays: z.array(z.string()).default([]),
   lastVisitedTopicId: z.string().nullable().default(null),
   preferences: EditorPreferencesSchema.default({
     fontSize: 13,
-    autoPlaySpeedMs: 700,
     showLineNumbers: true,
+    autoPlaySpeedMs: 700,
   }),
+  practiceSessions: z.array(PracticeSessionSummarySchema).default([]),
+  questionHistory: z
+    .record(z.string(), PracticeQuestionAttemptSchema)
+    .default({}),
+  revisionSchedule: z
+    .record(z.string(), RevisionScheduleEntrySchema)
+    .default({}),
+  realWorldProgress: z
+    .record(z.string(), RealWorldProjectRecordSchema)
+    .default({}),
 });
 
-export type LearningState = z.infer<typeof LearningStateSchema>;
+export const LearningStateSchema = LearningStateV2Schema;
+export type LearningState = z.infer<typeof LearningStateV2Schema>;
+
+export const AnyLearningStateSchema = z.union([
+  LearningStateV2Schema,
+  LearningStateV1Schema,
+]);
+
+export function migrateLearningStateToV2(
+  raw: z.infer<typeof AnyLearningStateSchema>
+): LearningState {
+  if (raw.version === 2) {
+    return raw;
+  }
+
+  return {
+    version: 2,
+    topicProgress: raw.topicProgress,
+    challengeAttempts: raw.challengeAttempts,
+    activeDays: raw.activeDays,
+    lastVisitedTopicId: raw.lastVisitedTopicId,
+    preferences: raw.preferences,
+    practiceSessions: [],
+    questionHistory: {},
+    revisionSchedule: {},
+    realWorldProgress: {},
+  };
+}

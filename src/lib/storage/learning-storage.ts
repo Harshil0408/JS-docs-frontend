@@ -1,31 +1,51 @@
 import { openDB, type IDBPDatabase } from 'idb';
-import { LearningStateSchema, type LearningState } from '@/types/progress';
+import {
+  AnyLearningStateSchema,
+  migrateLearningStateToV2,
+  type LearningState,
+} from '@/types/progress';
 
 const DB_NAME = 'frontend-mastery-lab-db';
-const DB_VERSION = 1;
 const STORE_NAME = 'learning_state';
-const STATE_KEY = 'user_progress_v1';
-const FALLBACK_STORAGE_KEY = 'fml_user_progress_v1';
+const DEFAULT_STORAGE_KEY = 'user_progress_v1';
+const LS_PREFIX = 'fml_';
+const LEGACY_PRACTICE_KEY = 'fml_practice_history_v1';
+const LEGACY_REALWORLD_KEY = 'fml_real_world_progress_v1';
 
-export function createDefaultLearningState(): LearningState {
-  return LearningStateSchema.parse({});
+export function getProfileStorageKey(profileId?: string | null): string {
+  if (!profileId || profileId === 'guest') {
+    return DEFAULT_STORAGE_KEY;
+  }
+  return `user_progress_${profileId}`;
 }
 
-interface MasteryLabDB {
-  learning_state: {
-    key: string;
-    value: LearningState;
+export function createDefaultLearningState(): LearningState {
+  return {
+    version: 2,
+    topicProgress: {},
+    challengeAttempts: {},
+    activeDays: [],
+    lastVisitedTopicId: null,
+    preferences: {
+      fontSize: 13,
+      showLineNumbers: true,
+      autoPlaySpeedMs: 700,
+    },
+    practiceSessions: [],
+    questionHistory: {},
+    revisionSchedule: {},
+    realWorldProgress: {},
   };
 }
 
-let dbPromise: Promise<IDBPDatabase<MasteryLabDB>> | null = null;
+let dbPromise: Promise<IDBPDatabase> | null = null;
 
-function getDb(): Promise<IDBPDatabase<MasteryLabDB>> | null {
-  if (typeof window === 'undefined' || typeof indexedDB === 'undefined') {
+function getDb(): Promise<IDBPDatabase> | null {
+  if (typeof window === 'undefined' || !('indexedDB' in window)) {
     return null;
   }
   if (!dbPromise) {
-    dbPromise = openDB<MasteryLabDB>(DB_NAME, DB_VERSION, {
+    dbPromise = openDB(DB_NAME, 1, {
       upgrade(db) {
         if (!db.objectStoreNames.contains(STORE_NAME)) {
           db.createObjectStore(STORE_NAME);
@@ -36,86 +56,148 @@ function getDb(): Promise<IDBPDatabase<MasteryLabDB>> | null {
   return dbPromise;
 }
 
-export async function loadLearningState(): Promise<LearningState> {
-  if (typeof window === 'undefined') {
-    return createDefaultLearningState();
+function mergeLegacySideStores(state: LearningState): LearningState {
+  if (typeof window === 'undefined') return state;
+  let merged = state;
+
+  try {
+    if (
+      merged.practiceSessions.length === 0 &&
+      Object.keys(merged.questionHistory).length === 0
+    ) {
+      const legacyPractice = window.localStorage.getItem(LEGACY_PRACTICE_KEY);
+      if (legacyPractice) {
+        const parsed = JSON.parse(legacyPractice) as {
+          sessions?: LearningState['practiceSessions'];
+          questionHistory?: LearningState['questionHistory'];
+        };
+        merged = {
+          ...merged,
+          practiceSessions: parsed.sessions ?? [],
+          questionHistory: parsed.questionHistory ?? {},
+        };
+      }
+    }
+
+    if (Object.keys(merged.realWorldProgress).length === 0) {
+      const legacyRw = window.localStorage.getItem(LEGACY_REALWORLD_KEY);
+      if (legacyRw) {
+        const parsed = JSON.parse(legacyRw) as {
+          projects?: LearningState['realWorldProgress'];
+        };
+        merged = {
+          ...merged,
+          realWorldProgress: parsed.projects ?? {},
+        };
+      }
+    }
+  } catch {
+    // Ignore malformed legacy local storage safely
   }
+
+  return merged;
+}
+
+function normalizeAndMigrateRaw(raw: unknown): LearningState | null {
+  const parsed = AnyLearningStateSchema.safeParse(raw);
+  if (!parsed.success) return null;
+  return mergeLegacySideStores(migrateLearningStateToV2(parsed.data));
+}
+
+export async function loadLearningState(
+  profileId?: string | null
+): Promise<LearningState> {
+  const storageKey = getProfileStorageKey(profileId);
 
   try {
     const db = getDb();
     if (db) {
       const database = await db;
-      const raw = await database.get(STORE_NAME, STATE_KEY);
-      if (raw) {
-        const parsed = LearningStateSchema.safeParse(raw);
-        if (parsed.success) {
-          return parsed.data;
+      const raw = await database.get(STORE_NAME, storageKey);
+      const migrated = normalizeAndMigrateRaw(raw);
+      if (migrated) {
+        if ((raw as { version?: number } | undefined)?.version === 1) {
+          await database.put(STORE_NAME, migrated, storageKey);
         }
+        return migrated;
       }
     }
   } catch {
-    // Fallback below if IndexedDB is blocked in private mode
+    // Fall back to localStorage below
   }
 
-  try {
-    const serialized = window.localStorage.getItem(FALLBACK_STORAGE_KEY);
-    if (serialized) {
-      const parsed = LearningStateSchema.safeParse(JSON.parse(serialized));
-      if (parsed.success) {
-        return parsed.data;
+  if (typeof window !== 'undefined') {
+    try {
+      const lsRaw = window.localStorage.getItem(`${LS_PREFIX}${storageKey}`);
+      if (lsRaw) {
+        const migrated = normalizeAndMigrateRaw(JSON.parse(lsRaw));
+        if (migrated) return migrated;
       }
+    } catch {
+      // Ignore corrupt localStorage fallback
     }
-  } catch {
-    // Ignore storage read failures
   }
 
-  return createDefaultLearningState();
+  return mergeLegacySideStores(createDefaultLearningState());
 }
 
-export async function saveLearningState(state: LearningState): Promise<void> {
-  if (typeof window === 'undefined') {
-    return;
-  }
-
-  const validated = LearningStateSchema.parse(state);
+export async function saveLearningState(
+  state: LearningState,
+  profileId?: string | null
+): Promise<void> {
+  const storageKey = getProfileStorageKey(profileId);
 
   try {
     const db = getDb();
     if (db) {
       const database = await db;
-      await database.put(STORE_NAME, validated, STATE_KEY);
+      await database.put(STORE_NAME, state, storageKey);
     }
   } catch {
-    // Fallback to localStorage below
+    // Keep fallback write
   }
 
-  try {
-    window.localStorage.setItem(FALLBACK_STORAGE_KEY, JSON.stringify(validated));
-  } catch {
-    // Ignore quota errors
+  if (typeof window !== 'undefined') {
+    try {
+      window.localStorage.setItem(
+        `${LS_PREFIX}${storageKey}`,
+        JSON.stringify(state)
+      );
+    } catch {
+      // Ignore quota errors in private mode
+    }
   }
 }
 
-export async function resetLearningStorage(): Promise<LearningState> {
+export async function resetLearningStorage(
+  profileId?: string | null
+): Promise<LearningState> {
   const fresh = createDefaultLearningState();
-  if (typeof window === 'undefined') {
-    return fresh;
-  }
+  const storageKey = getProfileStorageKey(profileId);
 
   try {
     const db = getDb();
     if (db) {
       const database = await db;
-      await database.delete(STORE_NAME, STATE_KEY);
+      await database.put(STORE_NAME, fresh, storageKey);
     }
   } catch {
-    // Ignore
+    // Ignore IDB failure
   }
 
-  try {
-    window.localStorage.removeItem(FALLBACK_STORAGE_KEY);
-  } catch {
-    // Ignore
+  if (typeof window !== 'undefined') {
+    try {
+      window.localStorage.setItem(
+        `${LS_PREFIX}${storageKey}`,
+        JSON.stringify(fresh)
+      );
+      if (!profileId || profileId === 'guest') {
+        window.localStorage.removeItem(LEGACY_PRACTICE_KEY);
+        window.localStorage.removeItem(LEGACY_REALWORLD_KEY);
+      }
+    } catch {
+      // Ignore storage errors
+    }
   }
 
   return fresh;

@@ -262,6 +262,60 @@ function applyDiscountImpure(items, pct) {
           </div>
         </div>
       </div>
+
+      {/* State & Reference Mutation Inspector */}
+      <div className="rounded-md border border-border bg-surface p-3.5 space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2">
+          <h3 className="text-xs font-semibold text-foreground">
+            State &amp; Reference Mutation Inspector
+          </h3>
+          <Badge variant={externalCallCounter > 0 ? 'danger' : 'success'}>
+            {externalCallCounter > 0
+              ? `Impure drift detected (${externalCallCounter} external mutations)`
+              : 'No impure drift recorded yet'}
+          </Badge>
+        </div>
+
+        <div className="grid gap-3 md:grid-cols-2 font-mono text-[11px]">
+          <div className="rounded-sm border border-emerald-500/30 bg-emerald-500/5 p-2.5 space-y-1">
+            <p className="font-semibold text-emerald-700 dark:text-emerald-300">
+              Pure Path Integrity Check
+            </p>
+            <p className="text-muted-foreground">
+              Original price preserved: <strong className="text-foreground">₹{pureCart[0]?.price}</strong> (expected ₹2000)
+            </p>
+            <p className="text-muted-foreground">
+              Determinism across calls:{' '}
+              <strong className="text-foreground">
+                {pureHistory.length < 2 ||
+                pureHistory[0]?.outputSnapshot[0]?.price ===
+                  pureHistory[pureHistory.length - 1]?.outputSnapshot[0]?.price
+                  ? 'IDENTICAL (Referentially Transparent)'
+                  : 'Rate Slider Changed'}
+              </strong>
+            </p>
+          </div>
+
+          <div className="rounded-sm border border-rose-500/30 bg-rose-500/5 p-2.5 space-y-1">
+            <p className="font-semibold text-rose-700 dark:text-rose-300">
+              Impure Path Corruption Check
+            </p>
+            <p className="text-muted-foreground">
+              Shared caller price after {externalCallCounter} call(s):{' '}
+              <strong className="text-foreground">₹{impureCart[0]?.price}</strong>{' '}
+              ({Math.round((2000 - (impureCart[0]?.price ?? 2000)) * 100) / 100 === 0
+                ? 'uncorrupted'
+                : `drifted -₹${Math.round((2000 - (impureCart[0]?.price ?? 2000)) * 100) / 100}`})
+            </p>
+            <p className="text-muted-foreground">
+              Deterministic repeatability:{' '}
+              <strong className="text-foreground">
+                {externalCallCounter >= 2 ? 'FAILED (Output drifts every invocation)' : 'Call twice to observe drift'}
+              </strong>
+            </p>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

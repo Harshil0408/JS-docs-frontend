@@ -21,6 +21,10 @@ export default function SettingsPage() {
   const challengeAttempts = useLearningStore((s) => s.challengeAttempts);
   const activeDays = useLearningStore((s) => s.activeDays);
   const lastVisitedTopicId = useLearningStore((s) => s.lastVisitedTopicId);
+  const practiceSessions = useLearningStore((s) => s.practiceSessions);
+  const questionHistory = useLearningStore((s) => s.questionHistory);
+  const revisionSchedule = useLearningStore((s) => s.revisionSchedule);
+  const realWorldProgress = useLearningStore((s) => s.realWorldProgress);
   const updatePreferences = useLearningStore((s) => s.updatePreferences);
   const importStateJson = useLearningStore((s) => s.importStateJson);
   const resetProgress = useLearningStore((s) => s.resetProgress);
@@ -30,12 +34,16 @@ export default function SettingsPage() {
 
   const handleExport = () => {
     const payload = {
-      version: 1,
+      version: 2,
       topicProgress,
       challengeAttempts,
       activeDays,
       lastVisitedTopicId,
       preferences,
+      practiceSessions,
+      questionHistory,
+      revisionSchedule,
+      realWorldProgress,
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], {
       type: 'application/json',

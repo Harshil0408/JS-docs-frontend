@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Calculator, Layers } from 'lucide-react';
+import { ArrowRight, Calculator, Code2, Layers } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -26,6 +26,11 @@ export function CurryingPlaygroundLab({
   const [taxPercent, setTaxPercent] = useState(18);
   const [discountPercent, setDiscountPercent] = useState(10);
   const [quantity, setQuantity] = useState(2);
+
+  // Interactive Normal -> Curried Converter State
+  const [convFnName, setConvFnName] = useState('formatLog');
+  const [convParamsRaw, setConvParamsRaw] = useState('env, level, message');
+  const [convSampleArgsRaw, setConvSampleArgsRaw] = useState('prod, WARN, Cache miss');
 
   const normalResult = useMemo(
     () => calculatePriceNormal(basePrice, taxPercent, discountPercent, quantity),
@@ -261,6 +266,102 @@ itemQuote(${quantity}) // => ₹${stageBreakdown.curriedFinal.finalTotal}`}</cod
             </span>
           </div>
         </div>
+      </div>
+      {/* Normal to Curried Interactive Converter */}
+      <div className="rounded-md border border-border bg-surface p-3.5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2">
+          <div className="flex items-center gap-2">
+            <Code2 className="h-3.5 w-3.5 text-accent" />
+            <h4 className="text-xs font-semibold text-foreground">
+              Normal to Curried Function Converter
+            </h4>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {[
+              { fn: 'formatLog', params: 'env, level, message', args: 'prod, WARN, Cache miss' },
+              { fn: 'buildUrl', params: 'protocol, host, route', args: 'https, api.dev, /users' },
+              { fn: 'calcNet', params: 'taxRate, coupon, price', args: '0.18, 50, 1000' },
+            ].map((p) => (
+              <Button
+                key={p.fn}
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  setConvFnName(p.fn);
+                  setConvParamsRaw(p.params);
+                  setConvSampleArgsRaw(p.args);
+                }}
+              >
+                {p.fn}
+              </Button>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid gap-2.5 sm:grid-cols-3">
+          <div className="space-y-1">
+            <label className="text-[11px] font-medium text-muted-foreground">
+              Function Name
+            </label>
+            <Input
+              value={convFnName}
+              onChange={(e) => setConvFnName(e.target.value)}
+              className="font-mono"
+            />
+          </div>
+          <div className="space-y-1">
+            <label className="text-[11px] font-medium text-muted-foreground">
+              Parameters (comma separated)
+            </label>
+            <Input
+              value={convParamsRaw}
+              onChange={(e) => setConvParamsRaw(e.target.value)}
+              className="font-mono"
+            />
+          </div>
+          <div className="space-y-1">
+            <label className="text-[11px] font-medium text-muted-foreground">
+              Sample Call Arguments
+            </label>
+            <Input
+              value={convSampleArgsRaw}
+              onChange={(e) => setConvSampleArgsRaw(e.target.value)}
+              className="font-mono"
+            />
+          </div>
+        </div>
+
+        {(() => {
+          const cleanName = convFnName.trim() || 'transform';
+          const params = convParamsRaw
+            .split(',')
+            .map((p) => p.trim())
+            .filter(Boolean);
+          const safeParams = params.length > 0 ? params : ['a', 'b'];
+          const sampleArgs = convSampleArgsRaw
+            .split(',')
+            .map((a) => a.trim())
+            .filter(Boolean);
+          const bodyExpr = safeParams.map((p) => `\${${p}}`).join(' | ');
+          const normalCode = `function ${cleanName}(${safeParams.join(', ')}) {\n  return \`${bodyExpr}\`;\n}\n${cleanName}(${safeParams.map((p, i) => JSON.stringify(sampleArgs[i] ?? p)).join(', ')});`;
+          const curriedHeader = safeParams.map((p) => `(${p}) =>`).join(' ');
+          const curriedCalls = safeParams
+            .map((p, i) => `(${JSON.stringify(sampleArgs[i] ?? p)})`)
+            .join('');
+          const curriedCode = `const ${cleanName}Curried = ${curriedHeader}\n  \`${bodyExpr}\`;\n${cleanName}Curried${curriedCalls};\n// => ${JSON.stringify(safeParams.map((p, i) => sampleArgs[i] ?? p).join(' | '))}`;
+
+          return (
+            <div className="grid gap-3 md:grid-cols-2">
+              <pre className="overflow-x-auto rounded-sm border border-border bg-surface-subtle p-2.5 font-mono text-[11px] text-foreground">
+                <code>{normalCode}</code>
+              </pre>
+              <pre className="overflow-x-auto rounded-sm border border-accent/35 bg-accent/5 p-2.5 font-mono text-[11px] text-foreground">
+                <code>{curriedCode}</code>
+              </pre>
+            </div>
+          );
+        })()}
       </div>
     </div>
   );

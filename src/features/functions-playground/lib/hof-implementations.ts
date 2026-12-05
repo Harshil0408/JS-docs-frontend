@@ -20,6 +20,8 @@ export interface HofExecutionSummary {
   method: HofMethodName;
   inputArray: unknown[];
   finalResult: unknown;
+  nativeResult?: unknown;
+  nativeMatches?: boolean;
   steps: HofTraceStep[];
   logs: string[];
 }
@@ -327,6 +329,20 @@ export function buildHofWorkerScript(params: {
       finalResult = all;
     }
 
-    return { method, inputArray: input, finalResult, steps };
+    let nativeResult;
+    if (method === "reduce") {
+      nativeResult = input.reduce(userCb, ${initialValueLiteral});
+    } else if (method === "forEach") {
+      input.forEach(function(){});
+      nativeResult = "undefined";
+    } else if (method === "find") {
+      const nFound = input.find(userCb);
+      nativeResult = nFound === undefined ? "undefined" : nFound;
+    } else {
+      nativeResult = input[method](userCb);
+    }
+
+    const nativeMatches = JSON.stringify(finalResult) === JSON.stringify(nativeResult);
+    return { method, inputArray: input, finalResult, nativeResult, nativeMatches, steps };
   `;
 }

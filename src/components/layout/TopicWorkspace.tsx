@@ -1,25 +1,32 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
   ArrowRight,
   Bookmark,
+  BookOpen,
   CheckCircle2,
   Clock,
   Cpu,
+  FlaskConical,
+  Hammer,
   RefreshCw,
+  Sparkles,
 } from 'lucide-react';
 import { AppShell } from '@/components/layout/AppShell';
-import { ObservationsSection } from '@/components/shared/ObservationsSection';
+import { TopicGuideSection } from '@/components/shared/TopicGuideSection';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   getAdjacentTopics,
   getModuleForTopic,
   getTopicHref,
 } from '@/config/curriculum';
+import { getTopicContentBundle } from '@/content/week-1';
+import { getRealWorldProjectsForTopic } from '@/content/week-1/real-world-projects';
 import { ExecutionContextSimulator } from '@/features/execution-context/components/ExecutionContextSimulator';
 import { MemoryVisualizerLab } from '@/features/memory-visualizer/components/MemoryVisualizerLab';
 import { ClosureBankLab } from '@/features/functions-playground/components/ClosureBankLab';
@@ -29,6 +36,7 @@ import { CompositionPipelineLab } from '@/features/functions-playground/componen
 import { IifeModuleLab } from '@/features/functions-playground/components/IifeModuleLab';
 import { PureImpureLab } from '@/features/functions-playground/components/PureImpureLab';
 import { ChallengeRunner } from '@/features/challenges/components/ChallengeRunner';
+import { PracticeSessionView } from '@/features/practice/components/PracticeSessionView';
 import { useLabSessionStore } from '@/stores/useLabSessionStore';
 import { useLearningStore } from '@/stores/useLearningStore';
 import type { TopicDefinition } from '@/types/curriculum';
@@ -41,6 +49,8 @@ interface TopicWorkspaceProps {
 export function TopicWorkspace({ topic }: TopicWorkspaceProps) {
   const mod = getModuleForTopic(topic.id);
   const { previous, next } = getAdjacentTopics(topic.id);
+  const contentBundle = getTopicContentBundle(topic.id);
+  const realWorldProjects = getRealWorldProjectsForTopic(topic.id);
 
   const hydrated = useLearningStore((s) => s.hydrated);
   const visitTopic = useLearningStore((s) => s.visitTopic);
@@ -49,6 +59,10 @@ export function TopicWorkspace({ topic }: TopicWorkspaceProps) {
   const toggleNeedsRevision = useLearningStore((s) => s.toggleNeedsRevision);
   const record = useLearningStore((s) => s.topicProgress[topic.id]);
   const setTelemetry = useLabSessionStore((s) => s.setTelemetry);
+
+  const [activeTab, setActiveTab] = useState<
+    'guide' | 'lab' | 'practice' | 'challenges'
+  >('guide');
 
   useEffect(() => {
     if (hydrated) {
@@ -72,7 +86,7 @@ export function TopicWorkspace({ topic }: TopicWorkspaceProps) {
       callStackDepth: 1,
       heapObjectCount: 0,
       reachableHeapCount: 0,
-      statusNote: `Interactive lab engine initializing for ${topic.labKind}.`,
+      statusNote: `Interactive lab engine ready for ${topic.title}.`,
     });
     return () => setTelemetry(null);
   }, [setTelemetry, topic.id, topic.labKind, topic.title]);
@@ -81,20 +95,67 @@ export function TopicWorkspace({ topic }: TopicWorkspaceProps) {
   const isBookmarked = Boolean(record?.bookmarked);
   const needsRevision = Boolean(record?.needsRevision);
 
+  const renderLab = () => {
+    switch (topic.labKind) {
+      case 'execution-context':
+        return (
+          <ExecutionContextSimulator
+            key={topic.id}
+            topicId={topic.id}
+            labTitle={topic.title}
+            defaultPresetId={topic.defaultPresetId}
+          />
+        );
+      case 'memory-visualizer':
+        return (
+          <MemoryVisualizerLab
+            key={topic.id}
+            topicId={topic.id}
+            labTitle={topic.title}
+            defaultPresetId={topic.defaultPresetId}
+          />
+        );
+      case 'closure-bank':
+        return <ClosureBankLab key={topic.id} topicId={topic.id} labTitle={topic.title} />;
+      case 'currying':
+        return (
+          <CurryingPlaygroundLab
+            key={topic.id}
+            topicId={topic.id}
+            labTitle={topic.title}
+          />
+        );
+      case 'hof':
+        return <HofPlaygroundLab key={topic.id} topicId={topic.id} labTitle={topic.title} />;
+      case 'composition':
+        return (
+          <CompositionPipelineLab
+            key={topic.id}
+            topicId={topic.id}
+            labTitle={topic.title}
+          />
+        );
+      case 'iife-module':
+        return <IifeModuleLab key={topic.id} topicId={topic.id} labTitle={topic.title} />;
+      case 'pure-impure':
+        return <PureImpureLab key={topic.id} topicId={topic.id} labTitle={topic.title} />;
+    }
+  };
+
   return (
     <AppShell
       activeTopic={topic}
       breadcrumb={`Week 1 › ${mod?.code ?? ''} › ${topic.title}`}
     >
-      <div className="space-y-6">
-        {/* 1. Topic Header & Problem Framing */}
-        <header className="space-y-3 border-b border-border pb-5">
+      <div className="space-y-5">
+        {/* Topic Header */}
+        <header className="space-y-3 border-b border-border pb-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-1.5">
               <Badge variant="accent">{mod?.code}</Badge>
               <span className="inline-flex items-center gap-1 text-[11px] font-mono text-muted-foreground">
                 <Clock className="h-3 w-3" />
-                {topic.estimatedMinutes} min lab
+                {topic.estimatedMinutes} min
               </span>
               {topic.concepts.map((concept) => (
                 <Badge key={concept} variant="outline">
@@ -154,106 +215,123 @@ export function TopicWorkspace({ topic }: TopicWorkspaceProps) {
           <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
             {topic.title}
           </h1>
-
-          <div className="grid gap-3 pt-1 md:grid-cols-2">
-            <div className="rounded-md border border-border bg-surface p-3.5">
-              <p className="mb-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                1 · Understand the problem
-              </p>
-              <p className="text-xs leading-relaxed text-foreground">
-                {topic.shortProblem}
-              </p>
-            </div>
-
-            <div className="rounded-md border border-border bg-surface p-3.5">
-              <p className="mb-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-accent">
-                2 · Internal mechanism
-              </p>
-              <p className="text-xs leading-relaxed text-foreground">
-                {topic.internalMechanism}
-              </p>
-            </div>
-          </div>
         </header>
 
-        {/* 2. Interactive Visualization & Code Playground Slot */}
-        <section aria-label="Interactive Engineering Lab" className="space-y-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Cpu className="h-4 w-4 text-accent" />
-              <h2 className="text-sm font-semibold tracking-tight text-foreground">
-                Interactive Lab Workspace
-              </h2>
-            </div>
-            <Badge variant="outline" className="font-mono">
-              {topic.labKind} · {topic.defaultPresetId}
-            </Badge>
-          </div>
+        {/* Focused Topic Workspace Tabs */}
+        <Tabs
+          value={activeTab}
+          onValueChange={(v) =>
+            setActiveTab(v as 'guide' | 'lab' | 'practice' | 'challenges')
+          }
+        >
+          <TabsList className="w-full justify-start overflow-x-auto">
+            <TabsTrigger value="guide" className="gap-1.5">
+              <BookOpen className="h-3.5 w-3.5" />
+              <span>Concept Guide</span>
+            </TabsTrigger>
+            <TabsTrigger value="lab" className="gap-1.5">
+              <Cpu className="h-3.5 w-3.5" />
+              <span>Interactive Lab</span>
+            </TabsTrigger>
+            <TabsTrigger value="practice" className="gap-1.5">
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>Practice (5Q)</span>
+            </TabsTrigger>
+            <TabsTrigger value="challenges" className="gap-1.5">
+              <FlaskConical className="h-3.5 w-3.5" />
+              <span>Challenges</span>
+            </TabsTrigger>
+          </TabsList>
 
-          {topic.labKind === 'execution-context' ? (
-            <ExecutionContextSimulator
-              key={topic.id}
-              topicId={topic.id}
-              labTitle={topic.title}
-              defaultPresetId={topic.defaultPresetId}
-            />
-          ) : topic.labKind === 'memory-visualizer' ? (
-            <MemoryVisualizerLab
-              key={topic.id}
-              topicId={topic.id}
-              labTitle={topic.title}
-              defaultPresetId={topic.defaultPresetId}
-            />
-          ) : topic.labKind === 'closure-bank' ? (
-            <ClosureBankLab
-              key={topic.id}
-              topicId={topic.id}
-              labTitle={topic.title}
-            />
-          ) : topic.labKind === 'currying' ? (
-            <CurryingPlaygroundLab
-              key={topic.id}
-              topicId={topic.id}
-              labTitle={topic.title}
-            />
-          ) : topic.labKind === 'hof' ? (
-            <HofPlaygroundLab
-              key={topic.id}
-              topicId={topic.id}
-              labTitle={topic.title}
-            />
-          ) : topic.labKind === 'composition' ? (
-            <CompositionPipelineLab
-              key={topic.id}
-              topicId={topic.id}
-              labTitle={topic.title}
-            />
-          ) : topic.labKind === 'iife-module' ? (
-            <IifeModuleLab
-              key={topic.id}
-              topicId={topic.id}
-              labTitle={topic.title}
-            />
-          ) : (
-            <PureImpureLab
-              key={topic.id}
-              topicId={topic.id}
-              labTitle={topic.title}
-            />
-          )}
-        </section>
+          <TabsContent value="guide" className="mt-4">
+            {contentBundle ? (
+              <TopicGuideSection
+                guide={contentBundle.guide}
+                onOpenLab={() => setActiveTab('lab')}
+              />
+            ) : null}
+          </TabsContent>
 
-        {/* 3. Observations & Common Mistakes */}
-        <ObservationsSection
-          thingsToNotice={topic.thingsToNotice}
-          commonMistakes={topic.commonMistakes}
-        />
+          <TabsContent value="lab" className="mt-4 space-y-4">
+            {renderLab()}
 
-        {/* 4. Practical Challenge Slot */}
-        <ChallengeRunner
-          topicId={topic.id}
-          challengeIds={topic.challengeIds}
-        />
+            {contentBundle && contentBundle.guide.furtherExperimentation.length > 0 ? (
+              <div className="rounded-md border border-border bg-surface p-4 space-y-2">
+                <h3 className="text-xs font-semibold text-foreground">
+                  Try these experiments in the lab above
+                </h3>
+                <div className="grid gap-2.5 sm:grid-cols-2">
+                  {contentBundle.guide.furtherExperimentation.map((exp) => (
+                    <div
+                      key={exp.title}
+                      className="rounded-sm border border-border bg-surface-subtle/40 p-2.5 space-y-1 text-xs"
+                    >
+                      <p className="font-semibold text-foreground">{exp.title}</p>
+                      <p className="text-muted-foreground">{exp.instruction}</p>
+                      <p className="text-[11px] text-accent">
+                        Watch for: {exp.whatToWatch}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+          </TabsContent>
+
+          <TabsContent value="practice" className="mt-4">
+            {contentBundle ? (
+              <PracticeSessionView
+                bundle={contentBundle}
+                topicTitle={topic.title}
+              />
+            ) : null}
+          </TabsContent>
+
+          <TabsContent value="challenges" className="mt-4 space-y-4">
+            <ChallengeRunner
+              topicId={topic.id}
+              challengeIds={topic.challengeIds}
+            />
+
+            {realWorldProjects.length > 0 ? (
+              <div className="rounded-md border border-border bg-surface p-4 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
+                    <Hammer className="h-3.5 w-3.5 text-accent" />
+                    <span>Build It in Real Life — Connected Projects</span>
+                  </div>
+                  <Link
+                    href="/projects"
+                    className="text-[11px] font-medium text-accent hover:underline"
+                  >
+                    View all 7 builds →
+                  </Link>
+                </div>
+                <div className="grid gap-2.5 sm:grid-cols-2">
+                  {realWorldProjects.map((proj) => (
+                    <Link
+                      key={proj.id}
+                      href={`/projects/${proj.id}`}
+                      className="rounded-sm border border-border bg-surface-subtle/40 p-3 space-y-1 transition-colors hover:border-accent/50 hover:bg-surface-subtle"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-semibold text-foreground">
+                          {proj.title}
+                        </span>
+                        <Badge variant="outline" className="capitalize text-[10px]">
+                          {proj.difficulty}
+                        </Badge>
+                      </div>
+                      <p className="line-clamp-2 text-[11px] text-muted-foreground">
+                        {proj.realWorldProblem}
+                      </p>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+          </TabsContent>
+        </Tabs>
 
         {/* Footer Prev / Next Navigation */}
         <nav

@@ -9,6 +9,7 @@ import {
   ChevronDown,
   ChevronRight,
   Compass,
+  Hammer,
   Layers,
   RefreshCw,
   Search,
@@ -18,6 +19,7 @@ import { WEEKS, getAllTopics, getTopicHref } from '@/config/curriculum';
 import { useLearningStore } from '@/stores/useLearningStore';
 import { useLabSessionStore } from '@/stores/useLabSessionStore';
 import { ThemeToggle } from '@/components/shared/ThemeToggle';
+import { ProfileAccountDialog } from '@/components/auth/ProfileAccountDialog';
 import { cn } from '@/lib/utils/cn';
 
 type SidebarFilter = 'all' | 'completed' | 'bookmarked';
@@ -133,6 +135,25 @@ export function LeftSidebar({ onNavigate }: { onNavigate?: () => void }) {
                 {stats.revisionCount}
               </span>
             ) : null}
+          </Link>
+
+          <Link
+            href="/projects"
+            onClick={onNavigate}
+            className={cn(
+              'flex items-center justify-between rounded-sm px-2 py-1.5 text-xs font-medium transition-colors',
+              pathname === '/projects' || pathname.startsWith('/projects/')
+                ? 'bg-surface-subtle text-foreground'
+                : 'text-muted-foreground hover:bg-surface-subtle/60 hover:text-foreground'
+            )}
+          >
+            <span className="flex items-center gap-2">
+              <Hammer className="h-3.5 w-3.5 text-accent" />
+              <span>Build It in Real Life</span>
+            </span>
+            <span className="font-mono text-[10px] text-muted-foreground">
+              7 builds
+            </span>
           </Link>
         </nav>
 
@@ -280,22 +301,25 @@ export function LeftSidebar({ onNavigate }: { onNavigate?: () => void }) {
         ))}
       </div>
 
-      {/* Footer: Settings + Theme */}
-      <div className="flex shrink-0 items-center justify-between border-t border-border px-2.5 py-2">
-        <Link
-          href="/settings"
-          onClick={onNavigate}
-          className={cn(
-            'flex items-center gap-2 rounded-sm px-2 py-1 text-xs font-medium transition-colors',
-            pathname === '/settings'
-              ? 'bg-surface-subtle text-foreground'
-              : 'text-muted-foreground hover:bg-surface-subtle hover:text-foreground'
-          )}
-        >
-          <Settings className="h-3.5 w-3.5" />
-          <span>Settings</span>
-        </Link>
-        <ThemeToggle compact />
+      {/* Footer: Profile Switcher + Settings + Theme */}
+      <div className="shrink-0 space-y-2 border-t border-border p-2.5">
+        <ProfileAccountDialog />
+        <div className="flex items-center justify-between">
+          <Link
+            href="/settings"
+            onClick={onNavigate}
+            className={cn(
+              'flex items-center gap-2 rounded-sm px-2 py-1 text-xs font-medium transition-colors',
+              pathname === '/settings'
+                ? 'bg-surface-subtle text-foreground'
+                : 'text-muted-foreground hover:bg-surface-subtle hover:text-foreground'
+            )}
+          >
+            <Settings className="h-3.5 w-3.5" />
+            <span>Settings</span>
+          </Link>
+          <ThemeToggle compact />
+        </div>
       </div>
     </aside>
   );

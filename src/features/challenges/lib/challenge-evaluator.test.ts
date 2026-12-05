@@ -2,11 +2,18 @@ import vm from 'node:vm';
 import { describe, expect, it } from 'vitest';
 import { WEEK_1_CHALLENGES } from '@/config/challenges/week-1-challenges';
 import { buildChallengeWorkerScript } from '@/features/challenges/lib/challenge-evaluator';
+import { getLanguageAdapter } from '@/lib/sandbox/language-adapter';
 import type { ChallengeDefinition } from '@/types/curriculum';
 
 function runHarnessInNodeVm(script: string): {
   allPassed: boolean;
-  results: Array<{ id: string; passed: boolean; error?: string }>;
+  results: Array<{
+    id: string;
+    passed: boolean;
+    error?: string;
+    expected?: string;
+    actual?: string;
+  }>;
 } {
   const fn = vm.runInNewContext(`(function(){ "use strict"; ${script} })`, {});
   return fn();
@@ -160,5 +167,55 @@ describe('Challenge Evaluator & Week 1 Challenge Suites', () => {
       expect(outcome.allPassed).toBe(true);
       expect(outcome.results.every((r) => r.passed)).toBe(true);
     }
+  });
+
+  it('captures Expected vs Actual values when equal or deepEqual assertions fail', () => {
+    const sampleChallenge: ChallengeDefinition = {
+      id: 'sample-diff',
+      topicId: 'week-1/closure',
+      title: 'Sample Diff',
+      difficulty: 'beginner',
+      kind: 'code',
+      prompt: 'Return 42',
+      starterCode: 'function getAns() { return 10; }',
+      testCases: [
+        {
+          id: 'tc-eq',
+          description: 'equals 42',
+          assertionCode: 'assert.equal(getAns(), 42);',
+        },
+        {
+          id: 'tc-deep',
+          description: 'deep equals object',
+          assertionCode: 'assert.deepEqual({ v: getAns() }, { v: 42 });',
+        },
+      ],
+      hints: ['Return 42'],
+      referenceInsight: 'Return 42 directly.',
+    };
+
+    const script = buildChallengeWorkerScript(
+      sampleChallenge.starterCode!,
+      sampleChallenge
+    );
+    const outcome = runHarnessInNodeVm(script);
+    expect(outcome.allPassed).toBe(false);
+    expect(outcome.results[0]?.expected).toBe('42');
+    expect(outcome.results[0]?.actual).toBe('10');
+    expect(outcome.results[1]?.expected).toBe('{"v":42}');
+    expect(outcome.results[1]?.actual).toBe('{"v":10}');
+  });
+
+  it('provides JavaScript and TypeScript LanguageAdapters', () => {
+    const js = getLanguageAdapter('javascript');
+    expect(js.executesDirectlyInBrowser).toBe(true);
+    expect(js.prepareExecutableCode('const x = 1;').executableCode).toBe(
+      'const x = 1;'
+    );
+
+    const ts = getLanguageAdapter('typescript');
+    expect(ts.prepareExecutableCode('const x: number = 1;').executableCode).toBe(
+      'const x = 1;'
+    );
   });
 });

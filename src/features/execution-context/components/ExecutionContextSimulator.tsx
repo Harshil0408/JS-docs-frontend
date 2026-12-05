@@ -15,6 +15,7 @@ import { Badge } from '@/components/ui/badge';
 import { EXECUTION_PRESETS, getPresetById, type ExecutionPreset } from '@/lib/interpreter/presets';
 import { ExecutionControlsBar } from '@/features/execution-context/components/ExecutionControlsBar';
 import { ScopeChainDiagram } from '@/features/execution-context/components/ScopeChainDiagram';
+import { ScopeExperimentsBar } from '@/features/execution-context/components/ScopeExperimentsBar';
 import { useExecutionStepper } from '@/features/execution-context/hooks/useExecutionStepper';
 import { cn } from '@/lib/utils/cn';
 
@@ -354,6 +355,16 @@ export function ExecutionContextSimulator({
           scopeLookupPath={currentSnapshot.scopeLookupPath}
         />
       ) : null}
+
+      {/* Topic-Tailored Scope / Creation Diff Experiments */}
+      <ScopeExperimentsBar
+        topicId={topicId}
+        creationStep={trace.steps[0]}
+        currentStep={currentSnapshot}
+        currentStepIndex={stepIndex}
+        onJumpToStep={jumpToStep}
+        onLoadSnippet={(snippet) => updateCode(snippet)}
+      />
 
       {/* Execution Timeline */}
       <div className="rounded-md border border-border bg-surface p-3">

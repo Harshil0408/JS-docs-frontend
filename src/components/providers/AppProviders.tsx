@@ -2,13 +2,15 @@
 
 import { useEffect } from 'react';
 import { ThemeProvider } from 'next-themes';
+import { getActiveProfileId } from '@/lib/auth/profile-auth';
 import { useLearningStore } from '@/stores/useLearningStore';
 
 function LearningHydrator() {
   const hydrate = useLearningStore((s) => s.hydrate);
 
   useEffect(() => {
-    void hydrate();
+    const profileId = getActiveProfileId();
+    void hydrate(profileId);
   }, [hydrate]);
 
   return null;

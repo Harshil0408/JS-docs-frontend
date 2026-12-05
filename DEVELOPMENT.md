@@ -1,37 +1,20 @@
-# Frontend Mastery Lab — Development Log
+# Development Architecture & Engineering Notes
 
-## Phase Status
+## Core Architecture Decisions
+- **Safe Client-Side Sandboxing (Zero Main-Thread `eval`):**
+  - Execution Context and Memory Visualizer run on a custom **Acorn AST Step Interpreter** (`src/lib/interpreter/`) capturing exact step-by-step Call Stack frames, Lexical Environments, TDZ `<uninitialized>` states, reference edges, and Mark-and-Sweep GC snapshots.
+  - Higher-Order Functions, Code Challenges, Practice Code Questions, and Real-World Engineering Builds execute inside an ephemeral **Web Worker Sandbox** (`src/lib/sandbox/worker-runner.ts`) with timeouts (`2000ms`), shadowed host/network/storage APIs, and `LanguageAdapter` preparation (`src/lib/sandbox/language-adapter.ts`).
+- **Modular Content & Practice Architecture (`src/content/week-1/`):**
+  - All 19 Week 1 topics feature developer-authored 12-section `DeepTopicGuide` modules rendered with clean inline markdown formatting (`InlineMarkdown.tsx`) and `CopyableCodeBlock`.
+  - Every Week 1 topic ships 16 verified practice questions (`304` total across `mcq`, `scenario`, `predict-output`, `find-bug`, and `code` formats) powered by a randomized non-repeating 5-question session generator (`src/features/practice/lib/session-generator.ts`).
+- **Unified Schema v2 & Multi-Profile Storage (`src/types/progress.ts`, `src/lib/auth/profile-auth.ts`):**
+  - Local IndexedDB state (`ProgressRepository`) auto-migrates Schema v1 backups to Schema v2 cleanly while scoping storage per authenticated local developer profile (Guest mode + Web Crypto PBKDF2 local profile accounts).
 
-- [x] **Phase 1: Application Shell, Design System, Theme Support & Curriculum Registry**
-- [x] **Phase 2: Execution Context & Scope Visualizer (Module A)**
-- [x] **Phase 3: Memory, References & GC Reachability Visualizer (Module B)**
-- [x] **Phase 4: Functions & Functional Programming Playgrounds (Module C)**
-- [x] **Phase 5: Practical Challenges & Automated Web Worker Evaluation**
-- [x] **Phase 6: Progress Tracking Dashboard & Revision System Enhancements**
-
----
-
-## Architecture Decisions
-
-1. **Extensible Curriculum Registry (`src/config/curriculum.ts`, `src/config/weeks/`)**:
-   - Weeks are registered declaratively in `WEEKS: WeekDefinition[]`. Adding Week 2 through Week 16 requires adding a week config module and registering any new `labKind` visualizer component without redesigning routing, sidebar navigation, search, or progress storage.
-2. **Separation of Execution Engine & UI Visualizers**:
-   - `src/lib/interpreter/` emits immutable `ExecutionStepSnapshot[]` states for deterministic step-forward, step-backward, reset, and auto-play scrubbing.
-   - `src/lib/sandbox/` executes open-ended user code and automated challenge tests inside an isolated Web Worker with watchdog termination rather than main-thread `eval()`.
-3. **Persistence & Schema Integrity (`src/lib/storage/`, `src/types/progress.ts`)**:
-   - Learning progress, bookmarks, revision flags, solved challenges, active days, and editor preferences are stored locally via IndexedDB (`idb`) with a `localStorage` fallback and strict Zod schema validation (`LearningStateSchema`).
-   - Progress metrics and learning streaks are computed strictly from real persisted timestamps—never mocked.
-4. **Design System**:
-   - Neutral Perplexity-inspired 3-pane shell (`LeftSidebar`, scrollable main `TopicWorkspace`, collapsible `ContextualPanel`) with responsive mobile drawers (`Sheet`), synchronized light/dark themes (`next-themes` + custom `fml-light` / `fml-dark` Monaco themes), `1px` borders, compact spacing, and semantic accents.
-
----
-
-## Known Technical Limitations (JavaScript Execution Visualization)
-
-1. **AST Interpreter vs. Native V8 Inspection**:
-   - Native browser JS engines do not expose synchronous Call Stack frames, Temporal Dead Zone (`<uninitialized>`) bindings, or Lexical Environment parent pointers to in-page code. Stepping labs therefore use a controlled `acorn`-based AST interpreter modeling ECMAScript Creation Phase and Execution Phase semantics.
-   - Unsupported syntax (e.g., `async`/`await`, `Proxy`, `eval`, `with`, generators, exotic prototype mutation) is explicitly surfaced as an unsupported diagnostic rather than faked.
-2. **Garbage Collection Modeling**:
-   - JavaScript provides no deterministic API to observe or trigger V8's physical garbage collector. The Module B GC simulator accurately computes **reachability via Mark-and-Sweep graph traversal** from active Global and Stack roots when references change or are cleared, and explicitly documents that actual GC timing is engine-managed.
-3. **Web Worker Sandbox Boundaries**:
-   - Challenge and playground code executes in an isolated browser Web Worker without DOM (`window`/`document`) access, with network globals shadowed and a strict timeout watchdog terminating infinite loops.
+## Upgrade Status Checklist
+- [x] **Upgrade Phase 1:** Modular content architecture (`src/content/week-1/`) & deep human-written 12-section guides for all 19 Week 1 topics.
+- [x] **Upgrade Phase 2:** 16 verified questions per topic (`304` total across all 5 formats) + configurable randomized 5-question Practice Session engine & detailed results analytics.
+- [x] **Upgrade Phase 3:** Upgraded Code Lab (`LanguageAdapter`, hardened Web Worker sandbox, separate **Run Code** vs **Submit & Test** modes, **Expected vs Actual** diff views).
+- [x] **Upgrade Phase 4:** Topic-specific interactive experiments (Creation Phase diff strip, `var`/`let`/`const` switcher, Currying converter, reorderable `pipe`/`compose` pipeline, HOF native-vs-custom comparator, Pure/Impure state mutation inspector).
+- [x] **Upgrade Phase 5:** **Build It in Real Life** workbench with 7 tested production builds (`/projects` + `/projects/[id]`) + extension checklists & topic links.
+- [x] **Upgrade Phase 6:** Smart Spaced-Repetition scheduler (`1d → 3d → 7d → 14d`), Schema v2 with automatic v1 migration, and drill-based active recall in `/revision`.
+- [x] **Upgrade Phase 7:** Local multi-profile authentication (`Sign Up / Sign In / Guest Mode / Switch Profile`), dynamic `generateMetadata` per topic/build, loading & error boundaries, full Vitest verification, `next build`, and light/dark/mobile QA.

@@ -60,6 +60,8 @@ export function HofPlaygroundLab({ topicId, labTitle }: HofPlaygroundLabProps) {
       method: 'map',
       inputArray: initialInput,
       finalResult: outputs,
+      nativeResult: outputs,
+      nativeMatches: true,
       steps,
       logs: [],
     };
@@ -86,6 +88,8 @@ export function HofPlaygroundLab({ topicId, labTitle }: HofPlaygroundLabProps) {
       method: HofMethodName;
       inputArray: unknown[];
       finalResult: unknown;
+      nativeResult?: unknown;
+      nativeMatches?: boolean;
       steps: HofExecutionSummary['steps'];
     }>(script, 1500);
 
@@ -239,11 +243,22 @@ export function HofPlaygroundLab({ topicId, labTitle }: HofPlaygroundLabProps) {
             <h3 className="text-xs font-semibold text-foreground">
               Callback Invocation Trace
             </h3>
-            <div className="flex items-center gap-2">
-              <span className="text-[11px] text-muted-foreground">Final Output:</span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[11px] text-muted-foreground">Custom:</span>
               <code className="rounded-sm border border-accent/40 bg-accent/10 px-2 py-0.5 font-mono text-xs font-semibold text-accent">
                 {JSON.stringify(summary.finalResult)}
               </code>
+              {summary.nativeResult !== undefined ? (
+                <>
+                  <span className="text-[11px] text-muted-foreground">Native JS:</span>
+                  <code className="rounded-sm border border-border bg-surface-subtle px-2 py-0.5 font-mono text-xs text-foreground">
+                    {JSON.stringify(summary.nativeResult)}
+                  </code>
+                  <Badge variant={summary.nativeMatches ? 'success' : 'warning'}>
+                    {summary.nativeMatches ? 'Exact Match ✓' : 'Differs'}
+                  </Badge>
+                </>
+              ) : null}
             </div>
           </div>
 

@@ -1,66 +1,148 @@
+import {
+  getLanguageAdapter,
+  type SupportedLanguage,
+} from '@/lib/sandbox/language-adapter';
 import { runInWorkerSandbox } from '@/lib/sandbox/worker-runner';
 import type { ChallengeDefinition } from '@/types/curriculum';
 
-export interface TestCaseExecutionResult {
+export interface TestCaseResult {
   id: string;
   description: string;
   passed: boolean;
   error?: string;
+  expected?: string;
+  actual?: string;
 }
 
 export interface ChallengeEvaluationResult {
   allPassed: boolean;
-  results: TestCaseExecutionResult[];
+  results: TestCaseResult[];
   logs: string[];
   runtimeError?: string;
   timedOut?: boolean;
   durationMs: number;
+  warnings?: string[];
+}
+
+export interface CodeSnippetRunResult {
+  ok: boolean;
+  logs: string[];
+  returnPreview?: string;
+  error?: string;
+  timedOut?: boolean;
+  durationMs: number;
+  warnings?: string[];
 }
 
 export function buildChallengeWorkerScript(
   userCode: string,
-  challenge: ChallengeDefinition
+  challenge: ChallengeDefinition,
+  language: SupportedLanguage = 'javascript'
 ): string {
-  const testCases = challenge.testCases ?? [];
-  const prelude = challenge.preludeCode ?? '';
+  const preparedUser =
+    getLanguageAdapter(language).prepareExecutableCode(userCode);
+  const prelude = challenge.preludeCode ? `${challenge.preludeCode}\n` : '';
+  const cases = challenge.testCases ?? [];
 
-  const serializedTests = testCases.map((tc) => ({
-    id: tc.id,
-    description: tc.description,
-    code: tc.assertionCode,
-  }));
+  const testInvocations = cases
+    .map(
+      (tc) => `
+    (function() {
+      try {
+        ${tc.assertionCode}
+        results.push({ id: ${JSON.stringify(tc.id)}, description: ${JSON.stringify(tc.description)}, passed: true });
+      } catch (err) {
+        const msg = err && err.message ? String(err.message) : String(err);
+        const entry = {
+          id: ${JSON.stringify(tc.id)},
+          description: ${JSON.stringify(tc.description)},
+          passed: false,
+          error: msg
+        };
+        if (err && typeof err === 'object') {
+          if ('expectedValue' in err) entry.expected = String(err.expectedValue);
+          if ('actualValue' in err) entry.actual = String(err.actualValue);
+        }
+        results.push(entry);
+      }
+    })();`
+    )
+    .join('\n');
 
   return `
-    const deepEqual = (a, b) => {
+    const results = [];
+    const __fmt = (val) => {
+      if (val === undefined) return 'undefined';
+      if (val === null) return 'null';
+      if (typeof val === 'function') return '[Function]';
+      if (typeof val === 'string') return JSON.stringify(val);
+      const seen = new WeakSet();
+      try {
+        return JSON.stringify(val, function(_k, v) {
+          if (typeof v === 'object' && v !== null) {
+            if (seen.has(v)) return '[Circular]';
+            seen.add(v);
+          }
+          if (typeof v === 'undefined') return '[undefined]';
+          if (typeof v === 'function') return '[Function]';
+          return v;
+        });
+      } catch (_e) {
+        return String(val);
+      }
+    };
+
+    const __failAssertion = function (msg, actualVal, expectedVal) {
+      const err = new Error(msg);
+      if (arguments.length >= 2) err.actualValue = __fmt(actualVal);
+      if (arguments.length >= 3) err.expectedValue = __fmt(expectedVal);
+      throw err;
+    };
+
+    const deepEqualValues = (a, b) => {
       if (Object.is(a, b)) return true;
-      if (typeof a !== typeof b || a === null || b === null) return false;
-      if (typeof a !== "object") return false;
+      if (a instanceof Date && b instanceof Date) return a.getTime() === b.getTime();
+      if (a instanceof RegExp && b instanceof RegExp) return a.source === b.source && a.flags === b.flags;
+      if (typeof a !== 'object' || a === null || typeof b !== 'object' || b === null) return false;
       if (Array.isArray(a) !== Array.isArray(b)) return false;
       const keysA = Object.keys(a);
       const keysB = Object.keys(b);
       if (keysA.length !== keysB.length) return false;
       for (const k of keysA) {
         if (!Object.prototype.hasOwnProperty.call(b, k)) return false;
-        if (!deepEqual(a[k], b[k])) return false;
+        if (!deepEqualValues(a[k], b[k])) return false;
       }
       return true;
     };
 
     const assert = {
       ok(cond, msg) {
-        if (!cond) throw new Error(msg || "Expected condition to be truthy.");
+        if (!cond) __failAssertion(msg || 'Expected truthy assertion to pass.', cond, true);
       },
       equal(actual, expected, msg) {
         if (!Object.is(actual, expected)) {
-          throw new Error(
-            msg || "Expected " + JSON.stringify(actual) + " to equal " + JSON.stringify(expected)
+          __failAssertion(
+            msg || ('Expected ' + __fmt(expected) + ', received ' + __fmt(actual)),
+            actual,
+            expected
+          );
+        }
+      },
+      notEqual(actual, unexpected, msg) {
+        if (Object.is(actual, unexpected)) {
+          __failAssertion(
+            msg || ('Expected distinct reference/value, but got equal ' + __fmt(actual)),
+            actual,
+            '!= ' + __fmt(unexpected)
           );
         }
       },
       deepEqual(actual, expected, msg) {
-        if (!deepEqual(actual, expected)) {
-          throw new Error(
-            msg || "Expected " + JSON.stringify(actual) + " to deep-equal " + JSON.stringify(expected)
+        if (!deepEqualValues(actual, expected)) {
+          __failAssertion(
+            msg || ('Expected ' + __fmt(expected) + ', received ' + __fmt(actual)),
+            actual,
+            expected
           );
         }
       },
@@ -68,62 +150,34 @@ export function buildChallengeWorkerScript(
         let threw = false;
         try {
           fn();
-        } catch {
+        } catch (_e) {
           threw = true;
         }
-        if (!threw) {
-          throw new Error(msg || "Expected function to throw an error.");
-        }
-      },
+        if (!threw) __failAssertion(msg || 'Expected function to throw an error.', 'no error', 'Error thrown');
+      }
     };
 
     ${prelude}
-    ${userCode}
-
-    const __tests = [
-      ${serializedTests
-        .map(
-          (tc) => `{
-            id: ${JSON.stringify(tc.id)},
-            description: ${JSON.stringify(tc.description)},
-            run: function () {
-              ${tc.code}
-            }
-          }`
-        )
-        .join(',\n')}
-    ];
-
-    const __results = [];
-    for (const __t of __tests) {
-      try {
-        __t.run();
-        __results.push({ id: __t.id, description: __t.description, passed: true });
-      } catch (err) {
-        __results.push({
-          id: __t.id,
-          description: __t.description,
-          passed: false,
-          error: err && err.message ? err.message : String(err),
-        });
-      }
-    }
+    ${preparedUser.executableCode}
+    ${testInvocations}
 
     return {
-      allPassed: __results.length > 0 && __results.every((r) => r.passed),
-      results: __results,
+      allPassed: results.length > 0 && results.every(r => r.passed),
+      results
     };
   `;
 }
 
 export async function evaluateChallengeCode(
   userCode: string,
-  challenge: ChallengeDefinition
+  challenge: ChallengeDefinition,
+  language: SupportedLanguage = 'javascript'
 ): Promise<ChallengeEvaluationResult> {
-  const script = buildChallengeWorkerScript(userCode, challenge);
+  const prepared = getLanguageAdapter(language).prepareExecutableCode(userCode);
+  const script = buildChallengeWorkerScript(userCode, challenge, language);
   const workerRes = await runInWorkerSandbox<{
     allPassed: boolean;
-    results: TestCaseExecutionResult[];
+    results: TestCaseResult[];
   }>(script, 2000);
 
   if (!workerRes.ok || !workerRes.result) {
@@ -135,9 +189,10 @@ export async function evaluateChallengeCode(
         passed: false,
       })),
       logs: workerRes.logs,
-      runtimeError: workerRes.error ?? 'Evaluation failed.',
+      runtimeError: workerRes.error ?? 'Unknown challenge execution failure.',
       timedOut: workerRes.timedOut,
       durationMs: workerRes.durationMs,
+      warnings: prepared.warnings,
     };
   }
 
@@ -146,5 +201,35 @@ export async function evaluateChallengeCode(
     results: workerRes.result.results,
     logs: workerRes.logs,
     durationMs: workerRes.durationMs,
+    warnings: prepared.warnings,
+  };
+}
+
+/**
+ * Executes user code directly in the Web Worker sandbox without running submission assertions,
+ * returning console logs cleanly so developers can experiment freely before submitting.
+ */
+export async function runCodeSnippetInWorker(
+  userCode: string,
+  preludeCode?: string,
+  language: SupportedLanguage = 'javascript'
+): Promise<CodeSnippetRunResult> {
+  const prepared = getLanguageAdapter(language).prepareExecutableCode(userCode);
+  const prelude = preludeCode ? `${preludeCode}\n` : '';
+  const script = `
+    ${prelude}
+    ${prepared.executableCode}
+    return { ran: true };
+  `;
+
+  const workerRes = await runInWorkerSandbox<{ ran: boolean }>(script, 2000);
+
+  return {
+    ok: workerRes.ok,
+    logs: workerRes.logs,
+    error: workerRes.error,
+    timedOut: workerRes.timedOut,
+    durationMs: workerRes.durationMs,
+    warnings: prepared.warnings,
   };
 }

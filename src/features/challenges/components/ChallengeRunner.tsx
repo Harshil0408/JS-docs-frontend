@@ -15,8 +15,14 @@ import { Button } from '@/components/ui/button';
 import { getChallengeById } from '@/config/challenges/week-1-challenges';
 import {
   evaluateChallengeCode,
+  runCodeSnippetInWorker,
   type ChallengeEvaluationResult,
+  type CodeSnippetRunResult,
 } from '@/features/challenges/lib/challenge-evaluator';
+import {
+  getLanguageAdapter,
+  type SupportedLanguage,
+} from '@/lib/sandbox/language-adapter';
 import { useLearningStore } from '@/stores/useLearningStore';
 import type { ChallengeDefinition } from '@/types/curriculum';
 import { cn } from '@/lib/utils/cn';
@@ -86,7 +92,12 @@ export function ChallengeRunner({ topicId, challengeIds }: ChallengeRunnerProps)
   const [evalResultMap, setEvalResultMap] = useState<
     Record<string, ChallengeEvaluationResult>
   >({});
+  const [snippetResultMap, setSnippetResultMap] = useState<
+    Record<string, CodeSnippetRunResult>
+  >({});
+  const [language, setLanguage] = useState<SupportedLanguage>('javascript');
   const [running, setRunning] = useState(false);
+  const [runningSnippet, setRunningSnippet] = useState(false);
 
   if (!activeChallenge) {
     return null;
@@ -104,13 +115,31 @@ export function ChallengeRunner({ topicId, challengeIds }: ChallengeRunnerProps)
   const hintsRevealed = attempt?.hintsRevealed ?? 0;
   const visibleHints = activeChallenge.hints.slice(0, hintsRevealed);
   const evalResult = evalResultMap[activeChallenge.id];
+  const snippetResult = snippetResultMap[activeChallenge.id];
   const predFeedback = predictionFeedback[activeChallenge.id];
   const isSolved = Boolean(attempt?.solved);
+  const adapter = getLanguageAdapter(language);
+
+  const handleRunSnippet = async () => {
+    if (activeChallenge.kind !== 'code') return;
+    setRunningSnippet(true);
+    const res = await runCodeSnippetInWorker(
+      currentCode,
+      activeChallenge.preludeCode,
+      language
+    );
+    setRunningSnippet(false);
+    setSnippetResultMap((prev) => ({ ...prev, [activeChallenge.id]: res }));
+  };
 
   const handleRunTests = async () => {
     if (activeChallenge.kind !== 'code') return;
     setRunning(true);
-    const result = await evaluateChallengeCode(currentCode, activeChallenge);
+    const result = await evaluateChallengeCode(
+      currentCode,
+      activeChallenge,
+      language
+    );
     setRunning(false);
     setEvalResultMap((prev) => ({ ...prev, [activeChallenge.id]: result }));
     recordChallengeAttempt({
@@ -283,45 +312,133 @@ export function ChallengeRunner({ topicId, challengeIds }: ChallengeRunnerProps)
           <div className="space-y-3">
             <CodePlayground
               code={currentCode}
+              language={language}
               onChange={(next) =>
                 setDraftCodeMap((prev) => ({
                   ...prev,
                   [activeChallenge.id]: next,
                 }))
               }
-              onReset={() =>
+              onReset={() => {
                 setDraftCodeMap((prev) => ({
                   ...prev,
                   [activeChallenge.id]: activeChallenge.starterCode ?? '',
-                }))
-              }
-              height="240px"
-              label="challenge-solution.js"
+                }));
+                setSnippetResultMap((prev) => {
+                  const next = { ...prev };
+                  delete next[activeChallenge.id];
+                  return next;
+                });
+              }}
+              height="250px"
+              label={adapter.fileName}
               headerActions={
-                <Button
-                  type="button"
-                  size="sm"
-                  onClick={() => void handleRunTests()}
-                  disabled={running}
-                  className="h-6 px-2.5 text-[11px]"
-                >
-                  <Play className="h-3 w-3" />
-                  {running ? 'Running in Worker…' : 'Run Automated Tests'}
-                </Button>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setLanguage((l) =>
+                        l === 'javascript' ? 'typescript' : 'javascript'
+                      )
+                    }
+                    className="rounded-sm border border-border bg-surface px-2 py-0.5 font-mono text-[10px] text-muted-foreground hover:text-foreground cursor-pointer"
+                    title="Switch language adapter (JS native or experimental TS strip)"
+                  >
+                    {adapter.shortLabel}
+                  </button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => void handleRunSnippet()}
+                    disabled={runningSnippet || running}
+                    className="h-6 px-2.5 text-[11px]"
+                  >
+                    <Terminal className="h-3 w-3" />
+                    {runningSnippet ? 'Running…' : 'Run Code'}
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => void handleRunTests()}
+                    disabled={running || runningSnippet}
+                    className="h-6 px-2.5 text-[11px]"
+                  >
+                    <Play className="h-3 w-3" />
+                    {running ? 'Grading…' : 'Submit & Test'}
+                  </Button>
+                </div>
               }
             />
+
+            {activeChallenge.testCases && activeChallenge.testCases.length > 0 ? (
+              <div className="rounded-sm border border-border bg-surface-subtle/30 p-3 space-y-1.5">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  Verification Contract ({activeChallenge.testCases.length} checks)
+                </span>
+                <ul className="space-y-1 text-xs text-muted-foreground">
+                  {activeChallenge.testCases.map((tc) => (
+                    <li key={tc.id} className="flex items-start gap-1.5">
+                      <span className="text-accent">•</span>
+                      <span>{tc.description}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+
+            {/* Free-Run Console Output (without grading submission) */}
+            {snippetResult ? (
+              <div className="rounded-md border border-border bg-surface-subtle/40 p-3 space-y-2 text-xs">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-1.5 font-semibold text-foreground">
+                    <Terminal className="h-3.5 w-3.5 text-accent" />
+                    <span>Worker Run Preview (not graded)</span>
+                  </div>
+                  <span className="font-mono text-[11px] text-muted-foreground">
+                    {snippetResult.durationMs}ms
+                  </span>
+                </div>
+                {snippetResult.warnings && snippetResult.warnings.length > 0 ? (
+                  <p className="text-[11px] text-amber-600 dark:text-amber-400">
+                    {snippetResult.warnings.join(' ')}
+                  </p>
+                ) : null}
+                {snippetResult.error ? (
+                  <div className="rounded-sm border border-rose-500/40 bg-rose-500/10 p-2 font-mono text-[11px] text-rose-700 dark:text-rose-300">
+                    {snippetResult.error}
+                  </div>
+                ) : snippetResult.logs.length > 0 ? (
+                  <div className="rounded-sm border border-border bg-surface p-2 font-mono text-[11px] space-y-0.5">
+                    {snippetResult.logs.map((line, i) => (
+                      <div key={`snip-${i}`}>{line}</div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-[11px] text-muted-foreground">
+                    Ran cleanly with no console output. Add `console.log(...)` to inspect values or click <strong>Submit &amp; Test</strong>.
+                  </p>
+                )}
+              </div>
+            ) : null}
 
             {/* Automated Test Results */}
             {evalResult ? (
               <div className="space-y-2 rounded-md border border-border bg-surface-subtle/40 p-3">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold text-foreground">
-                    Automated Worker Verification
+                    Submission Grading ({evalResult.results.filter((r) => r.passed).length}/{evalResult.results.length} passed)
                   </span>
                   <span className="font-mono text-[11px] text-muted-foreground">
                     {evalResult.durationMs}ms
                   </span>
                 </div>
+
+                {evalResult.warnings && evalResult.warnings.length > 0 ? (
+                  <p className="text-[11px] text-amber-600 dark:text-amber-400">
+                    {evalResult.warnings.join(' ')}
+                  </p>
+                ) : null}
 
                 {evalResult.runtimeError ? (
                   <div className="rounded-sm border border-rose-500/40 bg-rose-500/10 p-2.5 font-mono text-xs text-rose-700 dark:text-rose-300">
@@ -334,30 +451,49 @@ export function ChallengeRunner({ topicId, challengeIds }: ChallengeRunnerProps)
                     <li
                       key={tc.id}
                       className={cn(
-                        'flex items-start justify-between gap-2 rounded-sm border px-2.5 py-2 text-xs',
+                        'space-y-2 rounded-sm border px-2.5 py-2 text-xs',
                         tc.passed
                           ? 'border-emerald-500/30 bg-emerald-500/5 text-foreground'
                           : 'border-rose-500/30 bg-rose-500/5 text-foreground'
                       )}
                     >
-                      <div className="flex items-start gap-2">
-                        {tc.passed ? (
-                          <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500" />
-                        ) : (
-                          <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-500" />
-                        )}
-                        <div>
-                          <p className="font-medium">{tc.description}</p>
-                          {tc.error ? (
-                            <p className="mt-0.5 font-mono text-[11px] text-rose-600 dark:text-rose-400">
-                              {tc.error}
-                            </p>
-                          ) : null}
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-start gap-2">
+                          {tc.passed ? (
+                            <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500" />
+                          ) : (
+                            <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-500" />
+                          )}
+                          <div>
+                            <p className="font-medium">{tc.description}</p>
+                            {tc.error && !(tc.expected && tc.actual) ? (
+                              <p className="mt-0.5 font-mono text-[11px] text-rose-600 dark:text-rose-400">
+                                {tc.error}
+                              </p>
+                            ) : null}
+                          </div>
                         </div>
+                        <Badge variant={tc.passed ? 'success' : 'danger'}>
+                          {tc.passed ? 'PASS' : 'FAIL'}
+                        </Badge>
                       </div>
-                      <Badge variant={tc.passed ? 'success' : 'danger'}>
-                        {tc.passed ? 'PASS' : 'FAIL'}
-                      </Badge>
+
+                      {!tc.passed && tc.expected !== undefined && tc.actual !== undefined ? (
+                        <div className="grid gap-1.5 rounded-sm border border-rose-500/20 bg-surface p-2 font-mono text-[11px] sm:grid-cols-2">
+                          <div>
+                            <span className="block text-[10px] font-sans uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                              Expected
+                            </span>
+                            <code className="break-all text-foreground">{tc.expected}</code>
+                          </div>
+                          <div>
+                            <span className="block text-[10px] font-sans uppercase tracking-wider text-rose-600 dark:text-rose-400">
+                              Actual
+                            </span>
+                            <code className="break-all text-foreground">{tc.actual}</code>
+                          </div>
+                        </div>
+                      ) : null}
                     </li>
                   ))}
                 </ul>
