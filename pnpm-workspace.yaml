@@ -1,0 +1,4 @@
+minimumReleaseAgeExclude:
+  - framer-motion@15.0.0
+  - motion-dom@15.0.0
+  - motion-utils@15.0.0
