@@ -43,10 +43,36 @@ export function buildChallengeWorkerScript(
     getLanguageAdapter(language).prepareExecutableCode(userCode);
   const prelude = challenge.preludeCode ? `${challenge.preludeCode}\n` : '';
   const cases = challenge.testCases ?? [];
+  const isAsyncSuite =
+    cases.some((tc) => /\bawait\b|\basync\b|assert\.rejects/.test(tc.assertionCode)) ||
+    /\bawait\b/.test(preparedUser.executableCode);
 
   const testInvocations = cases
-    .map(
-      (tc) => `
+    .map((tc) => {
+      if (isAsyncSuite) {
+        return `
+    await (async function() {
+      try {
+        ${tc.assertionCode}
+        results.push({ id: ${JSON.stringify(tc.id)}, description: ${JSON.stringify(tc.description)}, passed: true });
+      } catch (err) {
+        const msg = err && err.message ? String(err.message) : String(err);
+        const entry = {
+          id: ${JSON.stringify(tc.id)},
+          description: ${JSON.stringify(tc.description)},
+          passed: false,
+          error: msg
+        };
+        if (err && typeof err === 'object') {
+          if ('expectedValue' in err) entry.expected = String(err.expectedValue);
+          if ('actualValue' in err) entry.actual = String(err.actualValue);
+        }
+        results.push(entry);
+      }
+    })();`;
+      }
+
+      return `
     (function() {
       try {
         ${tc.assertionCode}
@@ -65,8 +91,8 @@ export function buildChallengeWorkerScript(
         }
         results.push(entry);
       }
-    })();`
-    )
+    })();`;
+    })
     .join('\n');
 
   return `
@@ -154,9 +180,22 @@ export function buildChallengeWorkerScript(
           threw = true;
         }
         if (!threw) __failAssertion(msg || 'Expected function to throw an error.', 'no error', 'Error thrown');
+      },
+      async rejects(fnOrPromise, msg) {
+        let rejected = false;
+        try {
+          const promise = typeof fnOrPromise === 'function' ? fnOrPromise() : fnOrPromise;
+          await promise;
+        } catch (_e) {
+          rejected = true;
+        }
+        if (!rejected) __failAssertion(msg || 'Expected promise to reject.', 'resolved', 'Promise rejected');
       }
     };
 
+    ${
+      isAsyncSuite
+        ? `return (async function() {
     ${prelude}
     ${preparedUser.executableCode}
     ${testInvocations}
@@ -165,6 +204,16 @@ export function buildChallengeWorkerScript(
       allPassed: results.length > 0 && results.every(r => r.passed),
       results
     };
+    })();`
+        : `${prelude}
+    ${preparedUser.executableCode}
+    ${testInvocations}
+
+    return {
+      allPassed: results.length > 0 && results.every(r => r.passed),
+      results
+    };`
+    }
   `;
 }
 
@@ -175,10 +224,15 @@ export async function evaluateChallengeCode(
 ): Promise<ChallengeEvaluationResult> {
   const prepared = getLanguageAdapter(language).prepareExecutableCode(userCode);
   const script = buildChallengeWorkerScript(userCode, challenge, language);
+  const timeoutMs =
+    (challenge.testCases ?? []).some((tc) => /\bawait\b|assert\.rejects/.test(tc.assertionCode)) ||
+    /\bawait\b/.test(prepared.executableCode)
+      ? 4500
+      : 2000;
   const workerRes = await runInWorkerSandbox<{
     allPassed: boolean;
     results: TestCaseResult[];
-  }>(script, 2000);
+  }>(script, timeoutMs);
 
   if (!workerRes.ok || !workerRes.result) {
     return {
@@ -216,13 +270,25 @@ export async function runCodeSnippetInWorker(
 ): Promise<CodeSnippetRunResult> {
   const prepared = getLanguageAdapter(language).prepareExecutableCode(userCode);
   const prelude = preludeCode ? `${preludeCode}\n` : '';
-  const script = `
+  const hasAwait = /\bawait\b/.test(prepared.executableCode);
+  const script = hasAwait
+    ? `
+    return (async function() {
+      ${prelude}
+      ${prepared.executableCode}
+      return { ran: true };
+    })();
+  `
+    : `
     ${prelude}
     ${prepared.executableCode}
     return { ran: true };
   `;
 
-  const workerRes = await runInWorkerSandbox<{ ran: boolean }>(script, 2000);
+  const workerRes = await runInWorkerSandbox<{ ran: boolean }>(
+    script,
+    hasAwait ? 4000 : 2000
+  );
 
   return {
     ok: workerRes.ok,

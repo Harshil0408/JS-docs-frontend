@@ -4,17 +4,23 @@ import { functionFormsQuestions } from '@/content/week-1/module-c/questions/func
 export const functionFormsBundle: TopicContentBundle = {
   topicId: 'week-1/function-forms',
   guide: {
+    sectionHeadings: {
+      intro: 'Three Ways to Write a Function in JavaScript',
+      internals: 'How Hoisting and `this` Differ Between Forms',
+      fitTitle: 'Picking the Cleanest Style',
+      avoidTitle: 'Where Arrow Functions Break Expectations',
+    },
     problemSolved:
-      'JavaScript lets you define functions in three primary ways—function declarations, function expressions, and arrow functions. Picking between them changes whether you can call the function before its line, how `this` resolves inside callbacks, and how cleanly inline transforms read.',
+      'JavaScript lets you create functions with `function` keywords, saved expressions, or short arrow syntax (`=>`). Knowing why each one exists helps you avoid early-call crashes and keeps `this` working properly inside objects and callbacks.',
     understanding: [
-      'A `function` declaration (`function add(a, b) { ... }`) stands on its own as a top-level statement. During the Memory Creation Phase, JavaScript builds the function right away and binds `add` to it—so you can call `add()` above its definition in the same scope.',
-      'A function expression (`const add = function (a, b) { ... }`) or arrow function (`const add = (a, b) => a + b`) creates an anonymous or named function object only when the Execution Phase reaches that assignment. Before that line, `const add` sits in the Temporal Dead Zone (`ReferenceError`), while `var add` starts as `undefined` (`TypeError: add is not a function`).',
-      'Arrow functions go one step further: they omit their own `this` and `arguments` bindings. Instead, reading `this` inside an arrow function looks outward along the Lexical Scope Chain—just like any regular variable—making arrows ideal for callbacks inside methods and React components.',
+      'A `function` declaration (`function add(a, b) {}`) stands on its own. JavaScript prepares it before line 1 runs, so you can call `add()` even on lines written above it.',
+      'A function expression (`const add = function() {}`) or arrow function (`const add = () => ...`) acts like any variable assignment. It is only ready once execution reaches that exact line.',
+      'Arrow functions were added in ES6 for shorter syntax and predictable callbacks: they do NOT create their own `this` keyword, so inside a callback `this` automatically comes from the surrounding code.',
     ],
     howItWorks: [
-      'Under the hood, every function form creates a Heap function object with an attached `[[Environment]]` pointing to its defining Lexical Environment. The two key structural differences are:',
-      '1. Hoisting behavior: `FunctionDeclaration` binds the callable function during Creation Phase; `FunctionExpression` and `ArrowFunctionExpression` obey `var`/`let`/`const` binding rules.',
-      '2. Execution Context binding: regular `function` expressions dynamically bind `this` based on *how* they are called (`obj.fn()` vs standalone `fn()`), whereas arrow functions have no `this` of their own and inherit it lexically.',
+      'Every function form creates a callable object on the Heap linked to where it was defined. The two big differences behind the scenes are:',
+      '1. Readiness: `function add() {}` gets its body right away during setup; `const add = () => {}` stays locked until that line executes.',
+      '2. `this` rule: regular functions decide `this` from who calls them, while arrow functions look outward just like a regular variable lookup.',
     ],
     practicalExamples: [
       {
@@ -126,16 +132,16 @@ console.log(makeUser("Asha")); // undefined!`,
       },
     ],
     whenToUse: [
-      'Use `function` declarations for top-level named components, route handlers, and helpers you want hoisted.',
-      'Use arrow functions for callbacks, `.map`/`.filter` transforms, and small lexical helpers.',
+      'Use `function` declarations for main React components, route handlers, and top-level helpers.',
+      'Use arrow functions for callbacks inside `.map()`, `.filter()`, timers, and event handlers.',
     ],
     whenToAvoid: [
-      'Avoid arrow functions for object methods relying on `this`, constructor functions (`new`), or prototype methods.',
+      'Avoid arrow functions as methods on objects that read `this`, or when using `new` to construct instances.',
     ],
     thingsWorthRemembering: [
-      'Function declarations hoist their body; function expressions and arrows follow variable binding rules.',
-      'Concise arrow functions returning objects need `({ key: val })` parentheses.',
-      'Arrow functions inherit `this` lexically and cannot be used with `new`.',
+      'Named `function` declarations can be called above their lines; `const` expressions and arrows cannot.',
+      'Returning `{ key: val }` cleanly from an arrow needs parentheses: `() => ({ key: val })`.',
+      'Arrows share the outer `this` instead of making their own.',
     ],
     furtherExperimentation: [
       {

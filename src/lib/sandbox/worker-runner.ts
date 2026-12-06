@@ -101,29 +101,37 @@ export function runInWorkerSandbox<T = unknown>(
           '"use strict";\\n' + event.data.code
         );
 
-        const result = runner(
-          sandboxConsole,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
+        Promise.resolve(
+          runner(
+            sandboxConsole,
+            undefined,
+            undefined,
+            undefined,
+            undefined,
+            undefined,
+            undefined,
+            undefined,
+            undefined,
+            undefined,
+            undefined,
+            undefined,
+            undefined,
+            undefined,
+            undefined,
+            undefined,
+            undefined,
+            undefined,
+            undefined
+          )
+        ).then(
+          function(resolved) {
+            emit({ ok: true, result: resolved, logs: logs });
+          },
+          function(err) {
+            const message = err && err.message ? String(err.message) : String(err);
+            emit({ ok: false, error: message, logs: logs });
+          }
         );
-
-        emit({ ok: true, result: result, logs: logs });
       } catch (err) {
         const message = err && err.message ? String(err.message) : String(err);
         emit({ ok: false, error: message, logs: logs });

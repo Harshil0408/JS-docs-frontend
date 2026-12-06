@@ -4,16 +4,22 @@ import { executionContextsQuestions } from "@/content/week-1/module-a/questions/
 export const executionContextsBundle: TopicContentBundle = {
   topicId: "week-1/execution-contexts",
   guide: {
+    sectionHeadings: {
+      intro: 'Why JavaScript Gives Every Call Its Own Room',
+      internals: 'What Happens Inside Each Context',
+      fitTitle: 'When Local Context State Works Well',
+      avoidTitle: 'When Local Variables Fall Short',
+    },
     problemSolved:
-      "When your app runs dozens of helpers, event handlers, and React hooks, two functions might both declare a variable named `result` or `user` without overwriting each other. Execution contexts are how JavaScript keeps each running function isolated with its own variables, arguments, and return point.",
+      'Think about a real app with many functions running. Two helpers might both use simple names like `total`, `item`, or `result`. Execution contexts exist so one function call never overwrites another call’s variables.',
     understanding: [
-      "When a JavaScript file starts running, the engine sets up a baseline workspace called the Global Execution Context. Any top-level functions or variables you declare live here for the lifetime of the script.",
-      "Whenever your code actually calls a function, JavaScript does not reuse the global workspace. It pauses what it was doing, builds a brand-new Function Execution Context on top of the stack, gives that invocation its own fresh memory for parameters and local variables, and runs the function body inside that bubble.",
-      "Once the function returns, its execution context is torn down and popped off the stack. Call the exact same function ten times in a row and JavaScript creates and destroys ten completely separate contexts—one per call, never shared unless you intentionally hold onto a closure or shared object.",
+      'When your JavaScript file starts running, the engine builds one main workspace called the Global Execution Context. Any variable or function written at the top level lives there until your program ends.',
+      'Whenever your code calls a function, JavaScript pauses the caller and sets up a brand-new Function Execution Context. This new box holds its own fresh memory for arguments and local variables.',
+      'When the function returns, JavaScript removes that box and cleans up its local variables. Calling the exact same function ten times creates ten separate boxes—never one shared space.',
     ],
     howItWorks: [
-      "Every execution context carries three internal pieces of bookkeeping: a Variable/Lexical Environment (where bindings like `let`, `const`, `var`, and parameters sit), a reference to its outer lexical environment (so it knows where to look if a variable is not found locally), and its `this` binding.",
-      "Crucially, defining a function does NOT create an execution context. Defining `function formatPrice() {}` simply allocates a callable function object in memory. Only invoking `formatPrice()` creates the Function Execution Context.",
+      'Inside every execution context, JavaScript creates three things: a local memory table for variables and parameters, a link back to the outer code where the function was written, and its `this` value.',
+      'Simply writing `function add(a, b) {}` only saves the function as a tool in memory. The new execution context is created only at the exact moment you call `add(2, 3)`.',
     ],
     practicalExamples: [
       {
@@ -134,16 +140,16 @@ console.log(trackRetry(), trackRetry()); // 1, 1 (never 2)`,
       },
     ],
     whenToUse: [
-      "Use local variables inside Function Execution Contexts whenever state only matters for one calculation or request.",
-      "Rely on fresh execution contexts to keep pure helper functions predictable and concurrent-safe.",
+      "Keep math steps, formatting helpers, and single-request data inside local variables so different calls never interfere with each other.",
+      "Use clean local variables whenever a value is only needed until the function returns.",
     ],
     whenToAvoid: [
-      "Do not store long-lived state (like retry counters, caches, or debounce timers) as local variables inside a function that gets called repeatedly.",
+      "Do not store values that must survive after the function ends (like a click counter, retry count, or cache) inside normal local variables—use a closure, object, or React state instead.",
     ],
     thingsWorthRemembering: [
-      "One script has one Global Execution Context, plus one fresh Function Execution Context per invocation.",
-      "Declaring a function allocates the function object; calling it creates the execution context.",
-      "Returning from a function destroys its stack frame unless an inner closure keeps its lexical environment reachable.",
+      "Every script gets one Global context, plus one fresh Function context for every call.",
+      "Writing a function stores it; calling it creates the execution box.",
+      "Once a function returns, its local variables disappear unless a returned inner function holds onto them.",
     ],
     furtherExperimentation: [
       {

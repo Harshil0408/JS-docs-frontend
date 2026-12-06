@@ -4,16 +4,22 @@ import { lexicalScopeChainQuestions } from '@/content/week-1/module-a/questions/
 export const lexicalScopeChainBundle: TopicContentBundle = {
   topicId: 'week-1/lexical-scope-chain',
   guide: {
+    sectionHeadings: {
+      intro: 'How Functions Find Variables Outside Their Walls',
+      internals: 'How JavaScript Connects Outer Scopes',
+      fitTitle: 'Clean Ways to Use Outer Scope',
+      avoidTitle: 'When Nested Scope Gets Messy',
+    },
     problemSolved:
-      'When a function needs a configuration variable, user ID, or helper that was not declared inside its own body, JavaScript has to decide where to search next. Lexical scoping makes variable lookup predictable from the source code layout alone—no matter who calls the function later.',
+      'Small helper functions often need a setting, currency sign, or outer variable without taking ten arguments on every call. JavaScript uses lexical scope so every function reliably knows which outer blocks it can read, based only on where you wrote it.',
     understanding: [
-      'JavaScript uses lexical (static) scope. That means a function’s parent scope is locked in by where you wrote the function in your file, NOT by whichever function happened to call it at runtime.',
-      'When `inner()` runs and hits `console.log(name)`, JavaScript checks `inner()`’s own local memory first. If `name` is not there, it follows the `outer` pointer baked into `inner()` when `inner` was created—landing in `outer()`’s environment. If still missing, it keeps walking outward until it reaches Global.',
-      'That linked chain of environments (`inner -> outer -> Global`) is the Scope Chain. Lookup stops at the first matching binding it finds, and if it reaches Global without finding the name, JavaScript throws a `ReferenceError`.',
+      'In JavaScript, a function’s outer neighborhood is decided by where you write the function in your file—not by who calls it later. This fixed rule is called lexical (or static) scope.',
+      'Suppose `inner()` tries to read `name`. First, JavaScript checks inside `inner()` itself. If `name` is not there, it steps one room outward to `outer()` where `inner` was created.',
+      'If `name` is still missing in `outer()`, JavaScript keeps stepping outward until it reaches Global scope. This chain of rooms is the Scope Chain. If even Global does not have `name`, JavaScript throws a `ReferenceError`.',
     ],
     howItWorks: [
-      'Whenever JavaScript evaluates a function declaration or arrow expression, it attaches an internal `[[Environment]]` reference pointing to the Lexical Environment that was active at that exact moment of creation.',
-      'Later, when that function executes—even if passed as a callback to `setTimeout`, an event listener, or another module—its new Function Execution Context sets its parent pointer to that saved `[[Environment]]`, never to the caller’s frame on the Call Stack.',
+      'Every time JavaScript creates a function, it attaches a hidden link called `[[Environment]]`. That link points to the outer scope that existed when the function was defined.',
+      'Even if you pass that function into a button click handler or another file, it carries its `[[Environment]]` link along with it—so it always checks its birth neighborhood first, never the caller’s variables.',
     ],
     practicalExamples: [
       {
@@ -133,15 +139,16 @@ console.log(saveProfile({ id: 99 }));`,
       },
     ],
     whenToUse: [
-      'Use lexical nesting for cohesive helpers and event callbacks that naturally belong to an enclosing function or component.',
+      'Let small event callbacks and helper functions read parent settings or props cleanly through lexical scope.',
+      'Keep outer shared constants near the top of a file or factory function.',
     ],
     whenToAvoid: [
-      'Avoid deeply nested functions (4+ levels) reading and mutating scattered outer variables—it makes data flow hard to trace. Pass explicit parameters instead.',
+      'Avoid burying functions 4–5 levels deep where everyone mutates shared outer variables—pass values as direct arguments instead so functions stay easy to test.',
     ],
     thingsWorthRemembering: [
-      'Lexical scope is determined at author/parse time (where code is written), NOT call time.',
-      'Scope lookup only travels outward (`inner -> outer -> Global`), never inward into child functions.',
-      'Shadowing stops scope lookup at the nearest matching binding.',
+      'Scope depends on where you wrote the code, NOT who called it.',
+      'Lookup only moves outward (`inner -> outer -> Global`), never inward.',
+      'If an inner parameter has the same name as an outer variable, lookup stops at the inner one (shadowing).',
     ],
     furtherExperimentation: [
       {

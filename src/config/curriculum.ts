@@ -1,11 +1,12 @@
 import { WEEK_1 } from '@/config/weeks/week-1';
+import { WEEK_2 } from '@/config/weeks/week-2';
 import type { ModuleDefinition, TopicDefinition, WeekDefinition } from '@/types/curriculum';
 
 /**
  * Central curriculum registry.
  * To add Week 2..16, create `src/config/weeks/week-N.ts` and append it here.
  */
-export const WEEKS: WeekDefinition[] = [WEEK_1];
+export const WEEKS: WeekDefinition[] = [WEEK_1, WEEK_2];
 
 export function getAllTopics(): TopicDefinition[] {
   return WEEKS.flatMap((week) =>

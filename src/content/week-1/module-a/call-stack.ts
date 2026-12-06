@@ -4,16 +4,22 @@ import { callStackQuestions } from '@/content/week-1/module-a/questions/call-sta
 export const callStackBundle: TopicContentBundle = {
   topicId: 'week-1/call-stack',
   guide: {
+    sectionHeadings: {
+      intro: 'How JavaScript Keeps Track of Nested Calls',
+      internals: 'Stack Limits, Recursion, and UI Freezes',
+      fitTitle: 'Where the Call Stack Helps You',
+      avoidTitle: 'When Too Many Frames Break Things',
+    },
     problemSolved:
-      'JavaScript runs on a single main thread—it can only execute one instruction at a time. When function A calls function B, which calls function C, the runtime needs a deterministic way to remember where to return once C and B finish.',
+      'JavaScript can only run one line of code at a time. When function A calls function B, and B calls C, JavaScript needs an organized way to pause A and B and jump right back to each one when the next function finishes.',
     understanding: [
-      'Think of the Call Stack like a stack of trays. When your script starts, the Global tray goes at the bottom. Whenever a function is called, a new tray (stack frame) is placed on top, holding that function’s context and the exact line number where the caller paused.',
-      'JavaScript always executes whichever function sits at the very top of the stack. While `stepTwo()` is running, `stepOne()` sits paused directly underneath it—its local variables stay intact, waiting for `stepTwo()` to return a value.',
-      'When `stepTwo()` hits `return` or reaches its closing brace, its tray pops off the top, and `stepOne()` resumes right at the expression where it called `stepTwo()`. That Last-In, First-Out (LIFO) order is why stack traces in DevTools list frames from newest call down to the entry point.',
+      'Picture a stack of plates in a kitchen. When your script starts, the Global plate goes at the bottom. Every time you call a function, JavaScript places a new plate (a stack frame) on top with that function’s local variables and return spot.',
+      'JavaScript always works only on the top plate. While `stepTwo()` runs on top, `stepOne()` waits right below it with all its local values safe.',
+      'As soon as `stepTwo()` finishes, its plate pops off the top, and `stepOne()` continues where it left off. Because the last plate added is always the first plate removed (LIFO), error stack traces read from newest call at the top down to the starter function.',
     ],
     howItWorks: [
-      'Every browser tab has a fixed memory ceiling for the Call Stack (usually around 10,000–15,000 nested frames in V8, depending on frame size).',
-      'Recursive functions—functions that call themselves—push a new independent frame onto the stack for each recursive call. As soon as a base case returns, frames unwind one by one in reverse order. If recursion never reaches a base case, the stack hits its limit and throws `RangeError: Maximum call stack size exceeded`.',
+      'Browsers give the Call Stack a fixed size limit—often around 10,000 nested frames. That is plenty for normal apps, unless something loops forever.',
+      'When a function calls itself (recursion), every call adds another frame on top until a stop rule returns. If the stop rule never triggers, the stack fills up completely and crashes with `RangeError: Maximum call stack size exceeded`.',
     ],
     practicalExamples: [
       {
@@ -115,15 +121,16 @@ const res = a();`,
       },
     ],
     whenToUse: [
-      'Use clean small call chains and shallow recursion (like walking DOM or AST trees) when readability improves.',
+      'Use clean, short function calls and shallow recursion (like walking menus or folder trees) where code stays easy to follow.',
+      'Read stack traces from top to bottom to spot the exact failing line fast.',
     ],
     whenToAvoid: [
-      'Avoid unbounded recursion on deep user-supplied lists (10,000+ items)—use an explicit `while` loop with an array stack instead.',
+      'Avoid recursion on very deep lists (thousands of items) or slow blocking loops on the main thread—use a `while` loop or split work with async helpers so the browser screen never freezes.',
     ],
     thingsWorthRemembering: [
-      'Only currently executing functions occupy frames on the Call Stack.',
-      'The stack operates strictly Last-In, First-Out (LIFO).',
-      'A long-running synchronous frame freezes browser rendering until the Call Stack empties.',
+      'Only functions that are running right now stay on the Call Stack.',
+      'The newest call sits on top and finishes first (Last-In, First-Out).',
+      'If a heavy function keeps sitting on the stack, buttons and animations freeze until it finishes.',
     ],
     furtherExperimentation: [
       {

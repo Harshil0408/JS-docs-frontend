@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Inter, JetBrains_Mono } from 'next/font/google';
 import { AppProviders } from '@/components/providers/AppProviders';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { SITE_NAME, SITE_URL } from '@/lib/seo/metadata';
 import './globals.css';
 
 const inter = Inter({
@@ -17,9 +18,39 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Frontend Mastery Lab',
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: SITE_NAME,
+    template: `%s | ${SITE_NAME}`,
+  },
   description:
-    'Interactive engineering playground for JavaScript execution internals, memory graphs, closures, React, and Next.js mastery.',
+    'Interactive frontend engineering platform for mastering JavaScript execution contexts, closures, lexical environments, heap reachability, and functional data pipelines.',
+  keywords: [
+    'JavaScript execution context',
+    'closures and lexical scope',
+    'call stack visualizer',
+    'JavaScript memory graph',
+    'functional JavaScript',
+    'frontend engineering practice',
+  ],
+  openGraph: {
+    type: 'website',
+    siteName: SITE_NAME,
+    title: SITE_NAME,
+    description:
+      'Interactive engineering playground for JavaScript execution internals, memory graphs, closures, and tested real-world builds.',
+    url: '/',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: SITE_NAME,
+    description:
+      'Interactive engineering playground for JavaScript execution internals, memory graphs, closures, and tested real-world builds.',
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 export default function RootLayout({

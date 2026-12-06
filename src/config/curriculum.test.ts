@@ -7,14 +7,14 @@ import {
   searchTopics,
 } from '@/config/curriculum';
 import {
-  WEEK_1_CHALLENGES,
+  ALL_CHALLENGES,
   getChallengeById,
-} from '@/config/challenges/week-1-challenges';
+} from '@/config/challenges';
 
 describe('Week 1 curriculum registry', () => {
   it('contains unique topic IDs and unique slugs per week', () => {
     const topics = getAllTopics();
-    expect(topics.length).toBeGreaterThanOrEqual(15);
+    expect(topics.length).toBeGreaterThanOrEqual(28);
 
     const ids = new Set(topics.map((t) => t.id));
     expect(ids.size).toBe(topics.length);
@@ -35,6 +35,9 @@ describe('Week 1 curriculum registry', () => {
       expect(previous).not.toBeNull();
       expect(next).not.toBeNull();
     }
+    const week2Topic = getTopicBySlugs('week-2', 'event-loop-queues');
+    expect(week2Topic).toBeDefined();
+    expect(week2Topic?.labKind).toBe('event-loop');
   });
 
   it('filters topics by concepts and titles', () => {
@@ -56,7 +59,7 @@ describe('Week 1 curriculum registry', () => {
       }
     }
 
-    const difficulties = new Set(WEEK_1_CHALLENGES.map((c) => c.difficulty));
+    const difficulties = new Set(ALL_CHALLENGES.map((c) => c.difficulty));
     expect(difficulties.has('beginner')).toBe(true);
     expect(difficulties.has('intermediate')).toBe(true);
     expect(difficulties.has('advanced')).toBe(true);

@@ -4,16 +4,22 @@ import { hoistingTdzQuestions } from '@/content/week-1/module-a/questions/hoisti
 export const hoistingTdzBundle: TopicContentBundle = {
   topicId: 'week-1/hoisting-tdz',
   guide: {
+    sectionHeadings: {
+      intro: 'Why Reading Early Throws With let and const',
+      internals: 'How the Temporal Dead Zone Protects Your Code',
+      fitTitle: 'How TDZ Keeps Your App Safer',
+      avoidTitle: 'Coding Habits That Trigger TDZ Errors',
+    },
     problemSolved:
-      'A common myth says "`var` is hoisted, `let` and `const` are not." That myth fails the moment you shadow an outer variable and see a `ReferenceError` instead of the outer value. The Temporal Dead Zone (TDZ) solves silent `undefined` bugs by catching read-before-declare mistakes early.',
+      'Many bugs happen when code tries to read a variable before it has a real value. Old `var` quietly gave `undefined`, letting bugs spread far before anything broke. JavaScript created the Temporal Dead Zone (TDZ) for `let` and `const` so early reads fail immediately with a loud, clear error.',
     understanding: [
-      'All declarations in JavaScript—`function`, `var`, `let`, and `const`—are registered when their scope starts during the Memory Creation Phase. People casually call this "hoisting" because the bindings appear to lift to the top of the scope.',
-      'The real difference is what initial value the engine puts inside that binding. `var` gets initialized to `undefined` right away. `let` and `const` get registered too, so the scope knows they belong locally, EXCEPT they remain marked `<uninitialized>`.',
-      'The span of execution from entering the scope until the line `let x = ...` finishes executing is called the Temporal Dead Zone (TDZ). Notice it is temporal (time-based), not just line-distance: if a function defined above `let x` tries to read `x` before `let x` executes, it hits the TDZ and throws a `ReferenceError`.',
+      'JavaScript registers ALL variable names—`var`, `let`, and `const`—as soon as a block or function begins. People call this "hoisting" because the name becomes known to the whole block from the start.',
+      'Here is the key difference: `var` starts with a dummy value of `undefined`, while `let` and `const` start completely unready (`<uninitialized>`).',
+      'The safety gap between entering the block and reaching the line `let x = ...` is called the Temporal Dead Zone (TDZ). Think of it as a "wait until ready" lock based on running time, not line position.',
     ],
     howItWorks: [
-      'Because `let` and `const` are registered during Creation Phase, JavaScript locks that identifier name for the local block. Even if a global variable with the same name exists outside, reading the name inside the block before initialization does NOT fall back to the outer variable—it hits the local TDZ slot and throws.',
-      'Once execution passes `let x;` (even without `= value`), the binding exits TDZ and becomes `undefined` (for `let` without an initializer) or holds its assigned value.',
+      'Because `let theme` is registered at the start of a function, JavaScript claims that name for the local block right away.',
+      'Even if a global variable `theme` already exists outside, reading `theme` inside the function before `let theme = ...` throws a `ReferenceError` instead of borrowing the outer value. Once execution passes `let theme = "dark"`, the lock unlocks and reads succeed.',
     ],
     practicalExamples: [
       {
@@ -114,15 +120,16 @@ let value = 42;`,
       },
     ],
     whenToUse: [
-      'Always prefer `const` and `let` over `var` precisely so TDZ catches premature reads loudly during development.',
+      'Always use `const` and `let` instead of `var` so early-use mistakes crash loudly during testing.',
+      'Declare arrow helpers and config objects above the code that calls them.',
     ],
     whenToAvoid: [
-      'Avoid shadowing outer variables with the same name inside inner blocks unless clearly scoped; it confuses readers and invites TDZ traps.',
+      'Avoid picking the exact same variable name inside an inner block if you also need the outer variable above that line—it causes confusing TDZ crashes.',
     ],
     thingsWorthRemembering: [
-      '`let` and `const` ARE hoisted during Creation Phase—they are just left uninitialized until their line runs.',
-      'TDZ exists in time (until initialization executes), not just line position.',
-      'Reading a TDZ binding throws `ReferenceError`, failing fast rather than silently giving `undefined`.',
+      '`let` and `const` DO get registered early, just without a starting value.',
+      'TDZ checks execution time (when code actually runs), not just line order.',
+      'Hitting TDZ throws a helpful `ReferenceError` instead of passing a surprise `undefined`.',
     ],
     furtherExperimentation: [
       {

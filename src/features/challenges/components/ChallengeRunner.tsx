@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import { useMemo, useState } from 'react';
+import { useState } from "react";
 import {
   CheckCircle2,
   FlaskConical,
@@ -8,28 +8,27 @@ import {
   Play,
   Terminal,
   XCircle,
-} from 'lucide-react';
-import { CodePlayground } from '@/components/shared/CodePlayground';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { getChallengeById } from '@/config/challenges/week-1-challenges';
+} from "lucide-react";
+import { CodePlayground } from "@/components/shared/CodePlayground";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   evaluateChallengeCode,
   runCodeSnippetInWorker,
   type ChallengeEvaluationResult,
   type CodeSnippetRunResult,
-} from '@/features/challenges/lib/challenge-evaluator';
+} from "@/features/challenges/lib/challenge-evaluator";
 import {
   getLanguageAdapter,
   type SupportedLanguage,
-} from '@/lib/sandbox/language-adapter';
-import { useLearningStore } from '@/stores/useLearningStore';
-import type { ChallengeDefinition } from '@/types/curriculum';
-import { cn } from '@/lib/utils/cn';
+} from "@/lib/sandbox/language-adapter";
+import { useLearningStore } from "@/stores/useLearningStore";
+import type { ChallengeDefinition } from "@/types/curriculum";
+import { cn } from "@/lib/utils/cn";
 
 interface ChallengeRunnerProps {
   topicId: string;
-  challengeIds: string[];
+  challenges: ChallengeDefinition[];
 }
 
 function renderChallengePrompt(prompt: string) {
@@ -46,35 +45,30 @@ function renderChallengePrompt(prompt: string) {
       );
     }
     return segment.trim() ? (
-      <p key={`text-${index}`} className="text-xs leading-relaxed text-foreground">
+      <p
+        key={`text-${index}`}
+        className="text-xs leading-relaxed text-foreground"
+      >
         {segment.trim()}
       </p>
     ) : null;
   });
 }
 
-function difficultyBadgeVariant(diff: ChallengeDefinition['difficulty']) {
-  if (diff === 'beginner') return 'success';
-  if (diff === 'intermediate') return 'warning';
-  return 'info';
+function difficultyBadgeVariant(diff: ChallengeDefinition["difficulty"]) {
+  if (diff === "beginner") return "success";
+  if (diff === "intermediate") return "warning";
+  return "info";
 }
 
-export function ChallengeRunner({ topicId, challengeIds }: ChallengeRunnerProps) {
-  const challenges = useMemo(
-    () =>
-      challengeIds
-        .map((id) => getChallengeById(id))
-        .filter((c): c is ChallengeDefinition => Boolean(c)),
-    [challengeIds]
-  );
-
-  const [selectedId, setSelectedId] = useState<string>(challenges[0]?.id ?? '');
+export function ChallengeRunner({ topicId, challenges }: ChallengeRunnerProps) {
+  const [selectedId, setSelectedId] = useState<string>(challenges[0]?.id ?? "");
   const activeChallenge =
     challenges.find((c) => c.id === selectedId) ?? challenges[0];
 
   const challengeAttempts = useLearningStore((s) => s.challengeAttempts);
   const recordChallengeAttempt = useLearningStore(
-    (s) => s.recordChallengeAttempt
+    (s) => s.recordChallengeAttempt,
   );
   const revealHint = useLearningStore((s) => s.revealHint);
 
@@ -95,7 +89,7 @@ export function ChallengeRunner({ topicId, challengeIds }: ChallengeRunnerProps)
   const [snippetResultMap, setSnippetResultMap] = useState<
     Record<string, CodeSnippetRunResult>
   >({});
-  const [language, setLanguage] = useState<SupportedLanguage>('javascript');
+  const [language, setLanguage] = useState<SupportedLanguage>("javascript");
   const [running, setRunning] = useState(false);
   const [runningSnippet, setRunningSnippet] = useState(false);
 
@@ -107,10 +101,12 @@ export function ChallengeRunner({ topicId, challengeIds }: ChallengeRunnerProps)
     draftCodeMap[activeChallenge.id] ??
     attempt?.lastCode ??
     activeChallenge.starterCode ??
-    '';
+    "";
 
   const selectedOption =
-    selectedOptionMap[activeChallenge.id] ?? attempt?.selectedOptionIndex ?? null;
+    selectedOptionMap[activeChallenge.id] ??
+    attempt?.selectedOptionIndex ??
+    null;
 
   const hintsRevealed = attempt?.hintsRevealed ?? 0;
   const visibleHints = activeChallenge.hints.slice(0, hintsRevealed);
@@ -121,24 +117,24 @@ export function ChallengeRunner({ topicId, challengeIds }: ChallengeRunnerProps)
   const adapter = getLanguageAdapter(language);
 
   const handleRunSnippet = async () => {
-    if (activeChallenge.kind !== 'code') return;
+    if (activeChallenge.kind !== "code") return;
     setRunningSnippet(true);
     const res = await runCodeSnippetInWorker(
       currentCode,
       activeChallenge.preludeCode,
-      language
+      language,
     );
     setRunningSnippet(false);
     setSnippetResultMap((prev) => ({ ...prev, [activeChallenge.id]: res }));
   };
 
   const handleRunTests = async () => {
-    if (activeChallenge.kind !== 'code') return;
+    if (activeChallenge.kind !== "code") return;
     setRunning(true);
     const result = await evaluateChallengeCode(
       currentCode,
       activeChallenge,
-      language
+      language,
     );
     setRunning(false);
     setEvalResultMap((prev) => ({ ...prev, [activeChallenge.id]: result }));
@@ -151,7 +147,8 @@ export function ChallengeRunner({ topicId, challengeIds }: ChallengeRunnerProps)
   };
 
   const handleCheckPrediction = () => {
-    if (activeChallenge.kind !== 'prediction' || selectedOption === null) return;
+    if (activeChallenge.kind !== "prediction" || selectedOption === null)
+      return;
     const correct = selectedOption === activeChallenge.correctOptionIndex;
     recordChallengeAttempt({
       challengeId: activeChallenge.id,
@@ -166,12 +163,12 @@ export function ChallengeRunner({ topicId, challengeIds }: ChallengeRunnerProps)
             correct: true,
             message:
               activeChallenge.predictionExplanation ??
-              'Correct! Your execution model matched actual JavaScript semantics.',
+              "Correct! Your execution model matched actual JavaScript semantics.",
           }
         : {
             correct: false,
             message:
-              'Not quite. Re-check the Creation Phase / reference behavior or reveal a progressive hint below before retrying.',
+              "Not quite. Re-check the Creation Phase / reference behavior or reveal a progressive hint below before retrying.",
           },
     }));
   };
@@ -201,10 +198,10 @@ export function ChallengeRunner({ topicId, challengeIds }: ChallengeRunnerProps)
                 type="button"
                 onClick={() => setSelectedId(ch.id)}
                 className={cn(
-                  'inline-flex items-center gap-1.5 rounded-sm border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer',
+                  "inline-flex items-center gap-1.5 rounded-sm border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer",
                   active
-                    ? 'border-accent/60 bg-accent/10 text-foreground'
-                    : 'border-border bg-surface-subtle/50 text-muted-foreground hover:bg-surface-subtle hover:text-foreground'
+                    ? "border-accent/60 bg-accent/10 text-foreground"
+                    : "border-border bg-surface-subtle/50 text-muted-foreground hover:bg-surface-subtle hover:text-foreground",
                 )}
               >
                 <Badge
@@ -248,7 +245,7 @@ export function ChallengeRunner({ topicId, challengeIds }: ChallengeRunnerProps)
         <div>{renderChallengePrompt(activeChallenge.prompt)}</div>
 
         {/* Prediction Mode vs Code Mode */}
-        {activeChallenge.kind === 'prediction' && activeChallenge.options ? (
+        {activeChallenge.kind === "prediction" && activeChallenge.options ? (
           <div className="space-y-3">
             <div className="space-y-1.5">
               {activeChallenge.options.map((opt, idx) => {
@@ -264,18 +261,18 @@ export function ChallengeRunner({ topicId, challengeIds }: ChallengeRunnerProps)
                       }))
                     }
                     className={cn(
-                      'flex w-full items-center gap-2.5 rounded-sm border px-3 py-2 text-left font-mono text-xs transition-colors cursor-pointer',
+                      "flex w-full items-center gap-2.5 rounded-sm border px-3 py-2 text-left font-mono text-xs transition-colors cursor-pointer",
                       chosen
-                        ? 'border-accent bg-accent/10 text-foreground'
-                        : 'border-border bg-surface-subtle/40 text-muted-foreground hover:bg-surface-subtle hover:text-foreground'
+                        ? "border-accent bg-accent/10 text-foreground"
+                        : "border-border bg-surface-subtle/40 text-muted-foreground hover:bg-surface-subtle hover:text-foreground",
                     )}
                   >
                     <span
                       className={cn(
-                        'flex h-4 w-4 shrink-0 items-center justify-center rounded-full border text-[10px]',
+                        "flex h-4 w-4 shrink-0 items-center justify-center rounded-full border text-[10px]",
                         chosen
-                          ? 'border-accent bg-accent text-accent-foreground'
-                          : 'border-border'
+                          ? "border-accent bg-accent text-accent-foreground"
+                          : "border-border",
                       )}
                     >
                       {String.fromCharCode(65 + idx)}
@@ -298,10 +295,10 @@ export function ChallengeRunner({ topicId, challengeIds }: ChallengeRunnerProps)
             {predFeedback ? (
               <div
                 className={cn(
-                  'rounded-sm border p-3 text-xs',
+                  "rounded-sm border p-3 text-xs",
                   predFeedback.correct
-                    ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300'
-                    : 'border-rose-500/40 bg-rose-500/10 text-rose-800 dark:text-rose-300'
+                    ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300"
+                    : "border-rose-500/40 bg-rose-500/10 text-rose-800 dark:text-rose-300",
                 )}
               >
                 {predFeedback.message}
@@ -322,7 +319,7 @@ export function ChallengeRunner({ topicId, challengeIds }: ChallengeRunnerProps)
               onReset={() => {
                 setDraftCodeMap((prev) => ({
                   ...prev,
-                  [activeChallenge.id]: activeChallenge.starterCode ?? '',
+                  [activeChallenge.id]: activeChallenge.starterCode ?? "",
                 }));
                 setSnippetResultMap((prev) => {
                   const next = { ...prev };
@@ -338,7 +335,7 @@ export function ChallengeRunner({ topicId, challengeIds }: ChallengeRunnerProps)
                     type="button"
                     onClick={() =>
                       setLanguage((l) =>
-                        l === 'javascript' ? 'typescript' : 'javascript'
+                        l === "javascript" ? "typescript" : "javascript",
                       )
                     }
                     className="rounded-sm border border-border bg-surface px-2 py-0.5 font-mono text-[10px] text-muted-foreground hover:text-foreground cursor-pointer"
@@ -355,7 +352,7 @@ export function ChallengeRunner({ topicId, challengeIds }: ChallengeRunnerProps)
                     className="h-6 px-2.5 text-[11px]"
                   >
                     <Terminal className="h-3 w-3" />
-                    {runningSnippet ? 'Running…' : 'Run Code'}
+                    {runningSnippet ? "Running…" : "Run Code"}
                   </Button>
                   <Button
                     type="button"
@@ -365,16 +362,18 @@ export function ChallengeRunner({ topicId, challengeIds }: ChallengeRunnerProps)
                     className="h-6 px-2.5 text-[11px]"
                   >
                     <Play className="h-3 w-3" />
-                    {running ? 'Grading…' : 'Submit & Test'}
+                    {running ? "Grading…" : "Submit & Test"}
                   </Button>
                 </div>
               }
             />
 
-            {activeChallenge.testCases && activeChallenge.testCases.length > 0 ? (
+            {activeChallenge.testCases &&
+            activeChallenge.testCases.length > 0 ? (
               <div className="rounded-sm border border-border bg-surface-subtle/30 p-3 space-y-1.5">
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  Verification Contract ({activeChallenge.testCases.length} checks)
+                  Verification Contract ({activeChallenge.testCases.length}{" "}
+                  checks)
                 </span>
                 <ul className="space-y-1 text-xs text-muted-foreground">
                   {activeChallenge.testCases.map((tc) => (
@@ -401,7 +400,7 @@ export function ChallengeRunner({ topicId, challengeIds }: ChallengeRunnerProps)
                 </div>
                 {snippetResult.warnings && snippetResult.warnings.length > 0 ? (
                   <p className="text-[11px] text-amber-600 dark:text-amber-400">
-                    {snippetResult.warnings.join(' ')}
+                    {snippetResult.warnings.join(" ")}
                   </p>
                 ) : null}
                 {snippetResult.error ? (
@@ -416,7 +415,9 @@ export function ChallengeRunner({ topicId, challengeIds }: ChallengeRunnerProps)
                   </div>
                 ) : (
                   <p className="text-[11px] text-muted-foreground">
-                    Ran cleanly with no console output. Add `console.log(...)` to inspect values or click <strong>Submit &amp; Test</strong>.
+                    Ran cleanly with no console output. Add `console.log(...)`
+                    to inspect values or click{" "}
+                    <strong>Submit &amp; Test</strong>.
                   </p>
                 )}
               </div>
@@ -427,7 +428,9 @@ export function ChallengeRunner({ topicId, challengeIds }: ChallengeRunnerProps)
               <div className="space-y-2 rounded-md border border-border bg-surface-subtle/40 p-3">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold text-foreground">
-                    Submission Grading ({evalResult.results.filter((r) => r.passed).length}/{evalResult.results.length} passed)
+                    Submission Grading (
+                    {evalResult.results.filter((r) => r.passed).length}/
+                    {evalResult.results.length} passed)
                   </span>
                   <span className="font-mono text-[11px] text-muted-foreground">
                     {evalResult.durationMs}ms
@@ -436,7 +439,7 @@ export function ChallengeRunner({ topicId, challengeIds }: ChallengeRunnerProps)
 
                 {evalResult.warnings && evalResult.warnings.length > 0 ? (
                   <p className="text-[11px] text-amber-600 dark:text-amber-400">
-                    {evalResult.warnings.join(' ')}
+                    {evalResult.warnings.join(" ")}
                   </p>
                 ) : null}
 
@@ -451,10 +454,10 @@ export function ChallengeRunner({ topicId, challengeIds }: ChallengeRunnerProps)
                     <li
                       key={tc.id}
                       className={cn(
-                        'space-y-2 rounded-sm border px-2.5 py-2 text-xs',
+                        "space-y-2 rounded-sm border px-2.5 py-2 text-xs",
                         tc.passed
-                          ? 'border-emerald-500/30 bg-emerald-500/5 text-foreground'
-                          : 'border-rose-500/30 bg-rose-500/5 text-foreground'
+                          ? "border-emerald-500/30 bg-emerald-500/5 text-foreground"
+                          : "border-rose-500/30 bg-rose-500/5 text-foreground",
                       )}
                     >
                       <div className="flex items-start justify-between gap-2">
@@ -473,24 +476,30 @@ export function ChallengeRunner({ topicId, challengeIds }: ChallengeRunnerProps)
                             ) : null}
                           </div>
                         </div>
-                        <Badge variant={tc.passed ? 'success' : 'danger'}>
-                          {tc.passed ? 'PASS' : 'FAIL'}
+                        <Badge variant={tc.passed ? "success" : "danger"}>
+                          {tc.passed ? "PASS" : "FAIL"}
                         </Badge>
                       </div>
 
-                      {!tc.passed && tc.expected !== undefined && tc.actual !== undefined ? (
+                      {!tc.passed &&
+                      tc.expected !== undefined &&
+                      tc.actual !== undefined ? (
                         <div className="grid gap-1.5 rounded-sm border border-rose-500/20 bg-surface p-2 font-mono text-[11px] sm:grid-cols-2">
                           <div>
                             <span className="block text-[10px] font-sans uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
                               Expected
                             </span>
-                            <code className="break-all text-foreground">{tc.expected}</code>
+                            <code className="break-all text-foreground">
+                              {tc.expected}
+                            </code>
                           </div>
                           <div>
                             <span className="block text-[10px] font-sans uppercase tracking-wider text-rose-600 dark:text-rose-400">
                               Actual
                             </span>
-                            <code className="break-all text-foreground">{tc.actual}</code>
+                            <code className="break-all text-foreground">
+                              {tc.actual}
+                            </code>
                           </div>
                         </div>
                       ) : null}
@@ -520,7 +529,8 @@ export function ChallengeRunner({ topicId, challengeIds }: ChallengeRunnerProps)
             <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
               <Lightbulb className="h-3.5 w-3.5 text-amber-500" />
               <span>
-                Progressive Hints ({hintsRevealed}/{activeChallenge.hints.length})
+                Progressive Hints ({hintsRevealed}/
+                {activeChallenge.hints.length})
               </span>
             </div>
             {hintsRevealed < activeChallenge.hints.length ? (
@@ -532,7 +542,7 @@ export function ChallengeRunner({ topicId, challengeIds }: ChallengeRunnerProps)
                   revealHint(
                     activeChallenge.id,
                     topicId,
-                    activeChallenge.hints.length
+                    activeChallenge.hints.length,
                   )
                 }
               >
@@ -549,7 +559,8 @@ export function ChallengeRunner({ topicId, challengeIds }: ChallengeRunnerProps)
             </ol>
           ) : (
             <p className="text-[11px] text-muted-foreground">
-              Attempt the challenge first. Reveal hints one by one only if blocked.
+              Attempt the challenge first. Reveal hints one by one only if
+              blocked.
             </p>
           )}
         </div>

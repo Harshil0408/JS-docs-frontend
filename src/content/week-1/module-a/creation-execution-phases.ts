@@ -4,18 +4,24 @@ import { creationExecutionPhasesQuestions } from '@/content/week-1/module-a/ques
 export const creationExecutionPhasesBundle: TopicContentBundle = {
   topicId: 'week-1/creation-execution-phases',
   guide: {
+    sectionHeadings: {
+      intro: 'Why JavaScript Scans Code Before Line 1 Runs',
+      internals: 'How the Two Phases Work Step by Step',
+      fitTitle: 'Smart Habits With Execution Order',
+      avoidTitle: 'Patterns That Cause Confusing Bugs',
+    },
     problemSolved:
-      'If you read JavaScript strictly top-to-bottom, it seems broken that calling a helper defined at the bottom of a file works fine, while logging a `var` declared later prints `undefined` and logging a `let` throws a `ReferenceError`. Understanding the two phases inside every execution context resolves all three behaviors with one mental model.',
+      'Have you noticed you can call a `function` written at the bottom of your file, while reading a `var` too early gives `undefined` and reading `let` crashes? JavaScript splits each block into two fast passes so functions know where variables live before any code executes.',
     understanding: [
-      'Before JavaScript runs line 1 of your script—or line 1 of any function you call—it does a quick preparation pass over that scope called the Memory Creation Phase.',
-      'During this preparation pass, no expressions are calculated and no `console.log` calls run. The engine simply scans for declarations (`function`, `var`, `let`, `const`) and registers their names in the scope’s memory record.',
-      'Only after every binding is registered does the Execution Phase begin, moving statement by statement from top to bottom, evaluating right-hand expressions, assigning values, and calling functions.',
+      'Before line 1 runs, JavaScript takes a quick scan over your code called the Memory Creation Phase. Think of it as preparing empty boxes and name labels before moving any data in.',
+      'During this first pass, zero math runs and nothing prints to the console. The engine just collects variable and function names and registers them in memory.',
+      'Next comes the Execution Phase. Now JavaScript walks down line by line, fills in values after `=`, runs loops, and calls functions.',
     ],
     howItWorks: [
-      'Different declarations receive different initial states during the Memory Creation Phase:',
-      '1. `function foo() {}` declarations are allocated in the heap right away and bound directly to their callable function reference. That is why calling `foo()` above its definition succeeds.',
-      '2. `var x = 10` registers `x` in the enclosing function or global environment and pre-fills it with `undefined`. The `= 10` assignment waits for the Execution Phase.',
-      '3. `let y = 20` and `const z = 30` also get registered in the environment during the Creation Phase, but they are deliberately left `<uninitialized>` (the Temporal Dead Zone) until execution reaches their line.',
+      'Each keyword is treated differently during the Creation Phase:',
+      '1. Full `function foo() {}` declarations are saved with their real function body right away. That is why calling `foo()` above its definition works cleanly.',
+      '2. `var count = 10` creates the name `count` and fills it with `undefined`. The `= 10` part waits until the Execution Phase reaches that line.',
+      '3. `let mode` and `const limit` also reserve their names early, but JavaScript leaves them empty (`<uninitialized>`) so reading them before their line throws a clear error.',
     ],
     practicalExamples: [
       {
@@ -115,16 +121,16 @@ console.log(applyDiscount(100));`,
       },
     ],
     whenToUse: [
-      'Use `function` declarations at the bottom of a file when you intentionally want top-down readability (main component first, pure helpers below).',
-      'Always define `const` and `let` variables before the first statement that reads them.',
+      'Put your main page or component at the top and small `function` helpers below when it makes files easier to read.',
+      'Declare `const` and `let` variables near the top before using them.',
     ],
     whenToAvoid: [
-      'Avoid relying on `var` hoisting—getting `undefined` instead of a crash hides initialization order bugs.',
+      'Avoid reading `var` variables before the line where you give them a value—silently getting `undefined` creates hard-to-spot bugs.',
     ],
     thingsWorthRemembering: [
-      'Creation Phase runs once per execution context AND once per block entry for `let`/`const`.',
-      'Function declarations bind the actual function value during Creation Phase; function expressions do not.',
-      'Assignments (`=`) never run during Creation Phase.',
+      'Creation Phase prepares names first; Execution Phase assigns values line by line.',
+      'Regular `function` declarations are ready right away; arrow functions saved in `const` are not.',
+      'The `=` assignment only runs during the Execution Phase.',
     ],
     furtherExperimentation: [
       {

@@ -4,16 +4,22 @@ import { deepCopyStructuredCloneQuestions } from '@/content/week-1/module-b/ques
 export const deepCopyStructuredCloneBundle: TopicContentBundle = {
   topicId: 'week-1/deep-copy-structured-clone',
   guide: {
+    sectionHeadings: {
+      intro: 'Cloning Nested Trees Safely Without JSON Tricks',
+      internals: 'How structuredClone Walks Objects and Cycles',
+      fitTitle: 'Best Uses for Deep Cloning',
+      avoidTitle: 'When Deep Cloning Is Overkill or Throws',
+    },
     problemSolved:
-      'When you need a completely detached snapshot of a complex nested object—for example, resetting a multi-step form back to its initial state or running experimental edits—shallow copies leak nested mutations, and the old `JSON.parse(JSON.stringify(x))` trick silently corrupts Dates, Maps, Sets, and crashes on circular references.',
+      'When you need a completely fresh snapshot of nested data—for example, letting a user edit a form draft and click "Cancel" cleanly—shallow spread leaks nested edits. Meanwhile, old `JSON.parse(JSON.stringify(x))` breaks `Date`, `Map`, `Set`, `undefined`, and crashes on circular links. `structuredClone()` exists to fix all of that natively.',
     understanding: [
-      'A deep copy walks down through every nested object and array, allocating a brand-new Heap container at every level so the original and the copy share zero mutable references.',
-      'Modern browsers and Node.js ship `structuredClone(value)` built into the platform. Unlike the JSON serialization hack, `structuredClone()` handles `Date`, `RegExp`, `Map`, `Set`, `ArrayBuffer`, `Error`, `undefined` properties, AND circular references out of the box.',
-      'Still, deep cloning has strict boundaries you need to know: `structuredClone()` throws a `DataCloneError` if your object contains functions, DOM nodes, or symbols, and it strips prototypes (turning class instances into plain objects).',
+      'A deep copy walks down every nested object and array and builds brand-new memory containers at every depth. The original and clone share zero objects.',
+      'Built directly into browsers and Node, `structuredClone(value)` keeps `Date`, `RegExp`, `Map`, `Set`, `undefined` keys, and even circular objects working properly.',
+      'There are a few clear limits to remember: `structuredClone()` throws a `DataCloneError` on functions, DOM elements, and symbols, and it converts custom class instances into plain objects.',
     ],
     howItWorks: [
-      'Under the hood, the HTML Structured Clone algorithm maintains an internal map of `(originalObject -> clonedObject)` while recursively traversing properties. If it encounters an object it has already seen during traversal, it reuses the already-created clone pointer—preserving circular structures and shared internal sub-references without infinite recursion.',
-      'If you build a custom `deepClone(value, seen = new WeakMap())` utility yourself in JavaScript, using a `WeakMap` for cycle detection mirrors that exact mechanism.',
+      'While copying recursively, the built-in structured clone engine keeps a lookup table of `(originalObject -> clonedObject)`.',
+      'If it meets the same object again (a loop/circular reference), it reuses the clone it already made instead of looping forever. Building your own `deepClone(val, seen = new WeakMap())` follows the same idea.',
     ],
     practicalExamples: [
       {
@@ -106,15 +112,16 @@ const copy = structuredClone(fieldConfig); // Throws DataCloneError!`,
       },
     ],
     whenToUse: [
-      'Use `structuredClone()` when you need full detachment of serializable nested data (form resets, test fixtures, undo snapshots).',
+      'Use `structuredClone()` when you need an isolated copy of plain nested data (form drafts, undo snapshots, test data).',
     ],
     whenToAvoid: [
-      'Avoid calling `structuredClone()` on every keystroke or inside tight React state updates on huge trees—structural sharing (`{ ... }`) is much faster and lets React memoization skip unchanged subtrees.',
+      'Avoid deep cloning huge trees on every keystroke or inside every React `setState`—shallow layered spread (`{ ... }`) is much faster and preserves unchanged object identities.',
+      'Do not pass objects containing callback functions or DOM nodes into `structuredClone()`.',
     ],
     thingsWorthRemembering: [
-      '`structuredClone()` clones deeply, handles circular references, and preserves `Date`, `Map`, `Set`, and `undefined`.',
-      'It throws `DataCloneError` on functions, DOM nodes, and symbols, and drops class prototypes.',
-      'Deep cloning destroys structural sharing, so avoid it for high-frequency React state updates where unchanged branches should keep their reference identity.',
+      '`structuredClone()` handles nested objects, circular links, `Date`, `Map`, `Set`, and `undefined`.',
+      'Functions, DOM nodes, and symbols cause `structuredClone()` to throw an error.',
+      'Prefer layered shallow copies for normal React UI state updates.',
     ],
     furtherExperimentation: [
       {

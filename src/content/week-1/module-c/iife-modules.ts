@@ -4,16 +4,22 @@ import { iifeModulesQuestions } from '@/content/week-1/module-c/questions/iife-m
 export const iifeModulesBundle: TopicContentBundle = {
   topicId: 'week-1/iife-modules',
   guide: {
+    sectionHeadings: {
+      intro: 'Running Setup Code Safely Without Touching Global Scope',
+      internals: 'How Wrapping in Parentheses Creates a Private Bubble',
+      fitTitle: 'Good Times to Use an IIFE',
+      avoidTitle: 'When ES Modules Are Better',
+    },
     problemSolved:
-      'Before ES Modules (`import`/`export`) existed, loading multiple script tags into a web page dumped every top-level `var` and `function` into `window`, causing silent name collisions and accidental overwrites. An IIFE creates an instant private bubble that runs once without polluting global scope.',
+      'Before `import` and `export` existed in browsers, dropping two script files onto the same web page meant all top-level variables shared one giant global room—and overwrote each other. An IIFE was invented to give a block of code its own private scope right away.',
     understanding: [
-      'IIFE stands for Immediately Invoked Function Expression: `(function () { ... })()` or `(() => { ... })()`. Instead of defining a function and calling it separately, you wrap the function expression in parentheses and invoke it on the spot.',
-      'Why does that matter? Because functions create their own Execution Context and scope. Any variables declared inside the IIFE stay trapped inside it—invisible to the rest of the page.',
-      'Combine an IIFE with a closure and return a small public object (`{ increment, getCount }`), and you get the classic Revealing Module Pattern: private internal state + a clean public API.',
+      'IIFE stands for Immediately Invoked Function Expression: `(function () { ... })()`. Instead of declaring a function and calling it later, you wrap it in parentheses and run it on the spot with `()`.',
+      'Because every function creates a private scope, any variables inside stay hidden from the outside page.',
+      'Return a small object with helper methods (`{ increment, getCount }`) from that IIFE, and you keep private internal variables safe while exposing only a clean public API.',
     ],
     howItWorks: [
-      'Wrapping the function in outer parentheses `(...)` forces JavaScript’s parser to treat it as a Function Expression rather than a Function Declaration (which requires a name and cannot be called immediately with `()`).',
-      'Once the IIFE executes and returns its public object, its Call Stack frame pops, while its returned methods retain a closure over private module variables.',
+      'Putting parentheses `(function() { ... })` around the function tells JavaScript to treat it as a value expression instead of a regular declaration—so adding `()` at the end calls it immediately.',
+      'Once that setup runs and returns the public object, its stack frame pops while its returned methods keep their closure over the private variables.',
     ],
     practicalExamples: [
       {
@@ -106,14 +112,14 @@ console.log(Store.total); // Still 0!`,
       },
     ],
     whenToUse: [
-      'Use IIFEs for inline browser bootstrap scripts (analytics, theme boot) or quick async blocks inside CommonJS scripts.',
+      'Use an IIFE when you need a quick inline script (like a small theme-loader script in HTML) that must stay private.',
     ],
     whenToAvoid: [
-      'In modern TypeScript/Next.js applications, prefer standard ES Modules (`import`/`export`) instead of writing manual IIFE module wrappers—ES modules already give every file its own isolated module scope natively.',
+      'In modern JS or Next.js projects, just use standard `import` / `export` files—every module file already keeps its variables private by default.',
     ],
     thingsWorthRemembering: [
-      'Parentheses around `(function(){})()` parse it as an expression so it can run immediately.',
-      'ES Modules largely replaced IIFE modules for application bundling, yet IIFEs remain handy for inline scripts and understanding closure encapsulation.',
+      'Parentheses `(function(){})()` tell JavaScript to run the function immediately instead of waiting for a name lookup.',
+      'ES Modules replaced IIFEs for daily app architecture, though IIFEs still teach how closures hide private state.',
     ],
     furtherExperimentation: [
       {

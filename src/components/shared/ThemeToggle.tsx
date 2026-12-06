@@ -76,7 +76,7 @@ export function ThemeToggle({ compact = false }: { compact?: boolean }) {
             aria-pressed={active}
           >
             <Icon className="h-3 w-3" />
-            <span>{opt.label}</span>
+            <span className="hidden sm:inline">{opt.label}</span>
           </button>
         );
       })}

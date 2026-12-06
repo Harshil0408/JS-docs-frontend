@@ -4,16 +4,22 @@ import { objectReferencesMutationQuestions } from '@/content/week-1/module-b/que
 export const objectReferencesMutationBundle: TopicContentBundle = {
   topicId: 'week-1/object-references-mutation',
   guide: {
+    sectionHeadings: {
+      intro: 'Why Editing One Variable Can Change Another Object',
+      internals: 'How Shared Heap Boxes Update Together',
+      fitTitle: 'When Changing an Object Directly Is Fine',
+      avoidTitle: 'When Shared Edits Break React or Caches',
+    },
     problemSolved:
-      'In frontend apps, mutating an object that another component, hook, or cache still points to causes some of the hardest-to-trace UI bugs: skipped React re-renders, corrupted undo histories, and mysterious cross-screen state changes.',
+      'If two parts of an app hold the same object and one of them edits a property inside it, the other part changes by surprise. This causes skipped UI updates in React, broken Undo buttons, and strange bugs across screens.',
     understanding: [
-      'When you write `const user2 = user1`, JavaScript does NOT duplicate the `user1` object. Both `user1` and `user2` end up holding the exact same Heap pointer—two variable names acting as aliases for one shared object in memory.',
-      'Because both variables point to the same Heap node, editing `user2.address.city = "Mumbai"` alters the shared Heap record directly. When anything later reads `user1.address.city`, it reads `"Mumbai"`, even though you never touched `user1` directly.',
-      'Reassigning a variable (`user2 = { name: "Asha" }`) is completely different from mutating a property (`user2.name = "Asha"`). Reassigning changes which Heap box `user2` points to on the Stack; mutating changes what is inside the existing Heap box.',
+      'Writing `const user2 = user1` does NOT make a second object. Both `user1` and `user2` become two labels pointing to the exact same object sitting in Heap memory.',
+      'When you change `user2.address.city = "Mumbai"`, you open that shared box and change its value. Next time anything reads `user1.address.city`, it sees `"Mumbai"` too.',
+      'Changing `user2 = { name: "Asha" }` with `=` is completely different from changing `user2.name = "Asha"`. Using `=` moves `user2` to point at a brand-new object, leaving `user1` alone.',
     ],
     howItWorks: [
-      'In the Heap, nested objects are stored as separate Heap nodes connected by pointers. In `user1 = { name: "John", address: { city: "Surat" } }`, `user1` points to `@obj_1`, and `@obj_1.address` points to `@obj_2`.',
-      'Any alias—whether `const user2 = user1`, an element inside an array, or a React `useState` snapshot—pointing to `@obj_1` or `@obj_2` immediately sees in-place mutations. Meanwhile, React’s `setUser(user2)` compares `Object.is(prevUser, user2)`: if both still point to `@obj_1`, React assumes nothing changed and skips re-rendering.',
+      'Nested objects live as linked boxes in Heap memory. In `user1 = { name: "John", address: { city: "Surat" } }`, `user1` points to the outer box, which holds a link to the inner `address` box.',
+      'Even calling `setUser(user2)` in React checks if the outer box address changed. If you edited a field inside the same box instead of making a new copy, React sees the same address and skips updating the screen.',
     ],
     practicalExamples: [
       {
@@ -111,15 +117,15 @@ console.log(prices === sorted); // true`,
       },
     ],
     whenToUse: [
-      'Mutating a freshly created local object/array before returning it from a helper is fast, clean, and safe because no external alias points to it yet.',
+      'Building and filling a brand-new local object or array inside a helper before returning it is fast and completely safe because nothing else points to it yet.',
     ],
     whenToAvoid: [
-      'Never mutate objects or arrays passed in as React props, Zustand/Redux state, function arguments owned by callers, or cached API responses.',
+      'Never edit objects or arrays directly when they come from React state, props, store state, function arguments, or shared caches—make a fresh copy first.',
     ],
     thingsWorthRemembering: [
-      'Assigning `b = a` copies the Heap reference, creating an alias—not a clone.',
-      'Property writes (`b.x = 1`) mutate the shared Heap object; variable reassignment (`b = {}`) breaks the alias.',
-      'Methods like `.push()`, `.pop()`, `.splice()`, `.sort()`, and `.reverse()` mutate arrays in place.',
+      'Writing `b = a` shares the address; it does NOT copy the object.',
+      'Changing `b.x = 1` edits the shared object; writing `b = {}` creates a separate object.',
+      'Methods like `.push()`, `.pop()`, `.splice()`, and `.sort()` change the original array in place.',
     ],
     furtherExperimentation: [
       {

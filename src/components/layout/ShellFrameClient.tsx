@@ -1,22 +1,40 @@
 'use client';
 
-import { Menu, PanelRightClose, PanelRightOpen, Search, Info } from 'lucide-react';
+import type { ReactNode } from 'react';
+import {
+  Info,
+  Menu,
+  PanelRightClose,
+  PanelRightOpen,
+  Search,
+} from 'lucide-react';
+import {
+  ContextualPanel,
+  type ContextualTopicMeta,
+} from '@/components/layout/ContextualPanel';
 import { LeftSidebar } from '@/components/layout/LeftSidebar';
-import { ContextualPanel } from '@/components/layout/ContextualPanel';
-import { TopicSearchDialog } from '@/features/roadmap/TopicSearchDialog';
 import { ThemeToggle } from '@/components/shared/ThemeToggle';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
+import { TopicSearchDialog } from '@/features/roadmap/TopicSearchDialog';
 import { useLabSessionStore } from '@/stores/useLabSessionStore';
-import type { TopicDefinition } from '@/types/curriculum';
+import type { PublicSidebarNav } from '@/types/nav';
 
-interface AppShellProps {
-  children: React.ReactNode;
-  activeTopic?: TopicDefinition;
+interface ShellFrameClientProps {
+  nav: PublicSidebarNav;
+  activeTopic?: ContextualTopicMeta | null;
   breadcrumb?: string;
+  sessionStreamSlot?: ReactNode;
+  children: ReactNode;
 }
 
-export function AppShell({ children, activeTopic, breadcrumb }: AppShellProps) {
+export function ShellFrameClient({
+  nav,
+  activeTopic,
+  breadcrumb = 'Frontend Mastery Lab',
+  sessionStreamSlot,
+  children,
+}: ShellFrameClientProps) {
   const contextualPanelOpen = useLabSessionStore((s) => s.contextualPanelOpen);
   const toggleContextualPanel = useLabSessionStore((s) => s.toggleContextualPanel);
   const mobileNavOpen = useLabSessionStore((s) => s.mobileNavOpen);
@@ -25,20 +43,23 @@ export function AppShell({ children, activeTopic, breadcrumb }: AppShellProps) {
   const setMobileContextOpen = useLabSessionStore((s) => s.setMobileContextOpen);
   const setSearchDialogOpen = useLabSessionStore((s) => s.setSearchDialogOpen);
 
+  const topicIds = nav.modules.flatMap((m) => m.topics.map((t) => t.id));
+
   return (
     <div className="flex h-screen w-full overflow-hidden bg-background text-foreground">
-      <TopicSearchDialog />
+      {sessionStreamSlot}
+      <TopicSearchDialog modules={nav.modules} />
 
       {/* Desktop Left Sidebar */}
       <div className="hidden h-full w-64 shrink-0 border-r border-border lg:block">
-        <LeftSidebar />
+        <LeftSidebar nav={nav} />
       </div>
 
       {/* Mobile Left Drawer */}
       <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
         <SheetContent side="left" className="p-0">
           <SheetTitle className="sr-only">Roadmap navigation</SheetTitle>
-          <LeftSidebar onNavigate={() => setMobileNavOpen(false)} />
+          <LeftSidebar nav={nav} onNavigate={() => setMobileNavOpen(false)} />
         </SheetContent>
       </Sheet>
 
@@ -58,11 +79,11 @@ export function AppShell({ children, activeTopic, breadcrumb }: AppShellProps) {
             </Button>
 
             <span className="truncate font-mono text-xs text-muted-foreground">
-              {breadcrumb ?? 'Frontend Mastery Lab'}
+              {breadcrumb}
             </span>
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-1.5">
             <Button
               type="button"
               variant="ghost"
@@ -74,9 +95,7 @@ export function AppShell({ children, activeTopic, breadcrumb }: AppShellProps) {
               <Search className="h-4 w-4" />
             </Button>
 
-            <div className="hidden sm:block">
-              <ThemeToggle />
-            </div>
+            <ThemeToggle />
 
             <Button
               type="button"
@@ -112,7 +131,7 @@ export function AppShell({ children, activeTopic, breadcrumb }: AppShellProps) {
           </div>
         </header>
 
-        <main className="flex-1 overflow-y-auto">
+        <main id="main-content" className="flex-1 overflow-y-auto">
           <div className="mx-auto w-full max-w-5xl px-4 py-5 sm:px-6">
             {children}
           </div>
@@ -122,7 +141,7 @@ export function AppShell({ children, activeTopic, breadcrumb }: AppShellProps) {
       {/* Desktop Collapsible Contextual Panel */}
       {contextualPanelOpen ? (
         <div className="hidden h-full w-76 shrink-0 border-l border-border xl:block">
-          <ContextualPanel activeTopic={activeTopic} />
+          <ContextualPanel topicIds={topicIds} activeTopic={activeTopic} />
         </div>
       ) : null}
 
@@ -130,7 +149,7 @@ export function AppShell({ children, activeTopic, breadcrumb }: AppShellProps) {
       <Sheet open={mobileContextOpen} onOpenChange={setMobileContextOpen}>
         <SheetContent side="right" className="p-0">
           <SheetTitle className="sr-only">Lab context</SheetTitle>
-          <ContextualPanel activeTopic={activeTopic} />
+          <ContextualPanel topicIds={topicIds} activeTopic={activeTopic} />
         </SheetContent>
       </Sheet>
     </div>

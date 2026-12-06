@@ -4,16 +4,22 @@ import { shallowCopyQuestions } from '@/content/week-1/module-b/questions/shallo
 export const shallowCopyBundle: TopicContentBundle = {
   topicId: 'week-1/shallow-copy',
   guide: {
+    sectionHeadings: {
+      intro: 'Quick One-Level Copies—And Their Hidden Nested Catch',
+      internals: 'What Spread Syntax Actually Copies',
+      fitTitle: 'Best Places for Shallow Copies',
+      avoidTitle: 'When Shallow Copying Is Not Enough',
+    },
     problemSolved:
-      'You often want to update one field on an object or add an item to an array without mutating the original. Spread syntax (`{ ...obj }`, `[...arr]`) and `Object.assign()` give you a quick new top-level container—but hiding inside them is a classic nested-mutation trap.',
+      'You often want to change one property on an object or add an item to an array without changing the original data. Spread (`{ ...obj }`, `[...arr]`) solves this cleanly for top-level fields, while leaving nested objects shared if you do not watch out.',
     understanding: [
-      'A shallow copy creates a brand-new outer object or array on the Heap, then copies each top-level property value from the source into that new container—just one level deep.',
-      'For top-level primitive properties (like `name: "John"` or `age: 25`), the copy is completely independent. Changing `copy.name = "Asha"` will not affect `original.name`.',
-      'However, if a top-level property holds an object or array pointer (like `address: @obj_2` or `tags: @arr_1`), the shallow copy copies that exact pointer! Both `original` and `copy` now share the same nested object—so `copy.address.city = "Mumbai"` still mutates `original.address.city`.',
+      'A shallow copy creates one brand-new outer object or array, then copies each top-level property into it—just one level deep.',
+      'Top-level strings, numbers, and booleans (`name`, `age`) become completely separate. Changing `copy.name` never changes `original.name`.',
+      'The surprise comes from nested objects and arrays (`address`, `tags`). Because the outer object only holds their memory addresses, a shallow copy copies those addresses too—so changing `copy.address.city` still changes `original.address.city`.',
     ],
     howItWorks: [
-      'Both `{ ...original }` and `Object.assign({}, original)` do the same one-level property copy for enumerable own keys (with one subtle difference: `Object.assign(target, src)` mutates `target` in place and triggers setters on `target`, whereas object spread always creates a fresh plain object).',
-      'Similarly, `[...items]` and `items.slice()` shallow-copy an array: pushing a new item onto the outer array is safe, while mutating an object element inside the array (`copy[0].done = true`) mutates the original’s element too.',
+      '`{ ...original }` and `Object.assign({}, original)` both copy own enumerable properties one level deep. Notice `Object.assign(target, src)` writes straight into `target`, whereas `{ ... }` always creates a new plain object.',
+      'For arrays, `[...items]` and `items.slice()` create a new outer array, while any object elements sitting inside still point to the same Heap boxes.',
     ],
     practicalExamples: [
       {
@@ -124,15 +130,15 @@ next[0].done = true; // Mutates tasks[0] too!`,
       },
     ],
     whenToUse: [
-      'Use spread (`{ ...obj }`, `[...arr]`) for flat updates and layered structural-sharing updates in React state.',
+      'Use spread (`{ ...obj }`, `[...arr]`) for quick flat edits and layered updates in React state (`{ ...state, user: { ...state.user, name: "Ava" } }`).',
     ],
     whenToAvoid: [
-      'Avoid single-level shallow copies when the copy will undergo arbitrary deep mutations (such as cloning draft trees or nested configs)—use `structuredClone()` or layered updates instead.',
+      'Avoid plain one-level shallow copies when another part of your code will mutate deeply nested properties—use `structuredClone()` or copy each changed nested layer.',
     ],
     thingsWorthRemembering: [
-      'Spread and `Object.assign({}, src)` copy ONLY one level deep.',
-      'Nested objects and arrays remain shared references after a shallow copy.',
-      'Structural sharing copies only the ancestor path you actually modify.',
+      'Spread syntax and `Object.assign({}, src)` copy only ONE level deep.',
+      'Any nested object or array inside stays shared between original and copy.',
+      'For safe nested updates in React, copy every parent level along the path you change.',
     ],
     furtherExperimentation: [
       {

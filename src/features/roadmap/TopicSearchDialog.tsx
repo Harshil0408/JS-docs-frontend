@@ -12,11 +12,15 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { getModuleForTopic, getTopicHref, searchTopics } from '@/config/curriculum';
 import { useLabSessionStore } from '@/stores/useLabSessionStore';
 import { useLearningStore } from '@/stores/useLearningStore';
+import type { SidebarModuleNav } from '@/types/nav';
 
-export function TopicSearchDialog() {
+interface TopicSearchDialogProps {
+  modules: SidebarModuleNav[];
+}
+
+export function TopicSearchDialog({ modules }: TopicSearchDialogProps) {
   const router = useRouter();
   const open = useLabSessionStore((s) => s.searchDialogOpen);
   const setOpen = useLabSessionStore((s) => s.setSearchDialogOpen);
@@ -34,7 +38,27 @@ export function TopicSearchDialog() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [open, setOpen]);
 
-  const results = useMemo(() => searchTopics(query), [query]);
+  const flatItems = useMemo(
+    () =>
+      modules.flatMap((mod) =>
+        mod.topics.map((topic) => ({
+          ...topic,
+          moduleCode: mod.code,
+        }))
+      ),
+    [modules]
+  );
+
+  const results = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return flatItems;
+    return flatItems.filter(
+      (item) =>
+        item.title.toLowerCase().includes(q) ||
+        item.moduleCode.toLowerCase().includes(q) ||
+        item.concepts.some((c) => c.toLowerCase().includes(q))
+    );
+  }, [flatItems, query]);
 
   const handleSelect = (href: string) => {
     setOpen(false);
@@ -71,20 +95,18 @@ export function TopicSearchDialog() {
           ) : (
             <ul className="space-y-0.5">
               {results.map((topic) => {
-                const mod = getModuleForTopic(topic.id);
                 const record = topicProgress[topic.id];
-                const href = getTopicHref(topic);
                 return (
                   <li key={topic.id}>
                     <button
                       type="button"
-                      onClick={() => handleSelect(href)}
+                      onClick={() => handleSelect(topic.href)}
                       className="flex w-full items-start justify-between gap-3 rounded-sm px-2.5 py-2 text-left transition-colors hover:bg-surface-subtle cursor-pointer"
                     >
                       <div className="min-w-0 space-y-0.5">
                         <div className="flex items-center gap-1.5">
                           <span className="text-[11px] font-mono text-muted-foreground">
-                            {mod?.code}
+                            {topic.moduleCode}
                           </span>
                           <span className="truncate text-xs font-medium text-foreground">
                             {topic.title}

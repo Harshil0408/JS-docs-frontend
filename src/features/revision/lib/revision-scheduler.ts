@@ -1,4 +1,4 @@
-import { WEEK_1_CHALLENGES } from '@/config/challenges/week-1-challenges';
+import { ALL_CHALLENGES } from '@/config/challenges';
 import type { ChallengeDifficulty, TopicDefinition } from '@/types/curriculum';
 import type {
   ChallengeAttempt,
@@ -203,7 +203,7 @@ export function getChallengeDifficultyStats(
     advanced: { total: 0, solved: 0 },
   };
 
-  for (const ch of WEEK_1_CHALLENGES) {
+  for (const ch of ALL_CHALLENGES) {
     summary[ch.difficulty].total += 1;
     if (challengeAttempts[ch.id]?.solved) {
       summary[ch.difficulty].solved += 1;

@@ -4,18 +4,25 @@ import { callbacksHofQuestions } from '@/content/week-1/module-c/questions/callb
 export const callbacksHofBundle: TopicContentBundle = {
   topicId: 'week-1/callbacks-hof',
   guide: {
+    sectionHeadings: {
+      intro: 'Passing Functions as Steps Instead of Repeating Loops',
+      internals: 'How map, filter, reduce, and find Run Your Function',
+      fitTitle: 'Best Uses for Built-In Array Helpers',
+      avoidTitle: 'When a Regular Loop Works Better',
+    },
     problemSolved:
-      'Writing manual `for` loops everywhere forces you to repeat index setup, bounds checking, and temporary arrays while mixing *how* to iterate with *what* you want to do. Passing functions as callbacks into Higher-Order Functions separates iteration mechanics from your domain logic.',
+      'Writing `for (let i = 0; ...)` loops everywhere mixes up loop counters with your business rules and clutters code with temporary arrays. Passing small functions into `.map()`, `.filter()`, and `.reduce()` lets you focus only on what to do with each item.',
     understanding: [
-      'In JavaScript, functions are first-class values—just like strings or objects. You can store a function in a variable, put it inside an array, pass it as an argument to another function, or return a fresh function from inside one.',
-      'A **callback** is simply a function you hand to another function so it can call your function later. A **Higher-Order Function (HOF)** is any function that takes a callback as an input, returns a function as an output, or both.',
-      'Array methods like `.map()`, `.filter()`, `.reduce()`, `.find()`, `.some()`, and `.every()` are built-in HOFs. They handle the `for` loop internally and delegate the per-item decision—transform, keep, accumulate, or match—to your callback.',
+      'In JavaScript, functions can be saved in variables or handed into other functions just like numbers or strings.',
+      'A callback is a function you pass into another function so it runs when needed. Any function that takes a callback or returns a new function is called a Higher-Order Function (HOF).',
+      'Built-in array helpers like `.map()`, `.filter()`, and `.find()` are Higher-Order Functions. They run the loop behind the scenes and call your function for each element.',
     ],
     howItWorks: [
-      'Each array HOF invokes your callback with `(currentElement, index, sourceArray)` on each step—and different HOFs decide whether to continue or stop early:',
-      '- `.map()` and `.filter()` always visit every element and return a brand-new array.',
-      '- `.reduce()` carries an accumulator `acc` across every element to fold the array down to one summary value (a total, lookup map, or grouped object).',
-      '- `.find()`, `.some()`, and `.every()` **short-circuit**: the instant they find the answer, they exit the loop immediately without inspecting remaining items.',
+      'Array helpers pass `(item, index, originalArray)` into your function step by step, though they finish differently:',
+      '- `.map()` transforms every element into a brand-new array of the same length.',
+      '- `.filter()` keeps only elements where your callback returns `true`.',
+      '- `.reduce()` combines every item into one summary value (a total, object, or lookup map).',
+      '- `.find()`, `.some()`, and `.every()` stop early the moment they find the match.',
     ],
     practicalExamples: [
       {
@@ -127,15 +134,15 @@ console.log(byId.u2.name);`,
       },
     ],
     whenToUse: [
-      'Use `.map`, `.filter`, `.reduce`, `.find`, `.some`, and `.every` to express data transformations clearly and immutably.',
+      'Use `.map`, `.filter`, `.reduce`, `.find`, `.some`, and `.every` to turn arrays cleanly without mutating the original list.',
     ],
     whenToAvoid: [
-      'Avoid `.forEach()` when you need `await` sequentially or early `break`/`return`—use a standard `for...of` loop instead (`forEach` ignores `break` and does not await async callbacks).',
+      'Avoid `.forEach()` when you need `await` step by step or want to stop early with `break`—use a plain `for...of` loop instead.',
     ],
     thingsWorthRemembering: [
-      '`.find()`, `.some()`, and `.every()` short-circuit early; `.map()`, `.filter()`, and `.forEach()` visit all elements.',
-      'Always pass an explicit `initialValue` to `.reduce()` so empty arrays don’t throw a `TypeError`.',
-      '`.forEach()` always returns `undefined`.',
+      '`.find()`, `.some()`, and `.every()` stop as soon as they know the answer; `.map()` and `.filter()` check all items.',
+      'Give `.reduce()` a starting value (`0`, `{}`, `[]`) so empty arrays do not throw.',
+      '`.forEach()` returns `undefined`—use `.map()` when building a new array.',
     ],
     furtherExperimentation: [
       {

@@ -1,6 +1,3 @@
-'use client';
-
-import { useState } from 'react';
 import Link from 'next/link';
 import {
   AlertTriangle,
@@ -9,7 +6,6 @@ import {
   CheckCircle2,
   Compass,
   Cpu,
-  FlaskConical,
   Layers,
   ListChecks,
   ShieldAlert,
@@ -17,56 +13,55 @@ import {
 } from 'lucide-react';
 import { CopyableCodeBlock } from '@/components/shared/CopyableCodeBlock';
 import { InlineMarkdown } from '@/components/shared/InlineMarkdown';
+import { MistakeFixToggle } from '@/components/shared/MistakeFixToggle';
+import { OpenLabTabButton } from '@/components/shared/OpenLabTabButton';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { getTopicById, getTopicHref } from '@/config/curriculum';
 import type { DeepTopicGuide } from '@/content/types';
+import type { ResolvedRelatedTopic } from '@/types/nav';
 
 interface TopicGuideSectionProps {
   guide: DeepTopicGuide;
-  onOpenLab?: () => void;
+  relatedTopics: ResolvedRelatedTopic[];
 }
 
 export function TopicGuideSection({
   guide,
-  onOpenLab,
+  relatedTopics,
 }: TopicGuideSectionProps) {
-  const [revealedFixes, setRevealedFixes] = useState<Record<number, boolean>>({});
+  const introHeading = guide.sectionHeadings?.intro ?? 'The Big Picture';
+  const internalsHeading =
+    guide.sectionHeadings?.internals ?? 'Behind the Scenes in JavaScript';
+  const fitTitle =
+    guide.sectionHeadings?.fitTitle ?? 'Good Situations for This';
+  const avoidTitle =
+    guide.sectionHeadings?.avoidTitle ?? 'Better Alternatives Apply When';
 
   return (
     <div className="space-y-6">
-      {/* 1. What problem does this concept solve? & 2. Understanding the concept */}
+      {/* Opening Story, Core Idea & Internal Mechanics */}
       <section className="rounded-md border border-border bg-surface p-5 space-y-4">
-        <div className="space-y-1.5">
+        <div className="space-y-2.5">
           <h2 className="text-sm font-semibold tracking-tight text-foreground">
-            1. What problem does this concept solve?
+            {introHeading}
           </h2>
-          <p className="text-xs sm:text-[13px] leading-relaxed text-muted-foreground">
+          <p className="text-xs sm:text-[13px] leading-relaxed text-foreground/90">
             <InlineMarkdown text={guide.problemSolved} />
           </p>
-        </div>
-
-        <div className="border-t border-border pt-4 space-y-2.5">
-          <h2 className="text-sm font-semibold tracking-tight text-foreground">
-            2. Understanding the concept
-          </h2>
-          <div className="space-y-2.5">
-            {guide.understanding.map((para, idx) => (
-              <p
-                key={idx}
-                className="text-xs sm:text-[13px] leading-relaxed text-foreground/90"
-              >
-                <InlineMarkdown text={para} />
-              </p>
-            ))}
-          </div>
+          {guide.understanding.map((para, idx) => (
+            <p
+              key={idx}
+              className="text-xs sm:text-[13px] leading-relaxed text-muted-foreground"
+            >
+              <InlineMarkdown text={para} />
+            </p>
+          ))}
         </div>
 
         <div className="border-t border-border pt-4 space-y-2.5">
           <div className="flex items-center gap-2">
             <Cpu className="h-4 w-4 text-accent" />
             <h2 className="text-sm font-semibold tracking-tight text-foreground">
-              3. How it works internally
+              {internalsHeading}
             </h2>
           </div>
           <div className="space-y-2">
@@ -81,21 +76,15 @@ export function TopicGuideSection({
           </div>
         </div>
 
-        {onOpenLab ? (
-          <div className="pt-1">
-            <Button type="button" size="sm" onClick={onOpenLab}>
-              <FlaskConical className="h-3.5 w-3.5" />
-              <span>Experiment in Interactive Lab</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Button>
-          </div>
-        ) : null}
+        <div className="pt-1">
+          <OpenLabTabButton variant="primary" />
+        </div>
       </section>
 
-      {/* 4. Practical code examples */}
+      {/* Practical Examples */}
       <section className="space-y-3">
         <h2 className="text-sm font-semibold tracking-tight text-foreground">
-          4. Practical code examples
+          Code in Action
         </h2>
         <div className="space-y-4">
           {guide.practicalExamples.map((ex) => (
@@ -124,13 +113,13 @@ export function TopicGuideSection({
         </div>
       </section>
 
-      {/* 5. Step-by-step code execution & 6. Visual explanation */}
+      {/* Execution Walkthrough & Visual Mental Model */}
       <div className="grid gap-4 lg:grid-cols-2">
-        <section className="rounded-md border border-border bg-surface p-4 space-y-3">
+        <section className="min-w-0 rounded-md border border-border bg-surface p-4 space-y-3">
           <div className="flex items-center gap-2 border-b border-border pb-2">
             <ListChecks className="h-4 w-4 text-accent" />
             <h2 className="text-sm font-semibold tracking-tight text-foreground">
-              5. Step-by-step code execution
+              Following Every Step
             </h2>
           </div>
 
@@ -160,7 +149,7 @@ export function TopicGuideSection({
           <div className="flex items-center gap-2 border-b border-border pb-2">
             <Layers className="h-4 w-4 text-indigo-500" />
             <h2 className="text-sm font-semibold tracking-tight text-foreground">
-              6. Visual explanation
+              Visual Picture
             </h2>
           </div>
 
@@ -174,12 +163,12 @@ export function TopicGuideSection({
         </section>
       </div>
 
-      {/* 7. Real-world use cases */}
+      {/* Real-World Scenarios */}
       <section className="rounded-md border border-border bg-surface p-4 space-y-3">
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <Compass className="h-4 w-4 text-accent" />
           <h2 className="text-sm font-semibold tracking-tight text-foreground">
-            7. Real-world use cases
+            Where You See This in Real Apps
           </h2>
         </div>
 
@@ -200,62 +189,40 @@ export function TopicGuideSection({
         </div>
       </section>
 
-      {/* 8. Common mistakes */}
+      {/* Pitfalls & How to Fix Them */}
       <section className="rounded-md border border-border bg-surface p-4 space-y-3">
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <AlertTriangle className="h-4 w-4 text-amber-500" />
           <h2 className="text-sm font-semibold tracking-tight text-foreground">
-            8. Common mistakes
+            Mistakes That Trip Developers Up
           </h2>
         </div>
 
         <div className="grid gap-4 lg:grid-cols-2">
-          {guide.commonMistakes.map((mistake, idx) => {
-            const showFix = Boolean(revealedFixes[idx]);
-            return (
-              <div
-                key={mistake.title}
-                className="space-y-2 rounded-sm border border-border bg-surface-subtle/25 p-3"
-              >
-                <p className="text-xs font-semibold text-foreground">
-                  <InlineMarkdown text={mistake.title} />
-                </p>
-                <CopyableCodeBlock code={mistake.brokenCode} label="pitfall.js" />
-                <p className="text-xs leading-relaxed text-muted-foreground">
-                  <InlineMarkdown text={mistake.explanation} />
-                </p>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setRevealedFixes((prev) => ({
-                      ...prev,
-                      [idx]: !prev[idx],
-                    }))
-                  }
-                  className="inline-flex items-center gap-1.5 text-[11px] font-medium text-accent hover:underline cursor-pointer"
-                >
-                  <CheckCircle2 className="h-3.5 w-3.5" />
-                  {showFix ? 'Hide engineering fix' : 'Show engineering fix'}
-                </button>
-                {showFix ? (
-                  <p className="rounded-sm border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-2 text-xs text-emerald-800 dark:text-emerald-300">
-                    <InlineMarkdown text={mistake.fix} />
-                  </p>
-                ) : null}
-              </div>
-            );
-          })}
+          {guide.commonMistakes.map((mistake) => (
+            <div
+              key={mistake.title}
+              className="space-y-2 rounded-sm border border-border bg-surface-subtle/25 p-3"
+            >
+              <p className="text-xs font-semibold text-foreground">
+                <InlineMarkdown text={mistake.title} />
+              </p>
+              <CopyableCodeBlock code={mistake.brokenCode} label="pitfall.js" />
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                <InlineMarkdown text={mistake.explanation} />
+              </p>
+              <MistakeFixToggle fix={mistake.fix} />
+            </div>
+          ))}
         </div>
       </section>
 
-      {/* 9. When to use & 10. When to avoid */}
+      {/* Choosing the Right Fit & Tradeoffs */}
       <div className="grid gap-4 md:grid-cols-2">
         <section className="rounded-md border border-emerald-500/30 bg-surface p-4 space-y-2.5">
           <div className="flex items-center gap-2">
             <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-            <h2 className="text-sm font-semibold text-foreground">
-              9. When should you use it?
-            </h2>
+            <h2 className="text-sm font-semibold text-foreground">{fitTitle}</h2>
           </div>
           <ul className="space-y-2">
             {guide.whenToUse.map((item) => (
@@ -276,7 +243,7 @@ export function TopicGuideSection({
           <div className="flex items-center gap-2">
             <ShieldAlert className="h-4 w-4 text-amber-500" />
             <h2 className="text-sm font-semibold text-foreground">
-              10. When should you avoid it?
+              {avoidTitle}
             </h2>
           </div>
           <ul className="space-y-2">
@@ -295,13 +262,13 @@ export function TopicGuideSection({
         </section>
       </div>
 
-      {/* 11. Things worth remembering & 12. Further experimentation */}
+      {/* Key Takeaways & Interactive Lab Experiments */}
       <div className="grid gap-4 lg:grid-cols-2">
         <section className="rounded-md border border-border bg-surface p-4 space-y-2.5">
           <div className="flex items-center gap-2 border-b border-border pb-2">
             <BookmarkCheck className="h-4 w-4 text-accent" />
             <h2 className="text-sm font-semibold text-foreground">
-              11. Things worth remembering
+              Quick Takeaways
             </h2>
           </div>
           <ul className="space-y-2">
@@ -324,18 +291,10 @@ export function TopicGuideSection({
             <div className="flex items-center gap-2">
               <Sparkles className="h-4 w-4 text-accent" />
               <h2 className="text-sm font-semibold text-foreground">
-                12. Further experimentation
+                Try It in the Lab
               </h2>
             </div>
-            {onOpenLab ? (
-              <button
-                type="button"
-                onClick={onOpenLab}
-                className="text-xs font-medium text-accent hover:underline cursor-pointer"
-              >
-                Open Lab →
-              </button>
-            ) : null}
+            <OpenLabTabButton variant="link" />
           </div>
 
           <div className="space-y-2.5">
@@ -360,27 +319,23 @@ export function TopicGuideSection({
       </div>
 
       {/* Related Concepts */}
-      {guide.relatedTopicIds.length > 0 ? (
+      {relatedTopics.length > 0 ? (
         <section className="rounded-md border border-border bg-surface p-4 space-y-2.5">
           <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            Related concepts
+            Related chapters
           </h3>
           <div className="flex flex-wrap gap-2">
-            {guide.relatedTopicIds.map((relId) => {
-              const related = getTopicById(relId);
-              if (!related) return null;
-              return (
-                <Link
-                  key={related.id}
-                  href={getTopicHref(related)}
-                  className="inline-flex items-center gap-1.5 rounded-sm border border-border bg-surface-subtle px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-accent/50"
-                >
-                  <Badge variant="outline">{related.slug}</Badge>
-                  <span>{related.title}</span>
-                  <ArrowRight className="h-3 w-3 text-muted-foreground" />
-                </Link>
-              );
-            })}
+            {relatedTopics.map((related) => (
+              <Link
+                key={related.id}
+                href={related.href}
+                className="inline-flex items-center gap-1.5 rounded-sm border border-border bg-surface-subtle px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-accent/50"
+              >
+                <Badge variant="outline">{related.slug}</Badge>
+                <span>{related.title}</span>
+                <ArrowRight className="h-3 w-3 text-muted-foreground" />
+              </Link>
+            ))}
           </div>
         </section>
       ) : null}

@@ -4,16 +4,22 @@ import { varLetConstQuestions } from '@/content/week-1/module-a/questions/var-le
 export const varLetConstBundle: TopicContentBundle = {
   topicId: 'week-1/var-let-const',
   guide: {
+    sectionHeadings: {
+      intro: 'Why Modern JavaScript Replaced var With let and const',
+      internals: 'How Block Scope and Loop Iterations Work',
+      fitTitle: 'Choosing Between const and let',
+      avoidTitle: 'Why You Should Skip var',
+    },
     problemSolved:
-      'Before ES6, JavaScript only had `var`, which ignored `{}` blocks like `if` statements and `for` loops, causing variables to leak across branches and loop callbacks to overwrite each other. `let` and `const` introduce true block scoping and binding immutability.',
+      'In early JavaScript, `var` ignored `{}` blocks like `if` statements and `for` loops. A variable inside a tiny `if` check could leak out and overwrite an important variable elsewhere. `let` and `const` were added to lock variables safely inside blocks and stop accidental reassignments.',
     understanding: [
-      '`var` only respects function boundaries (and Global). If you declare `var x = 1` inside an `if` block or a `for` loop, `x` actually attaches to the nearest enclosing function or global environment—making it visible outside the `if` block.',
-      '`let` and `const` attach to the nearest `{ ... }` block environment (including `if`, `for`, `while`, `try/catch`, and plain `{}` blocks). Each time a block runs, those bindings live only inside that block.',
-      'The difference between `let` and `const` is solely whether the variable binding itself can be reassigned (`=` or `++`). `const` locks the binding, NOT the object inside it—if a `const` variable holds an object or array, you can still mutate properties inside that object unless you freeze or copy it.',
+      '`var` belongs to the entire function (or the whole Global file). Even inside `if (true) { var x = 1; }`, `x` leaks outside the curly braces.',
+      '`let` and `const` stay strictly inside the nearest `{ ... }` curly braces—like `if`, `for`, `while`, or `try/catch`. When that block ends, those names stay private to it.',
+      'Between `let` and `const`, `const` simply prevents pointing the variable name to a brand-new value with `=`. Important detail: if a `const` holds an object or array, you can still change properties inside that object—only reassigning the variable name itself is blocked.',
     ],
     howItWorks: [
-      'Inside a `for (let i = 0; i < 3; i++)` loop, JavaScript performs a clever runtime step: it creates a fresh lexical environment for *each* iteration and copies `i` into it. Any arrow function or callback created during iteration 0 captures iteration 0’s own `i`.',
-      'By contrast, `for (var i = 0; i < 3; i++)` creates ONE shared `i` in the enclosing function/global scope, so every iteration overwrites the same variable—leaving every callback reading `3` once the loop ends.',
+      'Inside `for (let i = 0; i < 3; i++)`, JavaScript creates a separate little block memory box for EVERY single loop turn and copies the current `i` into it. Any callback created in turn 0 keeps turn 0’s box.',
+      'With `for (var i = 0; i < 3; i++)`, there is only ONE shared `i` variable for the whole function. By the time callbacks run later, all of them point to that same final `i = 3`.',
     ],
     practicalExamples: [
       {
@@ -108,17 +114,17 @@ console.log(count); // 10`,
       },
     ],
     whenToUse: [
-      'Use `const` as your default for 90%+ of bindings.',
-      'Use `let` only when reassignment is explicitly required (loop counters, accumulators, retry flags).',
+      'Default to `const` for almost everything so teammates know the variable will not be reassigned.',
+      'Switch to `let` only when you plan to update the value later, like loop counters, totals, or retry flags.',
     ],
     whenToAvoid: [
-      'Avoid `var` in modern JavaScript/TypeScript codebases.',
-      'Never rely on `const` to protect nested React state from accidental mutation—use copies or `Object.freeze` / TypeScript `readonly`.',
+      'Avoid using `var` in new JavaScript or TypeScript code—block scope prevents silent variable leaks.',
+      'Do not expect `const` to freeze an object’s contents—make a copy (`{ ...obj }`) when updating state.',
     ],
     thingsWorthRemembering: [
-      '`var` is function-scoped (or global); `let` and `const` are block-scoped.',
-      '`for (let i ...)` creates a fresh lexical binding on every iteration.',
-      '`const` guarantees binding immutability, NOT object immutability.',
+      '`var` ignores `{}` blocks; `let` and `const` respect `{}` blocks.',
+      'A `let` loop gives every iteration its own private value.',
+      '`const` locks the variable label, not the fields inside an object or array.',
     ],
     furtherExperimentation: [
       {

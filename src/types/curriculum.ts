@@ -6,7 +6,16 @@ export type LabKind =
   | 'hof'
   | 'composition'
   | 'iife-module'
-  | 'pure-impure';
+  | 'pure-impure'
+  | 'prototype-chain'
+  | 'class-inheritance'
+  | 'this-binding'
+  | 'call-apply-bind'
+  | 'event-loop'
+  | 'promises-async'
+  | 'promise-combinators'
+  | 'async-resilience'
+  | 'async-patterns';
 
 export type ChallengeDifficulty = 'beginner' | 'intermediate' | 'advanced';
 

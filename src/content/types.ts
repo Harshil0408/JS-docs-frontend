@@ -36,6 +36,12 @@ export interface ExperimentPrompt {
  * Complete 12-section developer-authored topic guide.
  */
 export interface DeepTopicGuide {
+  sectionHeadings?: {
+    intro?: string;
+    internals?: string;
+    fitTitle?: string;
+    avoidTitle?: string;
+  };
   problemSolved: string;
   understanding: string[];
   howItWorks: string[];
@@ -120,6 +126,41 @@ export type PracticeQuestion =
   | PredictOutputPracticeQuestion
   | FindBugPracticeQuestion
   | CodePracticeQuestion;
+
+/**
+ * Client-safe sanitized question returned by the server when starting a practice session.
+ * Never includes correct answers, per-option answer explanations, or solutions upfront.
+ */
+export interface SanitizedPracticeQuestion {
+  id: string;
+  topicId: string;
+  type: PracticeQuestionType;
+  difficulty: ChallengeDifficulty;
+  conceptTag: string;
+  learningObjective: string;
+  prompt: string;
+  codeSnippet?: string;
+  hints: string[];
+  mode?: 'code-fix' | 'diagnosis';
+  options?: [string, string, string, string];
+  requirements?: string[];
+  examples?: Array<{
+    input: string;
+    output: string;
+  }>;
+  starterCode?: string;
+  preludeCode?: string;
+  testCases?: ChallengeTestCase[];
+}
+
+export interface GradedPracticeQuestionFeedback {
+  questionId: string;
+  correct: boolean;
+  correctOptionIndex?: 0 | 1 | 2 | 3;
+  explanation: string;
+  optionExplanations?: [string, string, string, string];
+  executionSequence?: string[];
+}
 
 export type QuestionDistributionConfig = Partial<
   Record<PracticeQuestionType, number>

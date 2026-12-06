@@ -17,6 +17,7 @@ import {
   type LearningState,
   type PracticeQuestionAttempt,
   type PracticeSessionSummary,
+  type ServerPublicProfile,
   type TopicProgressRecord,
 } from '@/types/progress';
 
@@ -29,11 +30,72 @@ export interface PracticeOutcomeInput {
   correct: boolean;
 }
 
+export interface ServerLearningSyncAdapter {
+  visitTopic: (topicId: string) => Promise<{ ok: boolean; state?: LearningState }>;
+  toggleUnderstood: (topicId: string) => Promise<{ ok: boolean; state?: LearningState }>;
+  toggleBookmark: (topicId: string) => Promise<{ ok: boolean; state?: LearningState }>;
+  toggleNeedsRevision: (topicId: string) => Promise<{ ok: boolean; state?: LearningState }>;
+  recordRevisionPass: (
+    topicId: string,
+    drillScorePct?: number
+  ) => Promise<{ ok: boolean; state?: LearningState }>;
+  recordChallengeAttempt: (params: {
+    challengeId: string;
+    topicId: string;
+    solved: boolean;
+    lastCode?: string;
+    selectedOptionIndex?: number | null;
+  }) => Promise<{ ok: boolean; state?: LearningState }>;
+  revealHint: (
+    challengeId: string,
+    topicId: string,
+    maxHints: number
+  ) => Promise<{ ok: boolean; state?: LearningState }>;
+  recordRealWorldAttempt: (
+    projectId: string,
+    solved: boolean,
+    lastCode: string
+  ) => Promise<{ ok: boolean; state?: LearningState }>;
+  toggleRealWorldExtension: (
+    projectId: string,
+    taskLabel: string
+  ) => Promise<{ ok: boolean; state?: LearningState }>;
+  updatePreferences: (
+    partial: Partial<EditorPreferences>
+  ) => Promise<{ ok: boolean; state?: LearningState }>;
+  importProgress: (
+    rawJson: string
+  ) => Promise<{ ok: boolean; state?: LearningState; error?: string }>;
+  resetProgress: () => Promise<{ ok: true; state: LearningState }>;
+  onServerMutated?: () => void;
+}
+
+let activeServerSyncAdapter: ServerLearningSyncAdapter | null = null;
+
+export function registerServerLearningSyncAdapter(
+  adapter: ServerLearningSyncAdapter | null
+): void {
+  activeServerSyncAdapter = adapter;
+}
+
 export interface LearningStoreState extends LearningState {
   hydrated: boolean;
   hydrating: boolean;
   activeProfileId: string;
+  serverProfile: ServerPublicProfile | null;
+  serverProfiles: ServerPublicProfile[];
   hydrate: (profileId?: string) => Promise<void>;
+  hydrateFromServerPayload: (payload: {
+    state: LearningState;
+    activeProfileId: string;
+    profile: ServerPublicProfile | null;
+    profiles?: ServerPublicProfile[];
+  }) => void;
+  setServerProfiles: (
+    profiles: ServerPublicProfile[],
+    activeProfile: ServerPublicProfile | null,
+    activeProfileId: string
+  ) => void;
   switchProfile: (profileId: string) => Promise<void>;
   visitTopic: (topicId: string) => void;
   toggleUnderstood: (topicId: string) => void;
@@ -107,7 +169,8 @@ function appendActiveDay(days: string[]): string[] {
   return [...days, key];
 }
 
-function persistSnapshot(get: () => LearningStoreState): void {
+function persistLocalFallback(get: () => LearningStoreState): void {
+  if (activeServerSyncAdapter) return;
   const s = get();
   const snapshot: LearningState = {
     version: 2,
@@ -124,14 +187,70 @@ function persistSnapshot(get: () => LearningStoreState): void {
   void saveLearningState(snapshot, s.activeProfileId);
 }
 
+function syncWithServerAction(
+  runAction: (
+    adapter: ServerLearningSyncAdapter
+  ) => Promise<{ ok: boolean; state?: LearningState }>,
+  set: (partial: Partial<LearningStoreState>) => void
+): void {
+  const adapter = activeServerSyncAdapter;
+  if (!adapter) return;
+  void runAction(adapter)
+    .then((res) => {
+      if (res.ok && res.state) {
+        set({
+          ...res.state,
+          hydrated: true,
+          hydrating: false,
+        });
+      }
+      adapter.onServerMutated?.();
+    })
+    .catch(() => {
+      // Keep optimistic state if offline/transient error occurs.
+    });
+}
+
 export const useLearningStore = create<LearningStoreState>((set, get) => ({
   ...createDefaultLearningState(),
   hydrated: false,
   hydrating: false,
   activeProfileId: 'guest',
+  serverProfile: null,
+  serverProfiles: [],
 
   hydrate: async (profileId) => {
     if (get().hydrated || get().hydrating) return;
+    if (activeServerSyncAdapter) {
+      set({ hydrating: true });
+      try {
+        const res = await fetch('/api/session', { cache: 'no-store' });
+        if (res.ok) {
+          const data = (await res.json()) as {
+            session: {
+              authenticated: boolean;
+              ownerId: string | null;
+              profile: ServerPublicProfile | null;
+            };
+            profiles: ServerPublicProfile[];
+            state: LearningState;
+          };
+          set({
+            ...data.state,
+            hydrated: true,
+            hydrating: false,
+            activeProfileId:
+              data.session.profile?.id ?? data.session.ownerId ?? 'guest',
+            serverProfile: data.session.profile,
+            serverProfiles: data.profiles,
+          });
+          return;
+        }
+      } catch {
+        // Fallback to local state if session route unavailable
+      }
+    }
+
     const resolvedProfile = profileId ?? get().activeProfileId;
     set({ hydrating: true, activeProfileId: resolvedProfile });
     const loaded = await loadLearningState(resolvedProfile);
@@ -143,7 +262,55 @@ export const useLearningStore = create<LearningStoreState>((set, get) => ({
     });
   },
 
+  hydrateFromServerPayload: ({ state, activeProfileId, profile, profiles }) => {
+    set({
+      ...state,
+      hydrated: true,
+      hydrating: false,
+      activeProfileId,
+      serverProfile: profile,
+      ...(profiles ? { serverProfiles: profiles } : {}),
+    });
+  },
+
+  setServerProfiles: (profiles, activeProfile, activeProfileId) => {
+    set({
+      serverProfiles: profiles,
+      serverProfile: activeProfile,
+      activeProfileId,
+    });
+  },
+
   switchProfile: async (profileId) => {
+    if (activeServerSyncAdapter) {
+      set({ hydrating: true });
+      try {
+        const res = await fetch('/api/session', { cache: 'no-store' });
+        if (res.ok) {
+          const data = (await res.json()) as {
+            session: {
+              ownerId: string | null;
+              profile: ServerPublicProfile | null;
+            };
+            profiles: ServerPublicProfile[];
+            state: LearningState;
+          };
+          set({
+            ...data.state,
+            hydrated: true,
+            hydrating: false,
+            activeProfileId:
+              data.session.profile?.id ?? data.session.ownerId ?? profileId,
+            serverProfile: data.session.profile,
+            serverProfiles: data.profiles,
+          });
+          return;
+        }
+      } catch {
+        // Fallback below
+      }
+    }
+
     set({ hydrating: true, activeProfileId: profileId });
     const loaded = await loadLearningState(profileId);
     set({
@@ -175,7 +342,8 @@ export const useLearningStore = create<LearningStoreState>((set, get) => ({
         activeDays: appendActiveDay(state.activeDays),
       };
     });
-    persistSnapshot(get);
+    persistLocalFallback(get);
+    syncWithServerAction((a) => a.visitTopic(topicId), set);
   },
 
   toggleUnderstood: (topicId) => {
@@ -215,7 +383,8 @@ export const useLearningStore = create<LearningStoreState>((set, get) => ({
         activeDays: appendActiveDay(state.activeDays),
       };
     });
-    persistSnapshot(get);
+    persistLocalFallback(get);
+    syncWithServerAction((a) => a.toggleUnderstood(topicId), set);
   },
 
   toggleBookmark: (topicId) => {
@@ -231,7 +400,8 @@ export const useLearningStore = create<LearningStoreState>((set, get) => ({
         },
       };
     });
-    persistSnapshot(get);
+    persistLocalFallback(get);
+    syncWithServerAction((a) => a.toggleBookmark(topicId), set);
   },
 
   toggleNeedsRevision: (topicId) => {
@@ -247,7 +417,8 @@ export const useLearningStore = create<LearningStoreState>((set, get) => ({
         },
       };
     });
-    persistSnapshot(get);
+    persistLocalFallback(get);
+    syncWithServerAction((a) => a.toggleNeedsRevision(topicId), set);
   },
 
   recordRevisionPass: (topicId, drillScorePct = 100) => {
@@ -282,7 +453,8 @@ export const useLearningStore = create<LearningStoreState>((set, get) => ({
         activeDays: appendActiveDay(state.activeDays),
       };
     });
-    persistSnapshot(get);
+    persistLocalFallback(get);
+    syncWithServerAction((a) => a.recordRevisionPass(topicId, drillScorePct), set);
   },
 
   recordChallengeAttempt: ({
@@ -335,7 +507,18 @@ export const useLearningStore = create<LearningStoreState>((set, get) => ({
         activeDays: appendActiveDay(state.activeDays),
       };
     });
-    persistSnapshot(get);
+    persistLocalFallback(get);
+    syncWithServerAction(
+      (a) =>
+        a.recordChallengeAttempt({
+          challengeId,
+          topicId,
+          solved,
+          lastCode,
+          selectedOptionIndex,
+        }),
+      set
+    );
   },
 
   revealHint: (challengeId, topicId, maxHints) => {
@@ -356,7 +539,8 @@ export const useLearningStore = create<LearningStoreState>((set, get) => ({
         },
       };
     });
-    persistSnapshot(get);
+    persistLocalFallback(get);
+    syncWithServerAction((a) => a.revealHint(challengeId, topicId, maxHints), set);
   },
 
   recordPracticeSession: ({
@@ -467,7 +651,7 @@ export const useLearningStore = create<LearningStoreState>((set, get) => ({
       };
     });
 
-    persistSnapshot(get);
+    persistLocalFallback(get);
   },
 
   recordRealWorldAttempt: (projectId, solved, lastCode) => {
@@ -492,7 +676,11 @@ export const useLearningStore = create<LearningStoreState>((set, get) => ({
         activeDays: appendActiveDay(state.activeDays),
       };
     });
-    persistSnapshot(get);
+    persistLocalFallback(get);
+    syncWithServerAction(
+      (a) => a.recordRealWorldAttempt(projectId, solved, lastCode),
+      set
+    );
   },
 
   toggleRealWorldExtension: (projectId, taskLabel) => {
@@ -517,7 +705,11 @@ export const useLearningStore = create<LearningStoreState>((set, get) => ({
         },
       };
     });
-    persistSnapshot(get);
+    persistLocalFallback(get);
+    syncWithServerAction(
+      (a) => a.toggleRealWorldExtension(projectId, taskLabel),
+      set
+    );
   },
 
   updatePreferences: (partial) => {
@@ -527,7 +719,8 @@ export const useLearningStore = create<LearningStoreState>((set, get) => ({
         ...partial,
       },
     }));
-    persistSnapshot(get);
+    persistLocalFallback(get);
+    syncWithServerAction((a) => a.updatePreferences(partial), set);
   },
 
   importStateJson: (rawJson) => {
@@ -541,7 +734,8 @@ export const useLearningStore = create<LearningStoreState>((set, get) => ({
         ...migrated,
         hydrated: true,
       });
-      persistSnapshot(get);
+      persistLocalFallback(get);
+      syncWithServerAction((a) => a.importProgress(rawJson), set);
       return { ok: true };
     } catch {
       return { ok: false, error: 'Unable to parse JSON backup file.' };
@@ -549,6 +743,16 @@ export const useLearningStore = create<LearningStoreState>((set, get) => ({
   },
 
   resetProgress: async () => {
+    if (activeServerSyncAdapter) {
+      const res = await activeServerSyncAdapter.resetProgress();
+      set({
+        ...res.state,
+        hydrated: true,
+      });
+      activeServerSyncAdapter.onServerMutated?.();
+      return;
+    }
+
     const fresh = await resetLearningStorage(get().activeProfileId);
     set({
       ...fresh,

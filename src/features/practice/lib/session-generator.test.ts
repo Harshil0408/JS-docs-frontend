@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { ALL_CONTENT_BUNDLES } from '@/content';
 import { WEEK_1_CONTENT_BUNDLES } from '@/content/week-1';
 import {
   DEFAULT_QUESTION_DISTRIBUTION,
@@ -20,10 +21,10 @@ function createDeterministicRng(seed = 1234567): () => number {
 }
 
 describe('Practice Session Generator & Summary Scoring', () => {
-  it('selects 5 unique balanced questions respecting distribution across all 19 topics', () => {
+  it('selects 5 unique balanced questions respecting distribution across all topics', () => {
     const rng = createDeterministicRng(42);
 
-    for (const bundle of WEEK_1_CONTENT_BUNDLES) {
+    for (const bundle of ALL_CONTENT_BUNDLES) {
       const session = generatePracticeSession(bundle, {
         sessionSize: 5,
         distribution: bundle.questionDistribution ?? DEFAULT_QUESTION_DISTRIBUTION,

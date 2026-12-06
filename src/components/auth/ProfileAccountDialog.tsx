@@ -1,7 +1,13 @@
 'use client';
 
 import { useState, useSyncExternalStore } from 'react';
+import { useRouter } from 'next/navigation';
 import { LogOut, UserCheck, UserPlus, Users } from 'lucide-react';
+import {
+  registerProfileAction,
+  signInProfileAction,
+  signOutProfileAction,
+} from '@/app/actions/auth.actions';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -14,44 +20,35 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import {
-  listPublicProfiles,
-  registerLocalProfile,
-  setActiveProfileId,
-  signInLocalProfile,
-  signOutToGuestProfile,
-  type PublicProfile,
-} from '@/lib/auth/profile-auth';
-import { indexedDbProgressRepository } from '@/lib/storage/progress-repository';
 import { useLearningStore } from '@/stores/useLearningStore';
 import { cn } from '@/lib/utils/cn';
 
 const NOOP_SUBSCRIBE = () => () => {};
 
 export function ProfileAccountDialog() {
+  const router = useRouter();
   const hydratedClient = useSyncExternalStore(
     NOOP_SUBSCRIBE,
     () => true,
     () => false
   );
 
-  const activeProfileId = useLearningStore((s) => s.activeProfileId);
+  const serverProfile = useLearningStore((s) => s.serverProfile);
+  const serverProfiles = useLearningStore((s) => s.serverProfiles);
   const switchProfile = useLearningStore((s) => s.switchProfile);
 
   const [open, setOpen] = useState(false);
-  const [profiles, setProfiles] = useState<PublicProfile[]>(() =>
-    typeof window !== 'undefined' ? listPublicProfiles() : []
+  const [activeTab, setActiveTab] = useState<'profiles' | 'signin' | 'signup'>(
+    'profiles'
   );
 
-  // Sign-In Form
   const [loginUser, setLoginUser] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
 
-  // Create Profile Form
   const [regUsername, setRegUsername] = useState('');
   const [regDisplayName, setRegDisplayName] = useState('');
   const [regPassword, setRegPassword] = useState('');
-  const [migrateGuest, setMigrateGuest] = useState(true);
+  const [migrateAnon, setMigrateAnon] = useState(true);
 
   const [status, setStatus] = useState<{
     type: 'ok' | 'err';
@@ -59,19 +56,14 @@ export function ProfileAccountDialog() {
   } | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const activeProfile = hydratedClient
-    ? profiles.find((p) => p.id === activeProfileId) ?? null
-    : null;
-
-  const refreshProfiles = () => {
-    setProfiles(listPublicProfiles());
-  };
+  const activeProfile = hydratedClient ? serverProfile : null;
+  const profiles = hydratedClient ? serverProfiles : [];
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
     setStatus(null);
-    const res = await signInLocalProfile({
+    const res = await signInProfileAction({
       username: loginUser,
       password: loginPassword,
     });
@@ -82,13 +74,13 @@ export function ProfileAccountDialog() {
     }
 
     await switchProfile(res.profile.id);
-    refreshProfiles();
     setLoginPassword('');
     setBusy(false);
     setStatus({
       type: 'ok',
       text: `Signed in as ${res.profile.displayName}.`,
     });
+    router.refresh();
     setOpen(false);
   };
 
@@ -97,11 +89,11 @@ export function ProfileAccountDialog() {
     setBusy(true);
     setStatus(null);
 
-    const storeSnapshot = useLearningStore.getState();
-    const res = await registerLocalProfile({
+    const res = await registerProfileAction({
       username: regUsername,
       displayName: regDisplayName,
       password: regPassword,
+      migrateAnonProgress: !activeProfile && migrateAnon,
     });
     if (!res.ok || !res.profile) {
       setBusy(false);
@@ -109,44 +101,23 @@ export function ProfileAccountDialog() {
       return;
     }
 
-    if (migrateGuest && activeProfileId === 'guest') {
-      await indexedDbProgressRepository.save(
-        {
-          version: 2,
-          topicProgress: storeSnapshot.topicProgress,
-          challengeAttempts: storeSnapshot.challengeAttempts,
-          activeDays: storeSnapshot.activeDays,
-          lastVisitedTopicId: storeSnapshot.lastVisitedTopicId,
-          preferences: storeSnapshot.preferences,
-          practiceSessions: storeSnapshot.practiceSessions,
-          questionHistory: storeSnapshot.questionHistory,
-          revisionSchedule: storeSnapshot.revisionSchedule,
-          realWorldProgress: storeSnapshot.realWorldProgress,
-        },
-        res.profile.id
-      );
-    }
-
     await switchProfile(res.profile.id);
-    refreshProfiles();
     setRegUsername('');
     setRegDisplayName('');
     setRegPassword('');
     setBusy(false);
+    router.refresh();
     setOpen(false);
   };
 
-  const handleSwitchGuest = async () => {
-    signOutToGuestProfile();
-    await switchProfile('guest');
-    setStatus({ type: 'ok', text: 'Switched back to local Guest workspace.' });
-    setOpen(false);
-  };
-
-  const handleDirectProfileSwitch = async (profileId: string) => {
-    setActiveProfileId(profileId);
-    await switchProfile(profileId);
-    refreshProfiles();
+  const handleSignOut = async () => {
+    setBusy(true);
+    setStatus(null);
+    await signOutProfileAction();
+    await switchProfile('anon');
+    setBusy(false);
+    setStatus({ type: 'ok', text: 'Switched to anonymous session.' });
+    router.refresh();
     setOpen(false);
   };
 
@@ -156,8 +127,8 @@ export function ProfileAccountDialog() {
       onOpenChange={(next) => {
         setOpen(next);
         if (next) {
-          refreshProfiles();
           setStatus(null);
+          setActiveTab(profiles.length > 0 ? 'profiles' : 'signup');
         }
       }}
     >
@@ -165,7 +136,7 @@ export function ProfileAccountDialog() {
         <button
           type="button"
           className="flex w-full items-center justify-between rounded-sm border border-border bg-surface-subtle/50 px-2.5 py-1.5 text-xs text-foreground transition-colors hover:border-accent/50 hover:bg-surface-subtle cursor-pointer"
-          aria-label="Open local learner profile and account menu"
+          aria-label="Open learner profile and account menu"
         >
           <span className="flex items-center gap-2 min-w-0">
             <UserCheck className="h-3.5 w-3.5 shrink-0 text-accent" />
@@ -174,16 +145,16 @@ export function ProfileAccountDialog() {
             </span>
           </span>
           <Badge variant={activeProfile ? 'accent' : 'outline'} className="text-[9px]">
-            {activeProfile ? `@${activeProfile.username}` : 'Local'}
+            {activeProfile ? `@${activeProfile.username}` : 'Session'}
           </Badge>
         </button>
       </DialogTrigger>
 
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>Learner Profiles (Local Isolated Storage)</DialogTitle>
+          <DialogTitle>Learner Profiles (Server Session)</DialogTitle>
           <DialogDescription>
-            Each profile keeps isolated progress, practice history, revision schedules, and code solutions inside local IndexedDB. Passwords are salted &amp; hashed with Web Crypto PBKDF2 locally on this device.
+            Each profile keeps isolated progress, practice history, spaced revision schedules, and code solutions on the server via signed HttpOnly session cookies. Passwords are salted and hashed with scrypt.
           </DialogDescription>
         </DialogHeader>
 
@@ -200,7 +171,10 @@ export function ProfileAccountDialog() {
           </div>
         ) : null}
 
-        <Tabs defaultValue={profiles.length > 0 ? 'profiles' : 'signup'}>
+        <Tabs
+          value={activeTab}
+          onValueChange={(v) => setActiveTab(v as 'profiles' | 'signin' | 'signup')}
+        >
           <TabsList className="w-full justify-start">
             <TabsTrigger value="profiles" className="gap-1">
               <Users className="h-3 w-3" />
@@ -217,10 +191,11 @@ export function ProfileAccountDialog() {
             <div className="space-y-1.5 max-h-56 overflow-y-auto">
               <button
                 type="button"
-                onClick={() => void handleSwitchGuest()}
+                disabled={busy}
+                onClick={() => void handleSignOut()}
                 className={cn(
                   'flex w-full items-center justify-between rounded-sm border px-3 py-2 text-left text-xs transition-colors cursor-pointer',
-                  activeProfileId === 'guest'
+                  !activeProfile
                     ? 'border-accent bg-accent/10 font-medium text-foreground'
                     : 'border-border bg-surface-subtle/35 text-muted-foreground hover:text-foreground'
                 )}
@@ -228,21 +203,26 @@ export function ProfileAccountDialog() {
                 <div>
                   <p className="font-medium text-foreground">Guest Learner</p>
                   <p className="text-[11px] text-muted-foreground">
-                    Default anonymous local workspace
+                    Anonymous cookie-backed workspace
                   </p>
                 </div>
-                {activeProfileId === 'guest' ? (
-                  <Badge variant="success">Active</Badge>
-                ) : null}
+                {!activeProfile ? <Badge variant="success">Active</Badge> : null}
               </button>
 
               {profiles.map((p) => {
-                const isActive = p.id === activeProfileId;
+                const isActive = p.id === activeProfile?.id;
                 return (
                   <button
                     key={p.id}
                     type="button"
-                    onClick={() => void handleDirectProfileSwitch(p.id)}
+                    onClick={() => {
+                      if (!isActive) {
+                        setLoginUser(p.username);
+                        setLoginPassword('');
+                        setStatus(null);
+                        setActiveTab('signin');
+                      }
+                    }}
                     className={cn(
                       'flex w-full items-center justify-between rounded-sm border px-3 py-2 text-left text-xs transition-colors cursor-pointer',
                       isActive
@@ -258,7 +238,13 @@ export function ProfileAccountDialog() {
                         @{p.username}
                       </p>
                     </div>
-                    {isActive ? <Badge variant="success">Active</Badge> : null}
+                    {isActive ? (
+                      <Badge variant="success">Active</Badge>
+                    ) : (
+                      <span className="text-[10px] text-muted-foreground">
+                        Sign in →
+                      </span>
+                    )}
                   </button>
                 );
               })}
@@ -269,7 +255,8 @@ export function ProfileAccountDialog() {
                 type="button"
                 size="sm"
                 variant="outline"
-                onClick={() => void handleSwitchGuest()}
+                disabled={busy}
+                onClick={() => void handleSignOut()}
                 className="w-full"
               >
                 <LogOut className="h-3.5 w-3.5" />
@@ -342,19 +329,19 @@ export function ProfileAccountDialog() {
                   required
                 />
               </div>
-              {activeProfileId === 'guest' ? (
+              {!activeProfile ? (
                 <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
                   <input
                     type="checkbox"
-                    checked={migrateGuest}
-                    onChange={(e) => setMigrateGuest(e.target.checked)}
+                    checked={migrateAnon}
+                    onChange={(e) => setMigrateAnon(e.target.checked)}
                     className="rounded border-border accent-accent"
                   />
                   <span>Copy current Guest progress into this new profile</span>
                 </label>
               ) : null}
               <Button type="submit" size="sm" disabled={busy} className="w-full">
-                {busy ? 'Creating…' : 'Create Local Profile'}
+                {busy ? 'Creating…' : 'Create Profile'}
               </Button>
             </form>
           </TabsContent>

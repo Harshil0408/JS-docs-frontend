@@ -4,18 +4,24 @@ import { primitiveVsReferenceQuestions } from '@/content/week-1/module-b/questio
 export const primitiveVsReferenceBundle: TopicContentBundle = {
   topicId: 'week-1/primitive-vs-reference',
   guide: {
+    sectionHeadings: {
+      intro: 'Why Numbers Copy Themselves While Objects Share One Location',
+      internals: 'How Equality Checks Differ for Values vs Pointers',
+      fitTitle: 'When Simple Values Make Apps Faster',
+      avoidTitle: 'Watch Out With Object Comparisons',
+    },
     problemSolved:
-      'Every time you copy a string or number in JavaScript, the copy lives completely on its own. Yet when you assign an object or array to a new variable, editing the copy often changes the original too. Knowing the split between primitive values and heap references prevents most accidental state corruption.',
+      'Think about copying a price number into a new variable: changing the second number never touches the first. Yet doing the exact same thing with a user object often changes the original too. Knowing how JavaScript stores small values vs big objects stops surprise data edits before they happen.',
     understanding: [
-      'JavaScript splits all values into two camps: 7 primitive types (`string`, `number`, `boolean`, `undefined`, `null`, `symbol`, `bigint`) and everything else—objects, arrays, functions, `Date`, `Map`, `Set`—which are Reference types.',
-      'Primitives are small, immutable values. When you run `let a = 42; let b = a;`, `b` receives its own independent copy of `42`. Changing `b = 99` leaves `a` untouched at `42`. Even `"hello".toUpperCase()` never modifies `"hello"` in place; it produces a brand-new string.',
-      'Reference types can grow arbitrarily large and change shape over time, so JavaScript allocates them in Heap memory instead of squeezing them directly into a variable slot. The variable binding on the Stack simply stores an internal pointer (reference) to that Heap location.',
+      'JavaScript divides all data into two groups: 7 simple primitives (`string`, `number`, `boolean`, `undefined`, `null`, `symbol`, `bigint`) and reference objects (plain objects `{}` , arrays `[]`, functions, `Date`, `Map`, `Set`).',
+      'Simple values like numbers and strings cannot be modified inside. When you copy `let b = a`, `b` gets its very own separate copy of that value.',
+      'Objects and arrays can grow large and change over time, so copying the whole object on every assignment would be slow. Instead, JavaScript stores the object in Heap memory and puts only its address pointer inside your variable.',
     ],
     howItWorks: [
-      'Because variable bindings hold direct values for primitives vs pointers for objects, strict equality (`===`) behaves accordingly:',
-      '- For primitives, `===` compares the actual value (`"hi" === "hi"` is `true`).',
-      '- For objects, `===` compares whether both variables hold the *same Heap pointer*, NOT whether their keys and values happen to match (`{ id: 1 } === { id: 1 }` is `false` because two literals allocate two distinct Heap objects).',
-      'That single rule explains why React’s `useEffect` dependency array, `React.memo`, and `Object.is` care deeply about whether an object kept the same reference or got recreated.',
+      'Because variables store direct values for numbers/strings versus addresses for objects, `===` compares them differently:',
+      '- For primitives, `===` checks if both values match (`"hi" === "hi"` is `true`).',
+      '- For objects, `===` checks if both variables point to the EXACT same memory box, NOT whether they look identical inside (`{ id: 1 } === { id: 1 }` is `false`).',
+      'This is why React hooks (`useEffect`, `React.memo`) re-run whenever you accidentally create a brand-new object literal inside a render.',
     ],
     practicalExamples: [
       {
@@ -109,15 +115,15 @@ copyScore = 25;`,
       },
     ],
     whenToUse: [
-      'Pass and compare primitives (IDs, strings, numbers, booleans) in React dependency arrays and map keys whenever possible—equality checks stay O(1) and predictable.',
+      'Pass and check simple IDs, strings, numbers, and booleans in React dependency arrays and Map keys—checking equality stays super fast and clear.',
     ],
     whenToAvoid: [
-      'Avoid using fresh object/array literals as dependency values or Map keys unless you intentionally want identity-per-allocation.',
+      'Avoid putting brand-new `{ ... }` or `[ ... ]` literals directly into dependency lists or `Map` keys unless you really want a fresh lookup key every run.',
     ],
     thingsWorthRemembering: [
-      'All 7 primitives are immutable and compared by value.',
-      'Objects, arrays, and functions are reference types stored on the Heap and compared by reference identity (`===`).',
-      '`typeof null === "object"` is a historical quirk; `null` is a primitive.',
+      'The 7 simple types copy by value and stay independent.',
+      'Objects, arrays, and functions save a pointer address in memory and compare by identity (`===`).',
+      '`typeof null === "object"` is just an old JavaScript quirk; `null` is a primitive value.',
     ],
     furtherExperimentation: [
       {

@@ -13,17 +13,25 @@ import {
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { getAllTopics } from '@/config/curriculum';
 import { useLabSessionStore } from '@/stores/useLabSessionStore';
 import { useLearningStore } from '@/stores/useLearningStore';
-import type { TopicDefinition } from '@/types/curriculum';
+import type { TopicObservation } from '@/types/curriculum';
 import { cn } from '@/lib/utils/cn';
 
-interface ContextualPanelProps {
-  activeTopic?: TopicDefinition;
+export interface ContextualTopicMeta {
+  id: string;
+  title: string;
+  learningObjectives: string[];
+  thingsToNotice: TopicObservation[];
+  challengeCount: number;
 }
 
-export function ContextualPanel({ activeTopic }: ContextualPanelProps) {
+interface ContextualPanelProps {
+  topicIds: string[];
+  activeTopic?: ContextualTopicMeta | null;
+}
+
+export function ContextualPanel({ topicIds, activeTopic }: ContextualPanelProps) {
   const telemetry = useLabSessionStore((s) => s.telemetry);
   const topicProgress = useLearningStore((s) => s.topicProgress);
   const challengeAttempts = useLearningStore((s) => s.challengeAttempts);
@@ -31,14 +39,12 @@ export function ContextualPanel({ activeTopic }: ContextualPanelProps) {
   const toggleBookmark = useLearningStore((s) => s.toggleBookmark);
   const toggleNeedsRevision = useLearningStore((s) => s.toggleNeedsRevision);
 
-  const allTopics = useMemo(() => getAllTopics(), []);
-
   const overallStats = useMemo(() => {
-    const total = allTopics.length;
+    const total = topicIds.length;
     let understood = 0;
     let explored = 0;
-    for (const t of allTopics) {
-      const rec = topicProgress[t.id];
+    for (const id of topicIds) {
+      const rec = topicProgress[id];
       if (rec?.status === 'understood') understood += 1;
       else if (rec?.status === 'explored') explored += 1;
     }
@@ -47,12 +53,18 @@ export function ContextualPanel({ activeTopic }: ContextualPanelProps) {
       (c) => c.solved
     ).length;
     return { total, understood, explored, percent, solvedChallenges };
-  }, [allTopics, challengeAttempts, topicProgress]);
+  }, [challengeAttempts, topicIds, topicProgress]);
 
   const activeRecord = activeTopic ? topicProgress[activeTopic.id] : undefined;
   const isUnderstood = activeRecord?.status === 'understood';
   const isBookmarked = Boolean(activeRecord?.bookmarked);
   const needsRevision = Boolean(activeRecord?.needsRevision);
+
+  const openChallengesTab = () => {
+    window.dispatchEvent(
+      new CustomEvent('fml:switch-topic-tab', { detail: 'challenges' })
+    );
+  };
 
   return (
     <aside className="flex h-full flex-col bg-surface text-foreground">
@@ -80,7 +92,7 @@ export function ContextualPanel({ activeTopic }: ContextualPanelProps) {
         {/* Progress & Mastery Controls */}
         <section className="space-y-2.5 rounded-md border border-border bg-surface-subtle/50 p-3">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-medium text-foreground">Week 1 Mastery</span>
+            <span className="font-medium text-foreground">Roadmap Mastery</span>
             <span className="font-mono text-[11px] text-muted-foreground">
               {overallStats.understood}/{overallStats.total} ({overallStats.percent}%)
             </span>
@@ -146,7 +158,7 @@ export function ContextualPanel({ activeTopic }: ContextualPanelProps) {
             </div>
           ) : (
             <p className="text-[11px] text-muted-foreground">
-              {overallStats.solvedChallenges} practical challenges solved across Week 1.
+              {overallStats.solvedChallenges} practical challenges solved across the roadmap.
             </p>
           )}
         </section>
@@ -203,7 +215,7 @@ export function ContextualPanel({ activeTopic }: ContextualPanelProps) {
             </dl>
           ) : (
             <p className="text-[11px] leading-relaxed text-muted-foreground">
-              Open any Week 1 interactive topic lab and run or step through code to inspect live stack frames, scope pointers, and heap reachability here.
+              Open any interactive topic lab and run or step through code to inspect live stack frames, scope pointers, and heap reachability here.
             </p>
           )}
         </section>
@@ -254,18 +266,19 @@ export function ContextualPanel({ activeTopic }: ContextualPanelProps) {
             <section className="space-y-2 border-t border-border pt-3">
               <h3 className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
                 <Lightbulb className="h-3.5 w-3.5 text-amber-500" />
-                <span>Hints & Challenge Prep</span>
+                <span>Hints &amp; Challenge Prep</span>
               </h3>
               <p className="text-[11px] leading-relaxed text-muted-foreground">
-                This topic unlocks {activeTopic.challengeIds.length}{' '}
-                {activeTopic.challengeIds.length === 1 ? 'challenge' : 'challenges'}. Use progressive hints inside the Challenge section at the bottom of the workspace only if you get stuck.
+                This topic unlocks {activeTopic.challengeCount}{' '}
+                {activeTopic.challengeCount === 1 ? 'challenge' : 'challenges'}. Use progressive hints inside the Challenges tab only if you get stuck.
               </p>
-              <a
-                href="#topic-challenges"
-                className="inline-flex items-center text-[11px] font-medium text-accent hover:underline"
+              <button
+                type="button"
+                onClick={openChallengesTab}
+                className="inline-flex items-center text-[11px] font-medium text-accent hover:underline cursor-pointer"
               >
-                Jump to practical challenge →
-              </a>
+                Open practical challenges →
+              </button>
             </section>
           </>
         ) : null}

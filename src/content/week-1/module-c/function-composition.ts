@@ -4,17 +4,23 @@ import { functionCompositionQuestions } from '@/content/week-1/module-c/question
 export const functionCompositionBundle: TopicContentBundle = {
   topicId: 'week-1/function-composition',
   guide: {
+    sectionHeadings: {
+      intro: 'Snapping Small Functions Together Like an Assembly Line',
+      internals: 'How pipe() and compose() Move Data Through Stages',
+      fitTitle: 'When Composition Cleans Up Code',
+      avoidTitle: 'When Plain Step-by-Step Variables Win',
+    },
     problemSolved:
-      'Transforming raw API responses or form inputs often creates either a huge monolithic function doing five unrelated things at once, or deeply nested calls like `buildUser(calcAge(validateEmail(trimName(raw))))` that you have to read backward inside-out.',
+      'Turning raw form input into clean app data often leads to two messy options: one giant 80-line function, or deeply nested calls like `format(check(clean(raw)))` that you have to read backwards. Function composition lets you snap tiny functions together in plain reading order.',
     understanding: [
-      'Function composition snaps small, single-purpose unary functions together into a clean assembly line where the output of step 1 automatically becomes the input to step 2, and so on.',
-      '`pipe(fnA, fnB, fnC)(input)` runs functions left-to-right—matching the exact order data flows through your mind: normalize → validate → enrich → format.',
-      '`compose(fnC, fnB, fnA)(input)` does the exact same thing right-to-left (mirroring mathematical `f(g(h(x)))`). Most modern frontend codebases prefer `pipe` because reading top-to-bottom / left-to-right feels more natural.',
+      'Function composition links small one-task functions together so the output of step 1 automatically flows straight into step 2.',
+      '`pipe(clean, check, format)(input)` runs steps left to right—just like reading top to bottom.',
+      '`compose(format, check, clean)(input)` runs right to left (like math notation). Most JavaScript apps prefer `pipe` because reading left to right feels natural.',
     ],
     howItWorks: [
-      '`pipe(...fns)` is literally a 3-line wrapper around `Array.prototype.reduce`:',
-      '`const pipe = (...fns) => (initial) => fns.reduce((value, fn) => fn(value), initial);`',
-      'Because every function in the pipe accepts one value and returns one value (often a new immutable object), stages can be tested in isolation, reordered, or reused across different pipelines.',
+      '`pipe(...fns)` is just a short helper built with `.reduce()`:',
+      '`const pipe = (...fns) => (start) => fns.reduce((val, fn) => fn(val), start);`',
+      'Because each small function takes one value and returns one value without side effects, you can test, swap, or reuse each piece on its own.',
     ],
     practicalExamples: [
       {
@@ -103,15 +109,15 @@ console.log(run(5));`,
       },
     ],
     whenToUse: [
-      'Use `pipe` when data passes through 3+ sequential, pure transformations that are easier to read and test individually.',
+      'Use `pipe` when data passes through 3 or more clean steps (like cleaning, validating, and formatting user records).',
     ],
     whenToAvoid: [
-      'Avoid over-abstracting a simple 2-line transformation into `pipe` if plain sequential `const a = ...; const b = ...;` is clearer and better typed in TypeScript.',
+      'Avoid forcing `pipe` onto a short 2-line script where simple `const a = ...; const b = ...;` is easier to read and gives better TypeScript hints.',
     ],
     thingsWorthRemembering: [
-      '`pipe` executes left-to-right (`reduce`); `compose` executes right-to-left (`reduceRight`).',
-      'Zero functions in `pipe()` should cleanly act as an identity function `x => x`.',
-      'Mixing currying with `pipe` lets multi-arg transforms accept configuration upfront and data last.',
+      '`pipe` runs left to right; `compose` runs right to left.',
+      'Every step in a pipeline must return a value for the next step.',
+      'Combining currying with `pipe` lets you pass settings upfront cleanly.',
     ],
     furtherExperimentation: [
       {

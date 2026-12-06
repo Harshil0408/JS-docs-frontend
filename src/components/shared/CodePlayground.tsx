@@ -1,8 +1,21 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import Editor, { type OnMount } from '@monaco-editor/react';
+import dynamic from 'next/dynamic';
+import type { OnMount } from '@monaco-editor/react';
 import type * as Monaco from 'monaco-editor';
+
+const Editor = dynamic(
+  () => import('@monaco-editor/react').then((mod) => mod.default),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex h-full w-full items-center justify-center bg-surface-subtle/50 font-mono text-xs text-muted-foreground animate-pulse">
+        Loading interactive editor…
+      </div>
+    ),
+  }
+);
 import { useTheme } from 'next-themes';
 import { RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';

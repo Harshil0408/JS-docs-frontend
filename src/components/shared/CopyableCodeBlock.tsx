@@ -1,7 +1,4 @@
-'use client';
-
-import { useState } from 'react';
-import { Check, Copy } from 'lucide-react';
+import { CopyCodeButton } from '@/components/shared/CopyCodeButton';
 import { cn } from '@/lib/utils/cn';
 
 interface CopyableCodeBlockProps {
@@ -17,18 +14,6 @@ export function CopyableCodeBlock({
   output,
   className,
 }: CopyableCodeBlockProps) {
-  const [copied, setCopied] = useState(false);
-
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(code);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1600);
-    } catch {
-      // Clipboard API may be restricted in non-HTTPS contexts
-    }
-  };
-
   return (
     <div
       className={cn(
@@ -40,26 +25,7 @@ export function CopyableCodeBlock({
         <span className="font-mono text-[11px] text-muted-foreground">
           {label}
         </span>
-        <button
-          type="button"
-          onClick={() => void handleCopy()}
-          aria-label="Copy code example"
-          className="inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-surface hover:text-foreground cursor-pointer"
-        >
-          {copied ? (
-            <>
-              <Check className="h-3 w-3 text-emerald-500" />
-              <span className="text-emerald-600 dark:text-emerald-400">
-                Copied
-              </span>
-            </>
-          ) : (
-            <>
-              <Copy className="h-3 w-3" />
-              <span>Copy</span>
-            </>
-          )}
-        </button>
+        <CopyCodeButton code={code} />
       </div>
 
       <pre className="overflow-x-auto p-3 font-mono text-xs leading-relaxed text-foreground">

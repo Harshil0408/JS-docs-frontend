@@ -4,16 +4,21 @@ import { pureFunctionsSideEffectsQuestions } from '@/content/week-1/module-c/que
 export const pureFunctionsSideEffectsBundle: TopicContentBundle = {
   topicId: 'week-1/pure-functions-side-effects',
   guide: {
+    sectionHeadings: {
+      intro: 'Keeping Math & Rules Separate From Real-World Side Effects',
+      internals: 'Why Predictable Functions Make React & Caching Safe',
+      fitTitle: 'Code That Should Always Stay Pure',
+      avoidTitle: 'Where Side Effects Belong Instead',
+    },
     problemSolved:
-      'Have you ever called a function twice with the exact same arguments and gotten two different answers, or watched a UI component break because another function secretly mutated a shared array? Separating pure computations from intentional side effects makes code testable, cacheable, and predictable.',
+      'If calling the exact same function twice with the exact same cart returns two different prices, or secretly changes another part of the page, bugs become frustrating to track down. Separating predictable helper functions from network, timer, and DOM updates keeps your app reliable and easy to test.',
     understanding: [
-      'A **pure function** obeys two strict promises: (1) Same inputs always produce the exact same output, and (2) It causes zero observable **side effects** outside its return value.',
-      'A side effect is anything a function does besides computing and returning a value—mutating an argument object/array, changing a variable in outer scope, writing to `localStorage`, firing a `fetch` request, logging to the console, or reading `Date.now()` / `Math.random()`.',
-      'Side effects aren’t bad—real apps exist to render DOM, fetch APIs, and save data! The engineering skill is pushing pure logic (validation, pricing, sorting, state derivation) into pure functions, and isolating side effects at clear boundaries like React `useEffect`, event handlers, or API layers.',
+      'A **pure function** keeps two simple promises: (1) Give it the same inputs and it always gives the exact same output, and (2) It changes nothing outside itself.',
+      'A **side effect** is anything else a function touches outside returning a value—editing a caller array, changing an outer variable, fetching an API, writing to storage, or reading `Date.now()`.',
+      'Real apps obviously need side effects (showing toast alerts, saving files, fetching data). The trick is keeping business rules (taxes, filters, validations) in pure functions, and putting side effects cleanly inside event handlers or React effects.',
     ],
     howItWorks: [
-      'Because pure functions depend ONLY on their parameters and mutate nothing outside, they possess **referential transparency**: you could replace `calculateTotal(100, 18)` with `118` or cache its result in a memoization table (`Map`) without changing program behavior.',
-      'React’s entire rendering model assumes your component render functions and `useMemo` callbacks are pure—which is why React Strict Mode intentionally double-invokes renders in development to expose hidden mutations or side effects.',
+      'Because pure functions rely ONLY on their inputs and change nothing outside, their answers are safe to cache by input (`Map`) and never break when React runs components twice in development Strict Mode.',
     ],
     practicalExamples: [
       {
@@ -105,15 +110,15 @@ Impure: (cart, 10) ──▶ [Mutates cart + changes externalCount] ──▶ Dr
       },
     ],
     whenToUse: [
-      'Keep business calculations, formatters, validators, reducers, and React render bodies strictly pure.',
+      'Keep price math, validation checks, formatters, array sorting, and React component rendering strictly pure.',
     ],
     whenToAvoid: [
-      'Do not avoid side effects altogether—isolate I/O (`fetch`, DOM focus, analytics, persistence) cleanly inside event handlers, effects, or dedicated service functions.',
+      'Do not avoid real-world actions altogether—put API calls, timers, logging, and storage writes intentionally inside click handlers, `useEffect`, or Server Actions.',
     ],
     thingsWorthRemembering: [
-      'Pure = deterministic output + zero observable side effects.',
-      'Even reading mutable outer variables makes a function impure if those variables can change.',
-      'Isolating pure logic makes unit testing instant with zero mocks.',
+      'Pure = same inputs always give the same answer + changes nothing outside.',
+      'Reading mutable outer variables or `Date.now()` inside a helper makes tests flaky—pass them as inputs instead.',
+      'Pure functions are effortless to unit test with zero setup.',
     ],
     furtherExperimentation: [
       {

@@ -4,16 +4,22 @@ import { garbageCollectionQuestions } from '@/content/week-1/module-b/questions/
 export const garbageCollectionBundle: TopicContentBundle = {
   topicId: 'week-1/garbage-collection',
   guide: {
+    sectionHeadings: {
+      intro: 'How JavaScript Automatically Frees Unused Memory',
+      internals: 'How Mark-and-Sweep Finds Unreachable Objects',
+      fitTitle: 'Good Habits to Prevent Memory Leaks',
+      avoidTitle: 'Unnecessary Manual Memory Tricks',
+    },
     problemSolved:
-      'Long-lived single-page apps (SPAs) like dashboards and editors run for hours without a page reload. Understanding how JavaScript decides which Heap objects stay alive and which get freed prevents subtle memory leaks that gradually slow down or crash user tabs.',
+      'Modern web apps run for hours inside one tab without reloading. If objects stayed in memory forever, tabs would quickly slow down and crash. Automatic garbage collection exists so JavaScript can safely clean up forgotten objects on its own.',
     understanding: [
-      'You never call `free()` or `deleteMemory()` in JavaScript. Instead, the JS engine’s Garbage Collector (GC) automatically reclaims Heap objects that your running program can no longer reach.',
-      'The core rule is **reachability**, not reference counting alone. The collector starts from a set of guaranteed live **Roots**—global variables, variables inside active Call Stack frames, and active browser timers/DOM listeners—and walks outward across every object pointer and closure environment.',
-      'Anything reachable from those roots gets **Marked** as alive. Anything left unmarked—even two objects pointing to each other in a cycle—is **Unreachable** and eligible to be **Swept** away.',
+      'You never need to delete objects by hand in JavaScript. Instead, the Garbage Collector frees objects once your running code has no path left to reach them.',
+      'The collector starts from live entry points called Roots—global variables, variables inside running functions, active timers, and DOM listeners—and walks through every pointer and closure.',
+      'Any object reachable from a root gets marked as alive. Anything unreachable—even two objects pointing to each other in a closed loop—is cleaned up automatically.',
     ],
     howItWorks: [
-      'Modern engines like V8 use sophisticated generational Mark-and-Sweep collectors (most objects die young in the "Nursery", while long-lived objects promote to Old Space).',
-      'Importantly, JavaScript gives user code **no synchronous API** to trigger garbage collection or observe exact sweep timing. That is why our Memory Visualizer computes **reachability** deterministically whenever references change or are cleared (`= null`), illustrating what becomes eligible for collection rather than forcing V8’s physical collector.',
+      'Engines like V8 use a system called Mark-and-Sweep. Fresh short-lived objects stay in a fast young space and clear quickly, while long-lived objects move to older memory regions.',
+      'JavaScript gives code no manual command to force garbage collection right now. Our Memory Visualizer tracks live reachability paths step by step whenever you drop references (`= null`) so you can see exactly when memory becomes ready to free.',
     ],
     practicalExamples: [
       {
@@ -89,15 +95,15 @@ export function trackEvent(payload) {
       },
     ],
     whenToUse: [
-      'Release heavy references (`ref.current = null`, `clearInterval`, `removeEventListener`, `AbortController.abort()`) in React cleanup callbacks.',
+      'Always clear timers (`clearInterval`), remove event listeners, abort fetches, and empty large caches in React cleanup functions (`return () => ...`).',
     ],
     whenToAvoid: [
-      'Do not manually null out tiny local variables inside short-lived functions—they automatically become unreachable the instant the function frame pops off the Call Stack.',
+      'Do not set small local variables to `null` inside short helper functions—they already clear naturally as soon as the function returns.',
     ],
     thingsWorthRemembering: [
-      'GC uses reachability from Roots (Global, Call Stack, active callbacks/DOM hooks)—circular references alone do NOT leak.',
-      'A closure keeps its captured Lexical Environment reachable as long as the inner function itself is reachable.',
-      'JavaScript engines control exact GC timing; simulators model reachability semantics, not manual collection.',
+      'Cleanup is based on reachability from Roots, so circular objects still clear cleanly when disconnected from Roots.',
+      'Closures keep their captured outer variables alive as long as the inner function is kept.',
+      'JavaScript manages exact cleanup timing internally.',
     ],
     furtherExperimentation: [
       {

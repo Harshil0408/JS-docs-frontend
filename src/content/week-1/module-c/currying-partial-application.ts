@@ -4,16 +4,22 @@ import { curryingPartialApplicationQuestions } from '@/content/week-1/module-c/q
 export const curryingPartialApplicationBundle: TopicContentBundle = {
   topicId: 'week-1/currying-partial-application',
   guide: {
+    sectionHeadings: {
+      intro: 'Pre-Filling Shared Settings Instead of Repeating Arguments',
+      internals: 'How Nested Closures Save Earlier Values',
+      fitTitle: 'Best Uses for Currying & Partial Helpers',
+      avoidTitle: 'When Regular Object Options Are Easier',
+    },
     problemSolved:
-      'In real applications, you often call the same helper dozens of times where the first one or two configuration arguments (like tax rate, base API URL, or logger prefix) never change. Repeating those arguments everywhere adds clutter and risk of inconsistent defaults.',
+      'You often call the same helper many times while the first one or two settings (like a tax rate, API path, or log label) stay the exact same every time. Repeating those settings on every call adds clutter and invites copy-paste bugs. Currying lets you lock settings in once and reuse a simpler function everywhere.',
     understanding: [
-      'Currying transforms a function taking multiple arguments like `calc(tax, discount, price, qty)` into a chain of single-argument functions: `calc(tax)(discount)(price)(qty)`.',
-      'Each step receives one argument, saves it inside a closure, and returns the next function waiting for the remaining argument—until the last call receives the final input and runs the calculation.',
-      'Closely related is **partial application**: fixing *some* of a function’s arguments upfront (one or more at a time) to produce a specialized, reusable function—for example, locking in `18%` tax and `10%` promo discount once to build a `promoPrice(price)(qty)` calculator you can pass into `.map()` or reuse across checkout cards.',
+      'Currying turns one function with several inputs like `calc(tax, discount, price, qty)` into a chain of one-input steps: `calc(tax)(discount)(price)(qty)`.',
+      'Each step accepts one value, remembers it in a closure, and returns the next waiting function until the final argument arrives.',
+      'A close partner is partial application: pre-filling one or two known arguments upfront (like `const calcIndiaTax = calc(18)`) so the rest of your app only passes the changing price or item.',
     ],
     howItWorks: [
-      'Currying relies directly on closures. Calling `const withGst = curriedPrice(18)` executes the outermost function and pops it off the Call Stack, leaving `taxPercent = 18` alive inside the returned function’s `[[Environment]]`.',
-      'Calling `const festivalPromo = withGst(20)` creates a second nested closure capturing `discountPercent = 20` on top of `taxPercent = 18`. Because nothing mutates those outer bindings, `withGst` can spawn dozens of independent presets simultaneously.',
+      'Behind the scenes, currying works because of closures. Calling `const withGst = curriedPrice(18)` finishes the outer function and stores `taxPct = 18` inside the returned function’s captured environment.',
+      'Calling `withGst(20)` wraps one more closure holding `discountPct = 20`. Because neither step modifies those saved settings, you can create many preset calculators safely side by side.',
     ],
     practicalExamples: [
       {
@@ -105,15 +111,15 @@ console.log(multiply(3, 4)); // Logs [Function], NOT 12!`,
       },
     ],
     whenToUse: [
-      'Use currying/partial application when specializing configuration upfront (`withAuth`, `withLogger`, `updateField("email")`) or building unary functions for `pipe()`/`compose()`.',
+      'Use currying or partial application when making reusable presets (`withAuth`, `withLogger`, `updateField("email")`) or one-input functions for `pipe()`.',
     ],
     whenToAvoid: [
-      'Avoid forcing deep 5-argument currying (`fn(a)(b)(c)(d)(e)`) on helpers that callers always invoke all at once—standard named object options (`fn({ a, b, c, d, e })`) are far clearer.',
+      'Avoid forcing deep 4–5 step currying (`fn(a)(b)(c)(d)(e)`) if callers always pass every option at once—a plain options object (`fn({ a, b, c })`) is much easier to read.',
     ],
     thingsWorthRemembering: [
-      'Currying turns `f(a, b, c)` into chained unary calls `f(a)(b)(c)`.',
-      'Partial application fixes any subset of arguments upfront (`f(a)` -> `(b, c) => ...`).',
-      'Both rely on closures retaining earlier arguments after outer calls return.',
+      'Currying turns `f(a, b, c)` into one-argument steps `f(a)(b)(c)`.',
+      'Partial application pre-fills just part of the arguments upfront.',
+      'Both work because returned closures keep earlier arguments alive.',
     ],
     furtherExperimentation: [
       {

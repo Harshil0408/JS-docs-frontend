@@ -1,0 +1,17 @@
+export function DashboardProgressSkeleton() {
+  return (
+    <div className="space-y-6 animate-pulse">
+      <div className="h-[108px] rounded-md border border-border bg-surface p-5" />
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="h-[92px] rounded-md border border-border bg-surface p-3.5" />
+        <div className="h-[92px] rounded-md border border-border bg-surface p-3.5" />
+        <div className="h-[92px] rounded-md border border-border bg-surface p-3.5" />
+        <div className="h-[92px] rounded-md border border-border bg-surface p-3.5" />
+      </div>
+      <div className="grid gap-3 md:grid-cols-2">
+        <div className="h-[88px] rounded-md border border-border bg-surface p-4" />
+        <div className="h-[88px] rounded-md border border-border bg-surface p-4" />
+      </div>
+    </div>
+  );
+}

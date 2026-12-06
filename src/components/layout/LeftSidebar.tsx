@@ -15,16 +15,20 @@ import {
   Search,
   Settings,
 } from 'lucide-react';
-import { WEEKS, getAllTopics, getTopicHref } from '@/config/curriculum';
 import { useLearningStore } from '@/stores/useLearningStore';
 import { useLabSessionStore } from '@/stores/useLabSessionStore';
-import { ThemeToggle } from '@/components/shared/ThemeToggle';
 import { ProfileAccountDialog } from '@/components/auth/ProfileAccountDialog';
+import type { PublicSidebarNav } from '@/types/nav';
 import { cn } from '@/lib/utils/cn';
 
 type SidebarFilter = 'all' | 'completed' | 'bookmarked';
 
-export function LeftSidebar({ onNavigate }: { onNavigate?: () => void }) {
+interface LeftSidebarProps {
+  nav: PublicSidebarNav;
+  onNavigate?: () => void;
+}
+
+export function LeftSidebar({ nav, onNavigate }: LeftSidebarProps) {
   const pathname = usePathname();
   const topicProgress = useLearningStore((s) => s.topicProgress);
   const setSearchDialogOpen = useLabSessionStore((s) => s.setSearchDialogOpen);
@@ -33,9 +37,14 @@ export function LeftSidebar({ onNavigate }: { onNavigate?: () => void }) {
     'module-a': true,
     'module-b': true,
     'module-c': true,
+    'module-d': true,
+    'module-e': true,
   });
 
-  const allTopics = useMemo(() => getAllTopics(), []);
+  const allTopics = useMemo(
+    () => nav.modules.flatMap((m) => m.topics),
+    [nav.modules]
+  );
 
   const stats = useMemo(() => {
     let completed = 0;
@@ -152,7 +161,7 @@ export function LeftSidebar({ onNavigate }: { onNavigate?: () => void }) {
               <span>Build It in Real Life</span>
             </span>
             <span className="font-mono text-[10px] text-muted-foreground">
-              7 builds
+              {nav.totalProjects} builds
             </span>
           </Link>
         </nav>
@@ -189,137 +198,135 @@ export function LeftSidebar({ onNavigate }: { onNavigate?: () => void }) {
 
       {/* Curriculum Tree */}
       <div className="flex-1 overflow-y-auto px-2 py-2.5">
-        {WEEKS.map((week) => (
-          <div key={week.id} className="space-y-2">
-            <div className="px-1.5">
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-accent">
-                  Week {week.number}
-                </span>
-                <span className="font-mono text-[10px] text-muted-foreground">
-                  Roadmap
-                </span>
-              </div>
-              <p className="mt-0.5 text-xs font-semibold text-foreground leading-snug">
-                JS Execution & Functional Lab
-              </p>
-            </div>
-
-            <div className="space-y-2">
-              {week.modules.map((mod) => {
-                const filteredTopics = mod.topics.filter((topic) => {
-                  const rec = topicProgress[topic.id];
-                  if (filter === 'completed') return rec?.status === 'understood';
-                  if (filter === 'bookmarked') return Boolean(rec?.bookmarked);
-                  return true;
-                });
-
-                if (filter !== 'all' && filteredTopics.length === 0) {
-                  return null;
-                }
-
-                const isExpanded = expandedModules[mod.id] ?? true;
-
-                return (
-                  <div key={mod.id} className="space-y-0.5">
-                    <button
-                      type="button"
-                      onClick={() => toggleModule(mod.id)}
-                      className="flex w-full items-center justify-between rounded-sm px-1.5 py-1 text-left text-[11px] font-semibold text-muted-foreground hover:bg-surface-subtle hover:text-foreground cursor-pointer"
-                      aria-expanded={isExpanded}
-                    >
-                      <span className="truncate">
-                        {mod.code}: {mod.title}
-                      </span>
-                      {isExpanded ? (
-                        <ChevronDown className="h-3.5 w-3.5 shrink-0" />
-                      ) : (
-                        <ChevronRight className="h-3.5 w-3.5 shrink-0" />
-                      )}
-                    </button>
-
-                    {isExpanded ? (
-                      <ul className="space-y-0.5 pl-1">
-                        {filteredTopics.map((topic) => {
-                          const href = getTopicHref(topic);
-                          const isActive = pathname === href;
-                          const rec = topicProgress[topic.id];
-                          const isDone = rec?.status === 'understood';
-                          const isExplored = rec?.status === 'explored';
-
-                          return (
-                            <li key={topic.id}>
-                              <Link
-                                href={href}
-                                onClick={onNavigate}
-                                className={cn(
-                                  'group flex items-center justify-between gap-2 rounded-sm border-l-2 px-2 py-1.5 text-xs transition-colors',
-                                  isActive
-                                    ? 'border-accent bg-surface-subtle font-medium text-foreground'
-                                    : 'border-transparent text-muted-foreground hover:bg-surface-subtle/60 hover:text-foreground'
-                                )}
-                              >
-                                <span className="truncate">{topic.title}</span>
-                                <span className="flex shrink-0 items-center gap-1">
-                                  {rec?.bookmarked ? (
-                                    <Bookmark className="h-3 w-3 fill-amber-500 text-amber-500" />
-                                  ) : null}
-                                  {isDone ? (
-                                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
-                                  ) : isExplored ? (
-                                    <span
-                                      className="h-1.5 w-1.5 rounded-full bg-accent"
-                                      title="Explored"
-                                    />
-                                  ) : null}
-                                </span>
-                              </Link>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    ) : null}
-                  </div>
-                );
-              })}
-
-              {filter !== 'all' &&
-              week.modules.every((m) =>
-                m.topics.every((t) => {
-                  const rec = topicProgress[t.id];
-                  return filter === 'completed'
-                    ? rec?.status !== 'understood'
-                    : !rec?.bookmarked;
-                })
-              ) ? (
-                <p className="px-2 py-4 text-center text-[11px] text-muted-foreground">
-                  No {filter} topics yet.
+        <div className="space-y-4">
+          {nav.weeks.map((week) => (
+            <div key={week.id} className="space-y-2">
+              <div className="px-1.5">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-accent">
+                    Week {week.number}
+                  </span>
+                  <span className="font-mono text-[10px] text-muted-foreground">
+                    Roadmap
+                  </span>
+                </div>
+                <p className="mt-0.5 text-xs font-semibold text-foreground leading-snug">
+                  {week.title.replace(/^Week \d+:\s*/i, '')}
                 </p>
-              ) : null}
+              </div>
+
+              <div className="space-y-2">
+                {week.modules.map((mod) => {
+                  const filteredTopics = mod.topics.filter((topic) => {
+                    const rec = topicProgress[topic.id];
+                    if (filter === 'completed') return rec?.status === 'understood';
+                    if (filter === 'bookmarked') return Boolean(rec?.bookmarked);
+                    return true;
+                  });
+
+                  if (filter !== 'all' && filteredTopics.length === 0) {
+                    return null;
+                  }
+
+                  const isExpanded = expandedModules[mod.id] ?? true;
+
+                  return (
+                    <div key={mod.id} className="space-y-0.5">
+                      <button
+                        type="button"
+                        onClick={() => toggleModule(mod.id)}
+                        className="flex w-full items-center justify-between rounded-sm px-1.5 py-1 text-left text-[11px] font-semibold text-muted-foreground hover:bg-surface-subtle hover:text-foreground cursor-pointer"
+                        aria-expanded={isExpanded}
+                      >
+                        <span className="truncate">
+                          {mod.code}: {mod.title}
+                        </span>
+                        {isExpanded ? (
+                          <ChevronDown className="h-3.5 w-3.5 shrink-0" />
+                        ) : (
+                          <ChevronRight className="h-3.5 w-3.5 shrink-0" />
+                        )}
+                      </button>
+
+                      {isExpanded ? (
+                        <ul className="space-y-0.5 pl-1">
+                          {filteredTopics.map((topic) => {
+                            const isActive = pathname === topic.href;
+                            const rec = topicProgress[topic.id];
+                            const isDone = rec?.status === 'understood';
+                            const isExplored = rec?.status === 'explored';
+
+                            return (
+                              <li key={topic.id}>
+                                <Link
+                                  href={topic.href}
+                                  onClick={onNavigate}
+                                  className={cn(
+                                    'group flex items-center justify-between gap-2 rounded-sm border-l-2 px-2 py-1.5 text-xs transition-colors',
+                                    isActive
+                                      ? 'border-accent bg-surface-subtle font-medium text-foreground'
+                                      : 'border-transparent text-muted-foreground hover:bg-surface-subtle/60 hover:text-foreground'
+                                  )}
+                                >
+                                  <span className="truncate">{topic.title}</span>
+                                  <span className="flex shrink-0 items-center gap-1">
+                                    {rec?.bookmarked ? (
+                                      <Bookmark className="h-3 w-3 fill-amber-500 text-amber-500" />
+                                    ) : null}
+                                    {isDone ? (
+                                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+                                    ) : isExplored ? (
+                                      <span
+                                        className="h-1.5 w-1.5 rounded-full bg-accent"
+                                        title="Explored"
+                                      />
+                                    ) : null}
+                                  </span>
+                                </Link>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      ) : null}
+                    </div>
+                  );
+                })}
+              </div>
             </div>
-          </div>
-        ))}
+          ))}
+
+          {filter !== 'all' &&
+          allTopics.every((t) => {
+            const rec = topicProgress[t.id];
+            return filter === 'completed'
+              ? rec?.status !== 'understood'
+              : !rec?.bookmarked;
+          }) ? (
+            <p className="px-2 py-4 text-center text-[11px] text-muted-foreground">
+              No {filter} topics yet.
+            </p>
+          ) : null}
+        </div>
       </div>
 
-      {/* Footer: Profile Switcher + Settings + Theme */}
+      {/* Footer: Profile Switcher + Settings */}
       <div className="shrink-0 space-y-2 border-t border-border p-2.5">
         <ProfileAccountDialog />
-        <div className="flex items-center justify-between">
-          <Link
-            href="/settings"
-            onClick={onNavigate}
-            className={cn(
-              'flex items-center gap-2 rounded-sm px-2 py-1 text-xs font-medium transition-colors',
-              pathname === '/settings'
-                ? 'bg-surface-subtle text-foreground'
-                : 'text-muted-foreground hover:bg-surface-subtle hover:text-foreground'
-            )}
-          >
+        <Link
+          href="/settings"
+          onClick={onNavigate}
+          className={cn(
+            'flex items-center justify-between rounded-sm px-2 py-1.5 text-xs font-medium transition-colors',
+            pathname === '/settings'
+              ? 'bg-surface-subtle text-foreground'
+              : 'text-muted-foreground hover:bg-surface-subtle hover:text-foreground'
+          )}
+        >
+          <span className="flex items-center gap-2">
             <Settings className="h-3.5 w-3.5" />
-            <span>Settings</span>
-          </Link>
-          <ThemeToggle compact />
-        </div>
+            <span>Settings &amp; Backup</span>
+          </span>
+        </Link>
       </div>
     </aside>
   );

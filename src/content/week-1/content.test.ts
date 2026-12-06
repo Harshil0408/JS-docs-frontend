@@ -6,7 +6,7 @@ import { getTopicContentBundle, WEEK_1_CONTENT_BUNDLES } from '@/content/week-1'
 
 describe('Week 1 Modular Content & Deep Guides', () => {
   it('provides a complete 12-section DeepTopicGuide for every Week 1 topic', () => {
-    const topics = getAllTopics();
+    const topics = getAllTopics().filter((t) => t.weekSlug === 'week-1');
     expect(WEEK_1_CONTENT_BUNDLES.length).toBe(topics.length);
 
     for (const topic of topics) {

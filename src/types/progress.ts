@@ -142,6 +142,13 @@ export const AnyLearningStateSchema = z.union([
   LearningStateV1Schema,
 ]);
 
+export interface ServerPublicProfile {
+  id: string;
+  username: string;
+  displayName: string;
+  createdAt: string;
+}
+
 export function migrateLearningStateToV2(
   raw: z.infer<typeof AnyLearningStateSchema>
 ): LearningState {

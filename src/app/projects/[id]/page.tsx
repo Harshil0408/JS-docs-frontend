@@ -1,10 +1,15 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { WEEK_1_REAL_WORLD_PROJECTS } from '@/content/week-1/real-world-projects';
-import { RealWorldProjectsView } from '@/features/real-world/components/RealWorldProjectsView';
+import { JsonLd } from '@/components/shared/JsonLd';
+import { RealWorldProjectServerView } from '@/features/real-world/components/RealWorldProjectServerView';
+import { canonicalUrl, SITE_NAME } from '@/lib/seo/metadata';
+import {
+  getAllPublicProjectIds,
+  getPublicProjectDetail,
+} from '@/server/services/project.service';
 
 export function generateStaticParams() {
-  return WEEK_1_REAL_WORLD_PROJECTS.map((p) => ({ id: p.id }));
+  return getAllPublicProjectIds().map((id) => ({ id }));
 }
 
 export async function generateMetadata({
@@ -13,11 +18,27 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
-  const project = WEEK_1_REAL_WORLD_PROJECTS.find((p) => p.id === id);
-  if (!project) return { title: 'Real-World Build — Frontend Mastery Lab' };
+  const detail = getPublicProjectDetail(id);
+  if (!detail) return { title: 'Real-World Build' };
+
+  const href = `/projects/${detail.project.id}`;
   return {
-    title: `${project.title} — Frontend Mastery Lab`,
-    description: project.realWorldProblem,
+    title: detail.project.title,
+    description: detail.project.realWorldProblem,
+    alternates: {
+      canonical: href,
+    },
+    openGraph: {
+      type: 'article',
+      title: `${detail.project.title} — ${SITE_NAME}`,
+      description: detail.project.realWorldProblem,
+      url: canonicalUrl(href),
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${detail.project.title} — ${SITE_NAME}`,
+      description: detail.project.realWorldProblem,
+    },
   };
 }
 
@@ -27,8 +48,50 @@ export default async function ProjectDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const project = WEEK_1_REAL_WORLD_PROJECTS.find((p) => p.id === id);
-  if (!project) notFound();
+  const detail = getPublicProjectDetail(id);
+  if (!detail) notFound();
 
-  return <RealWorldProjectsView initialProjectId={project.id} />;
+  const href = canonicalUrl(`/projects/${detail.project.id}`);
+  const structuredData = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Home',
+          item: canonicalUrl('/'),
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: 'Build It in Real Life',
+          item: canonicalUrl('/projects'),
+        },
+        {
+          '@type': 'ListItem',
+          position: 3,
+          name: detail.project.title,
+          item: href,
+        },
+      ],
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'LearningResource',
+      name: detail.project.title,
+      description: detail.project.realWorldProblem,
+      url: href,
+      learningResourceType: 'Interactive Coding Build',
+      educationalLevel: detail.project.difficulty,
+    },
+  ];
+
+  return (
+    <>
+      <JsonLd data={structuredData} />
+      <RealWorldProjectServerView projectId={detail.project.id} />
+    </>
+  );
 }

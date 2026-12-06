@@ -4,18 +4,24 @@ import { passByValueQuestions } from '@/content/week-1/module-b/questions/pass-b
 export const passByValueBundle: TopicContentBundle = {
   topicId: 'week-1/pass-by-value',
   guide: {
+    sectionHeadings: {
+      intro: 'Why Reassigning a Parameter Never Changes the Caller Variable',
+      internals: 'What Gets Copied Into Function Parameters',
+      fitTitle: 'Cleaner Ways to Return Updated Data',
+      avoidTitle: 'Patterns That Confuse Teammates',
+    },
     problemSolved:
-      'Developers often get confused when a helper function changes `user.role` and the caller sees it, yet setting `user = null` inside the same helper leaves the caller’s variable unchanged. Knowing how JavaScript passes arguments clears up this apparent contradiction.',
+      'Many developers wonder: if a function edits `user.role` and the caller sees it, why does setting `user = null` inside the same function leave the caller untouched? Knowing how JavaScript hands data into functions clears up that confusion right away.',
     understanding: [
-      'JavaScript is strictly pass-by-value for ALL function arguments—even objects and arrays. There is no C++/C# style pass-by-reference where a function can swap out the caller’s own variable binding.',
-      'Here is why objects *feel* like pass-by-reference: when you pass an object into `updateProfile(dev)`, the "value" stored inside `dev` on the Stack is a Heap pointer (`@obj_1`). JavaScript copies that pointer value into the function’s local parameter `profile`.',
-      'Now both the caller’s `dev` and `updateProfile`’s local `profile` point to `@obj_1`. Mutating `profile.role = "Senior"` alters `@obj_1`, so `dev.role` changes too. Yet reassigning `profile = { role: "Intern" }` only updates the local parameter slot inside `updateProfile`—leaving `dev` pointing to `@obj_1`.',
+      'JavaScript always passes arguments by value—even objects and arrays. A called function can never swap out what variable the caller points to.',
+      'Objects seem tricky because the "value" inside an object variable is just its Heap address pointer. When you call `updateProfile(dev)`, JavaScript copies that address into the local parameter `profile`.',
+      'Because both variables now hold the same address, changing `profile.role = "Senior"` edits the shared object. Yet running `profile = { role: "Intern" }` only swaps the address inside the local parameter, leaving `dev` pointing to the original object.',
     ],
     howItWorks: [
-      'When `updateProfile(dev)` is invoked, its Function Execution Context allocates a fresh binding named `profile` initialized with the exact `RuntimeVal` evaluated from `dev`:',
-      '- If `dev` was a number `5`, `profile` receives `5`.',
-      '- If `dev` was `@obj_1`, `profile` receives `@obj_1`.',
-      'In neither case does `updateProfile` know the variable name `dev` or hold a pointer to `dev`’s Stack slot.',
+      'When a function starts running, JavaScript sets up local parameter slots and copies the argument values in:',
+      '- Passing a number `5` copies the number `5` into the parameter slot.',
+      '- Passing an object `@obj_1` copies the address `@obj_1` into the parameter slot.',
+      'Inside the function, JavaScript has zero access to the caller’s variable slot itself.',
     ],
     practicalExamples: [
       {
@@ -110,14 +116,14 @@ console.log(queue.length); // 2, not 0!`,
       },
     ],
     whenToUse: [
-      'Return new values from helper functions and let the caller reassign its own state (`state = transform(state)`).',
+      'Write helpers that return the new value (`return { ...user, active: true }`) and let the caller decide how to store it.',
     ],
     whenToAvoid: [
-      'Avoid mutating object parameters silently inside utility functions unless the function name explicitly communicates mutation (like `hydrateRequest(req)`).',
+      'Avoid silently editing object arguments inside utility functions unless the function name makes mutation obvious (like `resetFormFields(form)`).',
     ],
     thingsWorthRemembering: [
-      'JavaScript passes all arguments by value; for objects, that value is the Heap reference pointer.',
-      'Mutating properties on an object parameter is visible outside; reassigning the parameter variable is NEVER visible outside.',
+      'JavaScript copies argument values into parameters—for objects, the copied value is the Heap address.',
+      'Changing `param.key = x` affects the shared object; changing `param = y` only affects the local function.',
     ],
     furtherExperimentation: [
       {

@@ -4,17 +4,22 @@ import { closuresLexicalEnvQuestions } from '@/content/week-1/module-c/questions
 export const closuresLexicalEnvBundle: TopicContentBundle = {
   topicId: 'week-1/closures-lexical-env',
   guide: {
+    sectionHeadings: {
+      intro: 'How Functions Keep Private Memories After Returning',
+      internals: 'Why Captured Variables Stay Alive in Memory',
+      fitTitle: 'Where Closures Shine in Real Code',
+      avoidTitle: 'Memory Traps to Avoid With Closures',
+    },
     problemSolved:
-      'Normal local variables disappear the moment a function returns. Yet real programs need functions that remember private state across future clicks, timers, or API calls—without dumping everything into fragile global variables where any script can tamper with it.',
+      'Normally a function’s local variables vanish as soon as it returns. Yet apps need counters, settings, and helper state that survive across user clicks and timers—without storing everything in open global variables that any script can overwrite.',
     understanding: [
-      'Imagine creating a function inside another function. Normally, the outer function finishes executing and disappears from the call stack. But what happens if you return the inner function and call it later?',
-      'The inner function can still access and even update variables declared in the outer function—long after the outer function has returned.',
-      'This happens because JavaScript functions retain a live link to the lexical environment in which they were created. That combination of a function and its captured lexical environment is called a **closure**.',
+      'Imagine creating an inner function inside an outer function and returning that inner function. Even after the outer function finishes running and leaves the Call Stack, the inner function can still read and update variables from that outer function.',
+      'That behavior is called a **closure**: a function paired with its remembered outer variables.',
+      'Closures exist because functions hold onto live outer bindings, making true private data possible in JavaScript—outside code can only interact through the functions you return.',
     ],
     howItWorks: [
-      'Every function object in the Heap stores an internal `[[Environment]]` pointer referring to the scope that was active when that function was defined.',
-      'Normally, when `createBankAccount(1000)` returns, its Call Stack frame pops off. If nothing held onto inner functions, its `balance` variable would become unreachable and garbage-collected. Because `createBankAccount` returns `{ deposit, withdraw, getBalance }`, those methods stay reachable in the caller—and their `[[Environment]]` keeps `createBankAccount`’s Lexical Environment alive on the Heap.',
-      'Crucially, closures capture the *live binding*, not a frozen copy of the value. Calling `deposit(250)` mutates the exact same `balance` binding that `getBalance()` reads next.',
+      'Every function object stores a hidden `[[Environment]]` link pointing to the outer scope where it was born.',
+      'Even after `createBankAccount(1000)` returns and pops off the stack, the returned `{ deposit, getBalance }` functions still point to that `balance` variable on the Heap—keeping it safe from garbage collection until nobody needs those functions anymore. Crucially, closures share the live variable itself, not a frozen copy.',
     ],
     practicalExamples: [
       {
@@ -152,15 +157,15 @@ log(); // Logs "A", not "B"!`,
       },
     ],
     whenToUse: [
-      'Use closures to encapsulate private state, build factories (`createLogger`, `createStore`), implement debounce/throttle/memoize utilities, and attach context to event callbacks.',
+      'Use closures to hide private data (`createBankAccount`, `createStore`), remember timer IDs (`debounce`, `throttle`), or build specialized helper functions.',
     ],
     whenToAvoid: [
-      'Be careful holding long-lived closures (timers, global listeners) that reference huge DOM nodes or megabyte datasets—because the closure keeps its entire captured environment alive against garbage collection.',
+      'Be careful keeping long-lived timers or global event closures that accidentally hang onto huge arrays or detached DOM nodes—clear those listeners when unmounting.',
     ],
     thingsWorthRemembering: [
-      'Closures are created automatically whenever a function retains access to outer bindings.',
-      'Closures capture live variable bindings (so mutations inside or outside that shared binding are visible), not static value copies.',
-      'Every outer invocation produces a separate closure environment.',
+      'Every inner function automatically forms a closure over variables it uses from outside.',
+      'Closures keep a live connection to outer variables, not an old snapshot.',
+      'Each call to a factory function creates its own separate closure memory.',
     ],
     furtherExperimentation: [
       {
