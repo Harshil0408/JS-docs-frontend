@@ -1,8 +1,9 @@
 'use client';
 
 import { useState, type ChangeEvent } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Download, RotateCcw, Settings2, Upload } from 'lucide-react';
+import { Download, RotateCcw, Settings2, ShieldCheck, Upload } from 'lucide-react';
 import { importProgressAction } from '@/app/actions/progress.actions';
 import { ThemeToggle } from '@/components/shared/ThemeToggle';
 import { Button } from '@/components/ui/button';
@@ -145,7 +146,7 @@ export function SettingsClientForm({
               Switch cleanly between Daylight Paper and Editorial Midnight.
             </p>
           </div>
-          <ThemeToggle />
+          <ThemeToggle showSystemReset />
         </div>
 
         <div className="grid gap-4 sm:grid-cols-3">
@@ -290,6 +291,28 @@ export function SettingsClientForm({
         {statusMessage ? (
           <p className="text-xs font-medium text-accent">{statusMessage}</p>
         ) : null}
+      </section>
+
+      {/* Privacy Rights & Account Erasure Link */}
+      <section className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-surface p-4">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="h-4 w-4 text-accent" />
+            <h2 className="text-sm font-semibold text-foreground">
+              Privacy Rights, Consent &amp; Account Deletion
+            </h2>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Export authenticated account data, withdraw optional consent, or
+            permanently erase your profile and practice sessions.
+          </p>
+        </div>
+        <Link
+          href="/privacy-rights"
+          className="inline-flex h-8 items-center rounded-md border border-border bg-surface-subtle px-3 text-xs font-medium text-foreground hover:bg-surface"
+        >
+          Open Privacy Rights Portal →
+        </Link>
       </section>
     </div>
   );

@@ -30,10 +30,10 @@ export function RouteErrorFallback({
           <span>Retry</span>
         </Button>
         <Link
-          href="/"
+          href="/dashboard"
           className="inline-flex h-8 items-center rounded-md border border-border bg-surface-subtle px-3 font-medium text-foreground hover:bg-surface"
         >
-          Back to Overview
+          Back to Dashboard
         </Link>
       </div>
     </div>

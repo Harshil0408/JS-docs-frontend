@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useSyncExternalStore } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { LogOut, UserCheck, UserPlus, Users } from 'lucide-react';
 import {
@@ -48,6 +49,8 @@ export function ProfileAccountDialog() {
   const [regUsername, setRegUsername] = useState('');
   const [regDisplayName, setRegDisplayName] = useState('');
   const [regPassword, setRegPassword] = useState('');
+  const [adultConfirmed, setAdultConfirmed] = useState(false);
+  const [optionalUpdates, setOptionalUpdates] = useState(false);
   const [migrateAnon, setMigrateAnon] = useState(true);
 
   const [status, setStatus] = useState<{
@@ -94,6 +97,10 @@ export function ProfileAccountDialog() {
       displayName: regDisplayName,
       password: regPassword,
       migrateAnonProgress: !activeProfile && migrateAnon,
+      adultConfirmed,
+      optionalConsents: {
+        optional_product_updates: optionalUpdates,
+      },
     });
     if (!res.ok || !res.profile) {
       setBusy(false);
@@ -105,6 +112,8 @@ export function ProfileAccountDialog() {
     setRegUsername('');
     setRegDisplayName('');
     setRegPassword('');
+    setAdultConfirmed(false);
+    setOptionalUpdates(false);
     setBusy(false);
     router.refresh();
     setOpen(false);
@@ -340,6 +349,37 @@ export function ProfileAccountDialog() {
                   <span>Copy current Guest progress into this new profile</span>
                 </label>
               ) : null}
+              <label className="flex items-start gap-2 text-xs text-foreground cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={adultConfirmed}
+                  onChange={(e) => setAdultConfirmed(e.target.checked)}
+                  required
+                  className="mt-0.5 rounded border-border accent-accent"
+                />
+                <span>
+                  I confirm I am 18 years of age or older and have read the{' '}
+                  <Link href="/privacy-policy" className="text-accent underline">
+                    Privacy Notice &amp; Policy
+                  </Link>{' '}
+                  and{' '}
+                  <Link href="/terms" className="text-accent underline">
+                    Terms
+                  </Link>
+                  .
+                </span>
+              </label>
+              <label className="flex items-start gap-2 text-xs text-muted-foreground cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={optionalUpdates}
+                  onChange={(e) => setOptionalUpdates(e.target.checked)}
+                  className="mt-0.5 rounded border-border accent-accent"
+                />
+                <span>
+                  (Optional) Record consent for future curriculum update notices
+                </span>
+              </label>
               <Button type="submit" size="sm" disabled={busy} className="w-full">
                 {busy ? 'Creating…' : 'Create Profile'}
               </Button>

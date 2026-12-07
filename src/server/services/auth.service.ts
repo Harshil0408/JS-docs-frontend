@@ -7,6 +7,8 @@ import {
   type ServerPublicProfile,
   type ServerStoredProfile,
 } from '@/server/repositories/file-progress.repository';
+import { initializePrivacyRecordOnRegistration } from '@/server/services/privacy.service';
+import type { ConsentPurposeId } from '@/types/privacy';
 
 const SESSION_COOKIE_NAME = 'fml_session';
 
@@ -158,7 +160,17 @@ export async function registerServerProfile(params: {
   displayName: string;
   password: string;
   migrateAnonProgress?: boolean;
+  adultConfirmed?: boolean;
+  optionalConsents?: Partial<Record<ConsentPurposeId, boolean>>;
 }): Promise<{ ok: boolean; profile?: ServerPublicProfile; error?: string }> {
+  if (params.adultConfirmed === false) {
+    return {
+      ok: false,
+      error:
+        'Registration is restricted to learners aged 18 years or older under our current data protection policy.',
+    };
+  }
+
   const cleanUser = params.username.trim().toLowerCase();
   const cleanName = params.displayName.trim() || cleanUser;
 
@@ -190,6 +202,11 @@ export async function registerServerProfile(params: {
   };
 
   await fileProgressRepository.saveProfiles([...profiles, newProfile]);
+  await initializePrivacyRecordOnRegistration({
+    ownerId: newProfile.id,
+    adultConfirmed: params.adultConfirmed ?? true,
+    optionalConsents: params.optionalConsents,
+  });
 
   if (
     params.migrateAnonProgress &&

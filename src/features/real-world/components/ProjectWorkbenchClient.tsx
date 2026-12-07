@@ -236,6 +236,8 @@ export function ProjectWorkbenchClient({
   );
 }
 
+const EMPTY_EXTENSIONS: string[] = [];
+
 export function ExtensionTasksClient({
   projectId,
   tasks,
@@ -244,7 +246,7 @@ export function ExtensionTasksClient({
   tasks: string[];
 }) {
   const checkedExtensions = useLearningStore(
-    (s) => s.realWorldProgress[projectId]?.checkedExtensions ?? []
+    (s) => s.realWorldProgress[projectId]?.checkedExtensions ?? EMPTY_EXTENSIONS
   );
   const toggleRealWorldExtension = useLearningStore(
     (s) => s.toggleRealWorldExtension

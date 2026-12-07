@@ -4,6 +4,12 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { z } from 'zod';
 import {
+  OwnerPrivacyFileSchema,
+  PublicInquirySchema,
+  type OwnerPrivacyFileData,
+  type PublicInquiryRecord,
+} from '@/types/privacy';
+import {
   AnyLearningStateSchema,
   migrateLearningStateToV2,
   type LearningState,
@@ -145,6 +151,100 @@ export const fileProgressRepository = {
     const fresh = createEmptyServerLearningState();
     await this.saveProgress(ownerId, fresh);
     return fresh;
+  },
+
+  async deleteProgress(ownerId: string): Promise<void> {
+    const safeId = sanitizeKeySegment(ownerId);
+    const filePath = path.join(getDataRootDir(), 'progress', `${safeId}.json`);
+    try {
+      await fs.unlink(filePath);
+    } catch {
+      // Ignore if file does not exist
+    }
+  },
+
+  async deletePracticeSessionsForOwner(ownerId: string): Promise<number> {
+    const sessionsDir = path.join(getDataRootDir(), 'sessions');
+    let deleted = 0;
+    try {
+      const files = await fs.readdir(sessionsDir);
+      for (const file of files) {
+        if (!file.endsWith('.json')) continue;
+        const full = path.join(sessionsDir, file);
+        const raw = await readJsonSafe<unknown>(full);
+        const parsed = ServerPracticeSessionSchema.safeParse(raw);
+        if (parsed.success && parsed.data.ownerId === ownerId) {
+          await fs.unlink(full);
+          deleted += 1;
+        }
+      }
+    } catch {
+      // Sessions dir may not exist yet
+    }
+    return deleted;
+  },
+
+  async loadPrivacyRecord(ownerId: string): Promise<OwnerPrivacyFileData> {
+    const safeId = sanitizeKeySegment(ownerId);
+    const filePath = path.join(getDataRootDir(), 'privacy', `${safeId}.json`);
+    const raw = await readJsonSafe<unknown>(filePath);
+    if (!raw) {
+      return {
+        ownerId,
+        adultConfirmedAt: null,
+        noticeVersionAccepted: null,
+        consents: {},
+        requests: [],
+      };
+    }
+    const parsed = OwnerPrivacyFileSchema.safeParse(raw);
+    return parsed.success
+      ? parsed.data
+      : {
+          ownerId,
+          adultConfirmedAt: null,
+          noticeVersionAccepted: null,
+          consents: {},
+          requests: [],
+        };
+  },
+
+  async savePrivacyRecord(data: OwnerPrivacyFileData): Promise<void> {
+    const safeId = sanitizeKeySegment(data.ownerId);
+    const filePath = path.join(getDataRootDir(), 'privacy', `${safeId}.json`);
+    await writeJsonAtomic(filePath, data);
+  },
+
+  async deletePrivacyRecord(ownerId: string): Promise<void> {
+    const safeId = sanitizeKeySegment(ownerId);
+    const filePath = path.join(getDataRootDir(), 'privacy', `${safeId}.json`);
+    try {
+      await fs.unlink(filePath);
+    } catch {
+      // Ignore missing record
+    }
+  },
+
+  async appendDeletionReceipt(receipt: {
+    receiptId: string;
+    ownerDigest: string;
+    deletedAt: string;
+    removedSessionCount: number;
+  }): Promise<void> {
+    const filePath = path.join(getDataRootDir(), 'deletion-audit.json');
+    const existing =
+      (await readJsonSafe<{ receipts?: Array<typeof receipt> }>(filePath)) ?? {};
+    const receipts = Array.isArray(existing.receipts) ? existing.receipts : [];
+    await writeJsonAtomic(filePath, {
+      receipts: [...receipts.slice(-249), receipt],
+    });
+  },
+
+  async savePublicInquiry(record: PublicInquiryRecord): Promise<void> {
+    const parsed = PublicInquirySchema.parse(record);
+    const safeId = sanitizeKeySegment(parsed.id);
+    const filePath = path.join(getDataRootDir(), 'inquiries', `${safeId}.json`);
+    await writeJsonAtomic(filePath, parsed);
   },
 
   async loadProfiles(): Promise<ServerStoredProfile[]> {

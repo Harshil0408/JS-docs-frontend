@@ -116,10 +116,10 @@ export function RevisionDrillClient({
             concepts, leave coding challenges unsolved, or hit their spaced-repetition date.
           </p>
           <Link
-            href="/"
+            href="/dashboard"
             className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-surface-subtle px-3 text-xs font-medium text-foreground hover:bg-surface"
           >
-            Browse Week 1 Roadmap →
+            Browse Curriculum Roadmap →
           </Link>
         </section>
       ) : (

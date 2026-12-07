@@ -107,11 +107,11 @@ export function LeftSidebar({ nav, onNavigate }: LeftSidebarProps) {
 
         <nav aria-label="Workspace navigation" className="space-y-0.5">
           <Link
-            href="/"
+            href="/dashboard"
             onClick={onNavigate}
             className={cn(
               'flex items-center justify-between rounded-sm px-2 py-1.5 text-xs font-medium transition-colors',
-              pathname === '/'
+              pathname === '/dashboard'
                 ? 'bg-surface-subtle text-foreground'
                 : 'text-muted-foreground hover:bg-surface-subtle/60 hover:text-foreground'
             )}
@@ -327,6 +327,17 @@ export function LeftSidebar({ nav, onNavigate }: LeftSidebarProps) {
             <span>Settings &amp; Backup</span>
           </span>
         </Link>
+        <div className="flex items-center justify-between px-2 pt-0.5 text-[10px] text-muted-foreground">
+          <Link href="/privacy-policy" onClick={onNavigate} className="hover:text-foreground hover:underline">
+            Privacy
+          </Link>
+          <Link href="/privacy-rights" onClick={onNavigate} className="hover:text-foreground hover:underline">
+            Your Rights
+          </Link>
+          <Link href="/terms" onClick={onNavigate} className="hover:text-foreground hover:underline">
+            Terms
+          </Link>
+        </div>
       </div>
     </aside>
   );

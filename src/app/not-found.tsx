@@ -11,14 +11,20 @@ export default function NotFoundPage() {
           That lab route could not be found
         </h1>
         <p className="text-muted-foreground">
-          Check the Week 1 roadmap or browse interactive labs from the overview.
+          Check the curriculum roadmap or return to your learning dashboard.
         </p>
-        <div className="pt-1">
+        <div className="flex flex-wrap gap-2 pt-1">
           <Link
-            href="/"
+            href="/dashboard"
             className="inline-flex h-8 items-center rounded-md bg-accent px-3 font-medium text-accent-foreground hover:bg-accent/90"
           >
             Back to Dashboard
+          </Link>
+          <Link
+            href="/"
+            className="inline-flex h-8 items-center rounded-md border border-border bg-surface-subtle px-3 font-medium text-foreground hover:bg-surface"
+          >
+            Landing Page
           </Link>
         </div>
       </div>

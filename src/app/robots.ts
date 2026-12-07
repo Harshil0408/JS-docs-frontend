@@ -6,8 +6,26 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: '*',
-        allow: ['/', '/roadmap/', '/projects/'],
-        disallow: ['/api/', '/revision', '/settings'],
+        allow: [
+          '/',
+          '/features',
+          '/about',
+          '/contact',
+          '/roadmap/',
+          '/projects/',
+          '/privacy-policy',
+          '/terms',
+          '/cookie-policy',
+          '/privacy-rights',
+        ],
+        disallow: [
+          '/api/',
+          '/dashboard',
+          '/revision',
+          '/settings',
+          '/login',
+          '/register',
+        ],
       },
     ],
     sitemap: canonicalUrl('/sitemap.xml'),

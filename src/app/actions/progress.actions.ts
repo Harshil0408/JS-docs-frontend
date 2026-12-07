@@ -74,7 +74,7 @@ function appendToday(activeDays: string[]): string[] {
 }
 
 function revalidateAffectedRoutes(topicId?: string, projectId?: string) {
-  revalidatePath('/');
+  revalidatePath('/dashboard');
   revalidatePath('/revision');
   revalidatePath('/projects');
   revalidatePath('/settings');
