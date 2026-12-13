@@ -1,567 +1,610 @@
 import type { PracticeQuestion } from '@/content/types';
 
 export const closuresLexicalEnvQuestions: PracticeQuestion[] = [
+  // ── PREDICT THE OUTPUT (Misconception-targeted) ─────────────────────────
   {
-    id: 'cl-q1',
-    topicId: 'week-1/closures-lexical-env',
-    type: 'mcq',
-    difficulty: 'beginner',
-    conceptTag: 'closure-definition',
-    learningObjective: 'Explain how inner functions retain access to outer variables after return',
-    prompt:
-      'When `makeCounter()` finishes running and pops off the Call Stack, how can the returned `increment()` function still update `count`?',
-    explanation:
-      'Every function carries a hidden internal `[[Environment]]` link to the Lexical Environment where it was defined. While `increment` stays reachable, `makeCounter`’s Lexical Environment remains alive in memory.',
-    hints: ['Did returning `increment` destroy `makeCounter`’s Lexical Environment or keep a link to it?'],
-    options: [
-      'The returned function holds a hidden reference (`[[Environment]]`) keeping `makeCounter`’s Lexical Environment alive in Heap memory',
-      'JavaScript moves `count` onto `globalThis` when `makeCounter` exits',
-      'Returning copies the initial numeric snapshot of `count` permanently',
-      'The Call Stack leaves `makeCounter`’s stack frame open permanently',
-    ],
-    correctOptionIndex: 0,
-    optionExplanations: [
-      'Correct: closures pair a function with its preserved Lexical Environment, letting private bindings outlive stack pop.',
-      '`count` stays completely private—never exposed globally.',
-      'Closures keep a live mutable binding, NOT a frozen copy.',
-      'The Call Stack frame pops immediately; only the enclosing Lexical Environment stays in memory.',
-    ],
-  },
-  {
-    id: 'cl-q2',
-    topicId: 'week-1/closures-lexical-env',
-    type: 'mcq',
-    difficulty: 'beginner',
-    conceptTag: 'independent-factory-closures',
-    learningObjective: 'Recognize that each outer factory invocation allocates a separate closure state',
-    prompt:
-      'If you run `const c1 = makeCounter(); const c2 = makeCounter();`, and call `c1()` three times, what does calling `c2()` return?',
-    explanation:
-      'Calling `makeCounter()` twice creates TWO separate Function Execution Contexts and therefore two isolated Lexical Environments, so `c1` and `c2` each own private `count` state.',
-    hints: ['How many separate Lexical Environments were allocated by two calls to `makeCounter()`?'],
-    options: [
-      '`1`, because each call to `makeCounter()` creates an independent Lexical Environment for its returned closure',
-      '`4`, because closures returned from the same function share one state object',
-      '`0`, because `c1()` already exhausted `makeCounter`',
-      '`ReferenceError` on `c2()`',
-    ],
-    correctOptionIndex: 0,
-    optionExplanations: [
-      'Correct: per-call Lexical Environments isolate instance state cleanly without classes.',
-      'State is only shared between closures created INSIDE the *same* invocation (e.g. `inc` and `dec` returned together).',
-      'Each invocation creates fresh initial bindings.',
-      '`c2` works independently without error.',
-    ],
-  },
-  {
-    id: 'cl-q3',
-    topicId: 'week-1/closures-lexical-env',
-    type: 'mcq',
-    difficulty: 'intermediate',
-    conceptTag: 'shared-sibling-closures',
-    learningObjective: 'Distinguish sibling closures sharing one outer environment vs separate factory calls',
-    prompt:
-      'Suppose `createWallet()` declares `let balance = 100` and returns `{ deposit, getBalance }`. When you call `deposit(50)` then `getBalance()`, why does `getBalance()` see `150`?',
-    explanation:
-      'Both `deposit` and `getBalance` were born inside the exact same `createWallet()` invocation, so their `[[Environment]]` links point to the identical Lexical Environment containing `balance`.',
-    hints: ['Check whether `deposit` and `getBalance` were created in one `createWallet()` call or two.'],
-    options: [
-      'Sibling functions returned from the same `createWallet()` call share one Lexical Environment for `balance`',
-      '`deposit` pushes `50` onto `Object.prototype`',
-      '`getBalance()` reads `deposit`’s local stack variables',
-      'JavaScript syncs all closures inside objects automatically',
-    ],
-    correctOptionIndex: 0,
-    optionExplanations: [
-      'Correct: returning `{ deposit, getBalance }` lets multiple public methods collaborate over one encapsulated private variable.',
-      '`balance` stays lexical and private, never on prototypes.',
-      'Only `createWallet`’s shared enclosing environment is seen by both.',
-      'Sharing requires originating in the exact same outer scope invocation.',
-    ],
-  },
-  {
-    id: 'cl-q4',
-    topicId: 'week-1/closures-lexical-env',
-    type: 'mcq',
-    difficulty: 'intermediate',
-    conceptTag: 'encapsulation-privacy',
-    learningObjective: 'Compare closure privacy vs plain object property protection',
-    prompt:
-      'With `const wallet = createWallet(100)` using a closed-over `let balance`, why can external callers NOT corrupt `balance` by writing `wallet.balance = -9999`?',
-    explanation:
-      'Unlike plain properties on `wallet`, closed-over lexical variables cannot be accessed or overwritten from outside via dot notation; writing `wallet.balance = -9999` merely attaches an unrelated property leaving the enclosed `balance` untouched.',
-    hints: ['Can external code reach inside another function’s private Lexical Environment?'],
-    options: [
-      'Private lexical bindings inside closures are inaccessible from outside except through the returned methods',
-      '`Object.freeze` runs automatically on every object returned from functions',
-      'Dot notation forbids negative numbers',
-      'Closures rewrite `wallet` as a Symbol',
-    ],
-    correctOptionIndex: 0,
-    optionExplanations: [
-      'Correct: only functions defined inside `createWallet` can read or update the closed-over `balance` binding.',
-      'The returned object `{ deposit, getBalance }` isn’t frozen; `balance` simply doesn’t live as a property on it.',
-      'Plain object properties accept negative numbers.',
-      '`wallet` remains a plain object whose methods guard `balance` invariants.',
-    ],
-  },
-  {
-    id: 'cl-q5',
-    topicId: 'week-1/closures-lexical-env',
-    type: 'mcq',
-    difficulty: 'advanced',
-    conceptTag: 'memoize-closure-pattern',
-    learningObjective: 'Understand how closures power stateful utilities like `memoize`, `debounce`, and `once`',
-    prompt:
-      'In `function debounce(fn, delay) { let timerId; return (...args) => { clearTimeout(timerId); timerId = setTimeout(() => fn(...args), delay); }; }`, why is `let timerId` declared inside `debounce` rather than inside the returned arrow function?',
-    explanation:
-      '`timerId` must persist *between* keystrokes so the next call can cancel the previous call’s timer. Putting `let timerId` inside the returned arrow would reset it on every event!',
-    hints: ['Compare scope lifetime: per outer `debounce()` setup vs per returned callback invocation.'],
-    options: [
-      'Putting `timerId` in the enclosing `debounce` scope keeps it alive across repeated calls to the returned debounced handler',
-      'Arrow functions forbid declaring `let` variables inside their body',
-      'Inside `setTimeout`, only outer `let` bindings survive over 100ms',
-      '`clearTimeout` only reads global or outer bindings',
-    ],
-    correctOptionIndex: 0,
-    optionExplanations: [
-      'Correct: separating once-per-instance state (`debounce` scope) from per-invocation args (`returned` scope) is the essence of closure utilities.',
-      'Arrow functions support `let` normally—it would just reset on every keystroke!',
-      'Delay length has no relation to variable survival.',
-      '`clearTimeout` takes whatever timer ID value is passed to it.',
-    ],
-  },
-  {
-    id: 'cl-q6',
-    topicId: 'week-1/closures-lexical-env',
-    type: 'scenario',
-    difficulty: 'intermediate',
-    conceptTag: 'stale-closure-react-event',
-    learningObjective: 'Diagnose "stale closure" bugs when a timer or callback closes over an immutable primitive snapshot',
-    prompt:
-      'In a UI component re-rendering per state update, `let count = 0` on render #1 attaches `setTimeout(() => console.log(count), 3000)`. User clicks increment three times quickly so render #4 has `let count = 3`. At t = 3s, the timer prints `0`! Why?',
-    explanation:
-      'Each render creates a brand-new `count` binding in that render’s Execution Context. The timer from render #1 closed over render #1’s `count = 0` environment forever, completely unaware of render #4’s separate `count = 3` binding!',
-    hints: ['Notice each render re-invokes the component function, allocating a NEW `count` binding rather than mutating render #1’s binding.'],
-    options: [
-      'The callback closed over render #1’s own `count` environment (`0`), whereas subsequent renders created brand-new `count` bindings',
-      '`setTimeout` rounds values below 5 down to 0',
-      'Clicking rapidly clears closure references in the Heap',
-      'Numbers become immutable across `setTimeout` calls automatically',
-    ],
-    correctOptionIndex: 0,
-    optionExplanations: [
-      'Correct: stale closures happen when long-lived callbacks hold an older render’s separate Execution Context binding instead of reading a mutable `ref.current` or resetting via cleanup/updater (`c => c + 1`).',
-      '`setTimeout` never modifies numbers.',
-      'Closures preserve their captured environment reliably—that’s why `0` printed!',
-      'Render #1’s `count` never mutated because each render ran a fresh function call.',
-    ],
-  },
-  {
-    id: 'cl-q7',
-    topicId: 'week-1/closures-lexical-env',
-    type: 'scenario',
-    difficulty: 'advanced',
-    conceptTag: 'rate-limiter-closure',
-    learningObjective: 'Design an isolated sliding-counter / rate-limiter closure per API route',
-    prompt:
-      'You need independent rate limiters for `loginApi` (max 5/min) and `searchApi` (max 30/min). Why does `const checkLogin = createRateLimiter(5); const checkSearch = createRateLimiter(30);` naturally keep their hit counters separated?',
-    explanation:
-      'Each call to `createRateLimiter(limit)` produces a distinct Lexical Environment enclosing both its specific `limit` and its private `calls` counter/timestamps.',
-    hints: ['Recall how separate invocations of a factory function allocate Lexical Environments.'],
-    options: [
-      'Each invocation creates an isolated Lexical Environment enclosing its own `limit` and private state for that returned limiter function',
-      'Functions with different names in `const` share automatic prefixes in Heap',
-      'Closure state isolates based on the numeric value `5` vs `30`',
-      'ES modules freeze numeric counters per export line',
-    ],
-    correctOptionIndex: 0,
-    optionExplanations: [
-      'Correct: factory functions + closures give clean per-instance encapsulation without boilerplate class fields.',
-      'Even anonymous factories isolate per call cleanly.',
-      'Even `createRateLimiter(5)` called twice gives two completely separate limiters.',
-      'State isolation comes from distinct Execution Context Lexical Environments per factory call.',
-    ],
-  },
-  {
-    id: 'cl-q8',
+    id: 'q-c2-predict-live-binding',
     topicId: 'week-1/closures-lexical-env',
     type: 'predict-output',
     difficulty: 'beginner',
-    conceptTag: 'two-counters-isolated',
-    learningObjective: 'Trace two separate closure instances incrementing independently',
-    prompt: 'What is logged by this snippet?',
-    codeSnippet: `function makeAdder(step) {
-  let acc = 0;
-  return () => {
-    acc += step;
-    return acc;
-  };
+    skillTier: 'beginner',
+    conceptTag: 'live-binding-vs-snapshot',
+    learningObjective:
+      'Predict closure output when a captured outer variable is reassigned after function creation.',
+    prompt: 'What does this code print to the console?',
+    codeSnippet: `let multiplier = 2;
+function scale(n) {
+  return n * multiplier;
 }
-const add2 = makeAdder(2);
-const add5 = makeAdder(5);
-console.log(add2(), add2(), add5());`,
-    explanation:
-      '`add2` closes over `{ step: 2, acc: 0 }`, returning `2` then `4`. `add5` owns its own environment `{ step: 5, acc: 0 }`, returning `5`.',
-    hints: ['Keep `add2`’s private `acc` completely separate from `add5`’s private `acc`.'],
-    options: ['2 4 5', '2 4 9', '2 2 5', '7 9 5'],
-    correctOptionIndex: 0,
+multiplier = 5;
+console.log(scale(4));`,
+    options: ['8', '20', 'NaN', 'ReferenceError'],
+    correctOptionIndex: 1,
     optionExplanations: [
-      'Correct: `add2()` -> `2`, `add2()` -> `4`, `add5()` -> `5`.',
-      '`9` assumes `add2` and `add5` shared `acc`.',
-      '`add2` persists `acc` across calls (`2 -> 4`).',
-      '`step` stays `2` for `add2` and `5` for `add5`.',
+      'Incorrect (Snapshot misconception): closures do NOT freeze `multiplier = 2` at definition time—they hold a live reference to the binding.',
+      'Correct! `scale` reads the live `multiplier` binding when invoked (`4 * 5 = 20`).',
+      'Incorrect: `multiplier` is a valid number (`5`), not `undefined`.',
+      'Incorrect: `multiplier` is declared in the outer scope before `scale(4)` runs.',
     ],
     executionSequence: [
-      '`makeAdder(2)` creates Env#1 (`step=2, acc=0`) for `add2`.',
-      '`makeAdder(5)` creates Env#2 (`step=5, acc=0`) for `add5`.',
-      '`add2()` updates Env#1 `acc` to `2`; second `add2()` -> `4`.',
-      '`add5()` updates Env#2 `acc` to `5`.',
+      '`multiplier` is initialized to `2`.',
+      '`scale` is defined with `[[Environment]]` pointing to the outer scope.',
+      '`multiplier` is reassigned to `5` in that same outer scope.',
+      '`scale(4)` resolves `multiplier` → `5`, returning `20`.',
     ],
+    explanation:
+      'Closures capture live variable bindings, not frozen copies. Reassigning `multiplier` updates what `scale` reads later.',
+    hints: [
+      'Ask yourself: does `scale` read `multiplier` when `scale` is defined, or when `scale(4)` is called?',
+    ],
+    lessonSectionHint: 'Step 2: Closures capture live bindings, not snapshots',
   },
   {
-    id: 'cl-q9',
+    id: 'q-c2-predict-independent',
+    topicId: 'week-1/closures-lexical-env',
+    type: 'predict-output',
+    difficulty: 'beginner',
+    skillTier: 'easy',
+    conceptTag: 'independent-environments',
+    learningObjective:
+      'Verify that separate factory calls allocate separate closure environments.',
+    prompt: 'What does this snippet log?',
+    codeSnippet: `function makeAdder(base) {
+  let calls = 0;
+  return (x) => {
+    calls += 1;
+    return base + x + calls;
+  };
+}
+const addA = makeAdder(10);
+const addB = makeAdder(10);
+console.log(addA(1), addA(1), addB(1));`,
+    options: ['12 13 14', '12 12 12', '12 13 12', '11 12 11'],
+    correctOptionIndex: 2,
+    optionExplanations: [
+      'Incorrect (Shared-state misconception): `addA` and `addB` do NOT share `calls`; each `makeAdder(10)` call allocates its own environment.',
+      'Incorrect: `calls` persists across invocations of `addA`, so the second `addA(1)` sees `calls === 2`.',
+      'Correct! `addA` increments its own `calls` (1 → 12, 2 → 13), while `addB` starts fresh with `calls = 1` → 12.',
+      'Incorrect: `calls += 1` runs before returning, so the first call adds `1`, not `0`.',
+    ],
+    executionSequence: [
+      '`makeAdder(10)` creates Env #1 (`base = 10, calls = 0`) for `addA`.',
+      '`makeAdder(10)` creates Env #2 (`base = 10, calls = 0`) for `addB`.',
+      'First `addA(1)` → Env #1 `calls` becomes `1`, returns `12`.',
+      'Second `addA(1)` → Env #1 `calls` becomes `2`, returns `13`.',
+      'First `addB(1)` → Env #2 `calls` becomes `1`, returns `12`.',
+    ],
+    explanation:
+      'Every invocation of an outer function creates a fresh Lexical Environment, isolating `addA` and `addB`.',
+    hints: ['Count how many times `makeAdder` is called—each call gets its own `calls` variable.'],
+    lessonSectionHint: 'Step 3: Each outer call creates a separate private environment',
+  },
+  {
+    id: 'q-c2-predict-var-loop',
     topicId: 'week-1/closures-lexical-env',
     type: 'predict-output',
     difficulty: 'intermediate',
-    conceptTag: 'sibling-methods-share-env',
-    learningObjective: 'Trace shared outer binding updated by sibling methods inside one closure',
-    prompt: 'What prints after calling `.next()` and `.reset()`?',
-    codeSnippet: `function createSeq(start) {
-  let n = start;
+    skillTier: 'intermediate',
+    conceptTag: 'loop-var-vs-let',
+    learningObjective:
+      'Distinguish shared `var` loop bindings from per-iteration `let` bindings.',
+    prompt: 'What is logged when both callback arrays are invoked?',
+    codeSnippet: `const a = [];
+for (var i = 0; i < 3; i++) a.push(() => i);
+
+const b = [];
+for (let j = 0; j < 3; j++) b.push(() => j);
+
+console.log(a[0]() + "-" + b[0]());`,
+    options: ['0-0', '3-0', '3-3', '2-0'],
+    correctOptionIndex: 1,
+    optionExplanations: [
+      'Incorrect: `var i` does not create a new binding per loop iteration—`a[0]()` reads the final value `3`.',
+      'Correct! `a[0]()` reads the single shared `var i` (which ended at `3`), while `b[0]()` reads its own per-iteration `let j` (`0`).',
+      'Incorrect: `for (let j ...)` creates a fresh Lexical Environment for every iteration, so `b[0]()` returns `0`.',
+      'Incorrect: the loop exits only after `i++` increments `i` to `3` (failing `i < 3`).',
+    ],
+    executionSequence: [
+      'The `var` loop runs 3 times mutating one shared `i` until `i === 3`.',
+      'The `let` loop allocates 3 separate bindings: `j=0`, `j=1`, `j=2`.',
+      '`a[0]()` returns `3`; `b[0]()` returns `0` → `"3-0"`.',
+    ],
+    explanation:
+      '`for (var ...)` shares one binding across all iterations; `for (let ...)` creates a fresh binding per iteration.',
+    hints: ['Check what value `i` holds the moment the `for (var i = 0; i < 3; i++)` loop terminates.'],
+    lessonSectionHint: 'Step 5: Closures inside loops: why var fails and let works',
+  },
+  {
+    id: 'q-c2-predict-param-snapshot',
+    topicId: 'week-1/closures-lexical-env',
+    type: 'predict-output',
+    difficulty: 'intermediate',
+    skillTier: 'intermediate',
+    conceptTag: 'stale-closure-snapshot',
+    learningObjective:
+      'Recognize when a closure captures a copied primitive parameter instead of an outer variable.',
+    prompt: 'What does `show()` log?',
+    codeSnippet: `function createPrinter(label) {
+  return () => console.log(label);
+}
+let status = "draft";
+const show = createPrinter(status);
+status = "published";
+show();`,
+    options: ['published', 'draft', 'undefined', 'TypeError'],
+    correctOptionIndex: 1,
+    optionExplanations: [
+      'Incorrect (Live-parameter misconception): `status` was passed by value into `createPrinter`’s own parameter `label`. Reassigning `status` does not touch `label`.',
+      'Correct! `show` closed over `createPrinter`’s local parameter `label`, which still holds `"draft"`.',
+      'Incorrect: `label` was initialized to `"draft"` and remains reachable via `show`.',
+      'Incorrect: calling `show()` is completely valid.',
+    ],
+    executionSequence: [
+      '`status` is `"draft"`.',
+      '`createPrinter("draft")` copies `"draft"` into its local parameter `label`.',
+      '`status` is reassigned to `"published"`, leaving `label` untouched.',
+      '`show()` logs `label` → `"draft"`.',
+    ],
+    explanation:
+      'The inner arrow function closes over `label`, not `status`. Passing a primitive argument copies its value into the parameter.',
+    hints: ['Which exact variable name does `() => console.log(label)` reference?'],
+    lessonSectionHint: 'Variations & Edge Cases: Capturing a function parameter',
+  },
+
+  // ── FILL THE CODE ────────────────────────────────────────────────────────
+  {
+    id: 'q-c2-fill-counter',
+    topicId: 'week-1/closures-lexical-env',
+    type: 'fill-the-code',
+    difficulty: 'beginner',
+    skillTier: 'easy',
+    conceptTag: 'private-closure-syntax',
+    learningObjective:
+      'Complete a closure factory that keeps state private and returns an updater function.',
+    prompt:
+      'Fill in the two blanks so `createStepCounter(2)` starts at `0` and adds `step` on each call.',
+    codeWithBlanks: `function createStepCounter(step) {
+  ___1___ total = 0;
+  ___2___ function () {
+    total += step;
+    return total;
+  };
+}`,
+    blanks: [
+      { id: '1', placeholder: 'keyword (mutable binding)', acceptedAnswers: ['let'] },
+      { id: '2', placeholder: 'keyword to expose inner fn', acceptedAnswers: ['return'] },
+    ],
+    explanation:
+      'Blank 1 must be `let` because `total` is reassigned (`total += step`)—`const` would throw a TypeError. Blank 2 must be `return` so callers receive the inner closure.',
+    hints: [
+      'Can a `const` variable be reassigned with `total += step`?',
+      'How does an outer function hand its inner function to the caller?',
+    ],
+    lessonSectionHint: 'Anatomy of a Closure',
+  },
+  {
+    id: 'q-c2-fill-defensive-copy',
+    topicId: 'week-1/closures-lexical-env',
+    type: 'fill-the-code',
+    difficulty: 'intermediate',
+    skillTier: 'intermediate',
+    conceptTag: 'defensive-copy-privacy',
+    learningObjective:
+      'Prevent callers from mutating an internal array stored inside a closure.',
+    prompt:
+      'Complete the getter so callers receive a shallow copy of `tags` instead of the private array reference.',
+    codeWithBlanks: `function createTagList() {
+  const tags = [];
   return {
-    next: () => ++n,
-    reset: () => { n = start; },
+    add(tag) { tags.push(tag); },
+    getAll() { return [___1___]; },
   };
-}
-const s = createSeq(10);
-console.log(s.next(), s.next());
-s.reset();
-console.log(s.next());`,
+}`,
+    blanks: [
+      { id: '1', placeholder: 'spread private array', acceptedAnswers: ['...tags'] },
+    ],
     explanation:
-      'Both `.next` and `.reset` share the same `n` and `start` bindings inside `createSeq(10)`’s Lexical Environment: `11, 12`, then `reset()` sets `n = 10`, so next `.next()` returns `11`.',
-    hints: ['Notice `++n` increments BEFORE returning (`pre-increment`).'],
-    options: [
-      '11 12 then 11',
-      '10 11 then 10',
-      '11 12 then 13',
-      '11 12 then 1',
-    ],
-    correctOptionIndex: 0,
-    optionExplanations: [
-      'Correct: `++n` returns `11`, `12`; `reset()` restores `n = 10`, so `++n` returns `11` again.',
-      '`++n` is prefix increment, returning incremented values `11, 12`.',
-      '`s.reset()` updates shared `n` in the closure environment back to `start` (`10`).',
-      '`start` is `10`, not `0`.',
-    ],
-    executionSequence: [
-      '`createSeq(10)` binds `start = 10`, `n = 10`.',
-      'First `s.next()` increments `n` to `11`; second increments to `12`.',
-      '`s.reset()` assigns `n = 10`.',
-      'Third `s.next()` increments `10` to `11`.',
-    ],
+      'Returning `[...tags]` creates a fresh shallow array copy so external `.push()` or `.pop()` calls cannot corrupt the private `tags` array.',
+    hints: ['Use ES6 spread syntax inside `[ ... ]` to clone `tags`.'],
+    lessonSectionHint: 'Common Mistakes: Returning an internal array directly',
   },
   {
-    id: 'cl-q10',
+    id: 'q-c2-fill-once',
     topicId: 'week-1/closures-lexical-env',
-    type: 'predict-output',
+    type: 'fill-the-code',
     difficulty: 'intermediate',
-    conceptTag: 'secret-property-shadow-trap',
-    learningObjective: 'Demonstrate external property write cannot breach closure privacy',
-    prompt: 'What gets logged?',
-    codeSnippet: `function createVault() {
-  let code = "SECRET";
-  return {
-    read: () => code,
+    skillTier: 'intermediate',
+    conceptTag: 'once-wrapper-pattern',
+    learningObjective:
+      'Complete a `once(fn)` closure utility that invokes `fn` at most once and caches its result.',
+    prompt:
+      'Fill in the two blanks to guard `fn` so it only runs on the first call.',
+    codeWithBlanks: `function once(fn) {
+  let called = false;
+  let result;
+  return function (...args) {
+    if (___1___) return result;
+    called = ___2___;
+    result = fn(...args);
+    return result;
   };
-}
-const vault = createVault();
-vault.code = "HACKED";
-console.log(vault.read(), vault.code);`,
+}`,
+    blanks: [
+      { id: '1', placeholder: 'guard condition', acceptedAnswers: ['called', 'called === true'] },
+      { id: '2', placeholder: 'mark as invoked', acceptedAnswers: ['true'] },
+    ],
     explanation:
-      '`vault.code = "HACKED"` merely sets a plain property on the returned object `{ read, code }`. `vault.read()` resolves lexical variable `code` inside `createVault`’s closure -> `"SECRET"`.',
-    hints: ['Separate lexical identifier `code` inside `read()` from object property `vault.code`.'],
-    options: [
-      'SECRET HACKED',
-      'HACKED HACKED',
-      'SECRET undefined',
-      'TypeError',
-    ],
-    correctOptionIndex: 0,
-    optionExplanations: [
-      'Correct: lexical closure binding `code` stays untouched (`"SECRET"`), while public object property `vault.code` becomes `"HACKED"`.',
-      '`read()` resolves bare identifier `code` via Lexical Environment, NOT `this.code`.',
-      '`vault.code = "HACKED"` added a normal property onto `vault`.',
-      '`vault` is not frozen, so adding property `.code` throws no error.',
-    ],
-    executionSequence: [
-      '`createVault()` binds private `code = "SECRET"` and returns `{ read }`.',
-      '`vault.code = "HACKED"` attaches a new property onto `vault` object.',
-      '`vault.read()` evaluates bare variable `code` from closure -> `"SECRET"`; `vault.code` -> `"HACKED"`.',
-    ],
+      'On subsequent calls, `if (called) return result;` short-circuits and returns the cached result without re-running `fn`.',
+    hints: ['Check the boolean flag before running `fn`, then flip it to `true`.'],
+    lessonSectionHint: 'Cheat Sheet: Run-once wrapper',
   },
+
+  // ── ORDER THE EXECUTION ──────────────────────────────────────────────────
   {
-    id: 'cl-q11',
+    id: 'q-c2-order-counter-lifecycle',
     topicId: 'week-1/closures-lexical-env',
-    type: 'predict-output',
-    difficulty: 'advanced',
-    conceptTag: 'multi-level-closure-chain',
-    learningObjective: 'Trace nested three-level closures mutating outer vs middle bindings',
-    prompt: 'Carefully trace `outer` and `middle` bindings. What logs?',
-    codeSnippet: `function outer(x) {
-  let total = x;
-  return function middle(y) {
-    let mult = 2;
-    return function inner(z) {
-      total += (y + z) * mult;
-      return total;
-    };
-  };
+    type: 'order-the-execution',
+    difficulty: 'beginner',
+    skillTier: 'easy',
+    conceptTag: 'execution-lifecycle',
+    learningObjective:
+      'Trace the exact Call Stack and Heap sequence when a closure is created and invoked.',
+    prompt:
+      'Arrange these engine steps in the exact order they happen when running this code:',
+    codeSnippet: `function make() {
+  let n = 0;
+  return () => ++n;
 }
-const runA = outer(10)(5);
-console.log(runA(1), runA(2));`,
+const inc = make();
+inc();`,
+    steps: [
+      '`inc()` pushes onto the Call Stack and increments `n` from `0` to `1` via `[[Environment]]`.',
+      '`make()` pops off the Call Stack, but its environment `{ n: 0 }` stays alive on the Heap.',
+      '`make()` pushes onto the Call Stack, allocates `{ n: 0 }`, and creates the arrow function pointing to it.',
+      'Global variable `inc` receives the returned arrow function.',
+    ],
+    correctOrder: [2, 1, 3, 0],
     explanation:
-      '`outer(10)` initializes `total = 10`; `middle(5)` locks `y = 5, mult = 2` and returns `inner`. Call `runA(1)`: `total += (5 + 1)*2 = 10 + 12 = 22`. Call `runA(2)`: `total += (5 + 2)*2 = 22 + 14 = 36`.',
-    hints: ['`runA` reuses the single `total` from `outer(10)` and `y=5, mult=2` from `middle(5)`!'],
-    options: ['22 36', '22 24', '12 14', '22 14'],
-    correctOptionIndex: 0,
-    optionExplanations: [
-      'Correct: `10 + 12 = 22`, then `22 + 14 = 36`.',
-      'Second call receives `z = 2` -> `(5 + 2) * 2 = 14` added to `22` = `36`.',
-      '`outer(10)` started `total` at `10`, not `0`.',
-      '`total` persists and accumulates across `runA(1)` and `runA(2)`.',
-    ],
-    executionSequence: [
-      '`outer(10)` sets `total = 10`.',
-      '`(5)` runs `middle(5)` (`y = 5, mult = 2`) and returns `runA = inner`.',
-      '`runA(1)`: `total = 10 + (5 + 1) * 2 = 22`.',
-      '`runA(2)`: `total = 22 + (5 + 2) * 2 = 36`.',
-    ],
+      'First `make()` runs and attaches `[[Environment]]` to the arrow function. Then `make()` returns and pops while its heap environment stays reachable via `inc`. Finally `inc()` runs and mutates `n`.',
+    hints: ['What must happen BEFORE `make()` can return the arrow function?'],
+    lessonSectionHint: 'Under the Hood: Engine Trace',
   },
   {
-    id: 'cl-q12',
+    id: 'q-c2-order-sibling-mutation',
+    topicId: 'week-1/closures-lexical-env',
+    type: 'order-the-execution',
+    difficulty: 'intermediate',
+    skillTier: 'intermediate',
+    conceptTag: 'shared-sibling-env',
+    learningObjective:
+      'Order how two sibling closures interact with the same heap Lexical Environment.',
+    prompt: 'Put these runtime events in chronological order:',
+    codeSnippet: `function createSwitch() {
+  let on = false;
+  return {
+    toggle: () => { on = !on; },
+    isOn: () => on,
+  };
+}
+const sw = createSwitch();
+sw.toggle();
+console.log(sw.isOn());`,
+    steps: [
+      '`sw.isOn()` reads `on` (`true`) from the shared environment and logs `true`.',
+      '`createSwitch()` allocates `{ on: false }` and stamps both `toggle` and `isOn` with the same `[[Environment]]`.',
+      '`sw.toggle()` mutates the shared binding `on` from `false` to `true`.',
+      '`createSwitch()` returns `{ toggle, isOn }` and pops from the Call Stack.',
+    ],
+    correctOrder: [1, 3, 2, 0],
+    explanation:
+      'Both `toggle` and `isOn` are created inside the same `createSwitch()` call, so `toggle()` updates the exact binding `isOn()` later reads.',
+    hints: ['When are both `toggle` and `isOn` stamped with `[[Environment]]`?'],
+    lessonSectionHint: 'Step 4: Multiple sibling functions sharing one private state',
+  },
+
+  // ── FIND THE BUG (Diagnosis + Code-Fix) ──────────────────────────────────
+  {
+    id: 'q-c2-bug-leaked-array-diag',
     topicId: 'week-1/closures-lexical-env',
     type: 'find-bug',
     mode: 'diagnosis',
-    difficulty: 'beginner',
-    conceptTag: 'counter-shared-outer-bug',
-    learningObjective: 'Spot declaring closure state at module top level instead of inside the factory function',
+    difficulty: 'intermediate',
+    skillTier: 'intermediate',
+    conceptTag: 'defensive-copy-privacy',
+    learningObjective:
+      'Spot why returning a private array directly breaks closure encapsulation.',
     prompt:
-      'Why do `counterA()` and `counterB()` interfere with each other’s counts here?',
-    codeSnippet: `let count = 0;
-function createCounter() {
-  return () => ++count;
-}
-const counterA = createCounter();
-const counterB = createCounter();`,
-    explanation:
-      '`let count = 0` sits in module scope outside `createCounter()`, so every closure created by `createCounter()` shares that single global/module `count`!',
-    hints: ['Where is `let count = 0` declared?'],
+      'Even though `logs` is declared inside `createAuditLog`, callers can still erase all entries. Why?',
+    codeSnippet: `function createAuditLog() {
+  const logs = [];
+  return {
+    add(entry) { logs.push(entry); },
+    list() { return logs; },
+  };
+}`,
     options: [
-      '`count` was declared outside `createCounter()`, so all returned closures share one module-level `count` instead of per-call environments',
-      'Arrow functions always share outer bindings globally',
-      'Prefix `++count` skips closure isolation',
-      '`const` breaks closure isolation',
+      '`const` arrays are automatically placed on `globalThis`.',
+      '`list()` returns the live reference to `logs`, so `audit.list().length = 0` mutates the private array.',
+      'Closures only protect primitive variables, never objects or arrays.',
+      '`add` and `list` have separate Lexical Environments.',
+    ],
+    correctOptionIndex: 1,
+    optionExplanations: [
+      'Incorrect: `const logs` stays strictly scoped to `createAuditLog`.',
+      'Correct! Returning `logs` directly hands callers a pointer to the internal array. Return `[...logs]` instead.',
+      'Incorrect: closures protect the variable binding itself; the leak happens only because `list()` returns the reference.',
+      'Incorrect: sibling methods returned from the same call share one Lexical Environment.',
+    ],
+    explanation:
+      'Lexical privacy prevents callers from naming `logs`, but returning `logs` directly hands them a live reference to mutate it.',
+    hints: ['What happens if a caller runs `const arr = audit.list(); arr.pop();`?'],
+    lessonSectionHint: 'Common Mistakes: Returning an internal array directly',
+  },
+  {
+    id: 'q-c2-bug-fix-loop',
+    topicId: 'week-1/closures-lexical-env',
+    type: 'find-bug',
+    mode: 'code-fix',
+    difficulty: 'beginner',
+    skillTier: 'easy',
+    conceptTag: 'loop-var-vs-let',
+    learningObjective:
+      'Fix a broken closure loop so each generated function returns its own index.',
+    prompt:
+      'Fix `buildGetters(n)` so `buildGetters(3).map(fn => fn())` returns `[0, 1, 2]` instead of `[3, 3, 3]`.',
+    codeSnippet: `function buildGetters(n) {
+  const list = [];
+  for (var i = 0; i < n; i++) {
+    list.push(() => i);
+  }
+  return list;
+}`,
+    requirements: [
+      'Each function in the returned array must return its own index `0 .. n - 1`.',
+    ],
+    examples: [
+      { input: 'buildGetters(3).map(fn => fn())', output: '[0, 1, 2]' },
+    ],
+    starterCode: `function buildGetters(n) {
+  const list = [];
+  for (var i = 0; i < n; i++) {
+    list.push(() => i);
+  }
+  return list;
+}`,
+    testCases: [
+      {
+        id: 'tc-fix-loop-1',
+        description: 'Returns distinct indices [0, 1, 2] for n = 3',
+        assertionCode: `assert.deepEqual(buildGetters(3).map(fn => fn()), [0, 1, 2]);`,
+      },
+      {
+        id: 'tc-fix-loop-2',
+        description: 'Works for n = 5',
+        assertionCode: `assert.deepEqual(buildGetters(5).map(fn => fn()), [0, 1, 2, 3, 4]);`,
+      },
+    ],
+    explanation:
+      'Changing `var i` to `let i` creates a fresh per-iteration Lexical Environment so each arrow function closes over its own `i`.',
+    hints: ['Look closely at the variable keyword inside the `for (...)` header.'],
+    referenceSolution: `function buildGetters(n) {
+  const list = [];
+  for (let i = 0; i < n; i++) {
+    list.push(() => i);
+  }
+  return list;
+}`,
+    lessonSectionHint: 'Common Mistakes: Using var inside a loop',
+  },
+
+  // ── ENGINEERING SCENARIOS ────────────────────────────────────────────────
+  {
+    id: 'q-c2-scenario-memory-leak',
+    topicId: 'week-1/closures-lexical-env',
+    type: 'scenario',
+    difficulty: 'advanced',
+    skillTier: 'advanced',
+    conceptTag: 'closure-memory-retention',
+    learningObjective:
+      'Identify why a long-lived event listener closure retains unexpected memory.',
+    prompt:
+      'A dashboard component registers a `window.addEventListener("resize", handler)` inside an init function that also parsed a 40MB raw CSV buffer into a local variable `rawCsv` referenced by a sibling helper. After the user navigates away, memory stays 40MB higher. What is the root cause?',
+    options: [
+      'JavaScript never garbage-collects variables declared with `const`.',
+      'The unremoved `window` resize listener keeps the closure alive, and its shared Context retains `rawCsv` until the listener is removed.',
+      '`window.addEventListener` always clones all local variables into `localStorage`.',
+      'Closures are stored on the Call Stack permanently.',
+    ],
+    correctOptionIndex: 1,
+    optionExplanations: [
+      'Incorrect: `const` bindings are garbage-collected normally once unreachable.',
+      'Correct! As long as `window` holds a reference to `handler`, the closure’s shared Context stays reachable—preventing `rawCsv` from being collected.',
+      'Incorrect: event listeners never write to `localStorage`.',
+      'Incorrect: captured environments live on the Heap, not the Call Stack.',
+    ],
+    explanation:
+      'Always remove long-lived event listeners on cleanup (`removeEventListener`) and avoid sharing closure scope with huge temporary buffers.',
+    hints: ['What global object still holds a live reference to `handler`?'],
+    lessonSectionHint: 'Variations & Edge Cases: Shared context & releasing references',
+  },
+  {
+    id: 'q-c2-scenario-closure-vs-class',
+    topicId: 'week-1/closures-lexical-env',
+    type: 'scenario',
+    difficulty: 'advanced',
+    skillTier: 'engineering',
+    conceptTag: 'closures-vs-classes',
+    learningObjective:
+      'Choose appropriately between a closure factory and an ES class based on instance scale.',
+    prompt:
+      'You are building a canvas particle simulator that spawns 50,000 `Particle` objects per frame, each needing `update()` and `draw()` methods. Which pattern avoids allocating 100,000 duplicate method closures per frame?',
+    options: [
+      'A closure factory returning `{ update() {}, draw() {} }` for each particle.',
+      'An ES `class Particle` whose `update()` and `draw()` live once on `Particle.prototype`.',
+      'Using `var` instead of `let` inside the closure factory.',
+      'Wrapping every particle in an IIFE.',
+    ],
+    correctOptionIndex: 1,
+    optionExplanations: [
+      'Incorrect: a closure factory allocates brand-new `update` and `draw` function objects for every single particle.',
+      'Correct! Class methods are stored once on the prototype and shared across all 50,000 instances.',
+      'Incorrect: `var` vs `let` does not stop a factory from allocating new method closures per call.',
+      'Incorrect: an IIFE per particle still creates per-instance closures.',
+    ],
+    explanation:
+      'Closures shine for callbacks, middleware, and small factories, whereas classes shine when creating thousands of uniform instances that should share prototype methods.',
+    hints: ['Where are ES class methods stored in memory compared to methods returned inside a factory function?'],
+    lessonSectionHint: 'Comparisons: Closures vs. ES Classes vs. ES Modules',
+  },
+  {
+    id: 'q-c2-scenario-stale-timer',
+    topicId: 'week-1/closures-lexical-env',
+    type: 'scenario',
+    difficulty: 'intermediate',
+    skillTier: 'intermediate',
+    conceptTag: 'stale-closure-snapshot',
+    learningObjective:
+      'Resolve a stale closure in a long-lived timer callback.',
+    prompt:
+      'A timer callback was created with `function start(count) { setInterval(() => log(count), 1000); }`. Even though the app updates state elsewhere, the timer prints `0` every second. What is the cleanest fix?',
+    options: [
+      'Pass a live getter `() => getCount()` or store the changing value on a shared container/ref read inside the callback.',
+      'Replace `setInterval` with `var`.',
+      'Call `Object.freeze(count)` before starting the timer.',
+      'Rename the parameter from `count` to `n`.',
     ],
     correctOptionIndex: 0,
     optionExplanations: [
-      'Correct: moving `let count = 0;` INSIDE `createCounter()` gives each call its own independent Lexical Environment.',
-      'Arrow functions isolate per-factory-call just like `function` expressions.',
-      'Pre-increment updates whichever `count` binding lives on the lexical chain.',
-      '`const` has zero effect on closure encapsulation.',
+      'Correct! Reading via a getter or mutable ref ensures each tick reads the latest state instead of the initial primitive parameter `0`.',
+      'Incorrect: `var` is a declaration keyword, not a timer API.',
+      'Incorrect: `Object.freeze` has no effect on a primitive number.',
+      'Incorrect: renaming a parameter does not change that a primitive argument is copied by value.',
     ],
+    explanation:
+      'A primitive parameter is fixed to the value passed at call time. Reading from a getter or shared state container avoids stale snapshots.',
+    hints: ['How can the interval callback read the latest value on each tick instead of the original argument?'],
+    lessonSectionHint: 'Variations & Edge Cases: Capturing a function parameter',
   },
   {
-    id: 'cl-q13',
+    id: 'q-c2-mcq-spec-slot',
     topicId: 'week-1/closures-lexical-env',
-    type: 'find-bug',
-    mode: 'code-fix',
+    type: 'mcq',
     difficulty: 'intermediate',
-    conceptTag: 'memoize-falsy-cache-bug',
-    learningObjective: 'Fix a memoization closure using truthy check `if (cache[key])` instead of `in`/`has`',
+    skillTier: 'intermediate',
+    conceptTag: 'environment-internal-slot',
+    learningObjective:
+      'Identify the ECMAScript internal mechanism that links a function to its outer lexical scope.',
     prompt:
-      '`memoizeOne(fn)` skips returning cached `0`, `false`, or `""` results because it checks `if (cache[arg])` instead of `arg in cache` / `cache.has(arg)`! Fix `memoizeOne` so falsy return values (`0`, `false`, `""`, `undefined`) cache cleanly and `fn` runs only once per distinct argument.',
-    codeSnippet: `function memoizeOne(fn) {
-  const cache = {};
-  return (arg) => {
-    if (cache[arg]) return cache[arg];
-    const res = fn(arg);
-    cache[arg] = res;
-    return res;
-  };
-}`,
-    starterCode: `function memoizeOne(fn) {
-  const cache = {};
-  return (arg) => {
-    if (cache[arg]) return cache[arg];
-    const res = fn(arg);
-    cache[arg] = res;
-    return res;
-  };
-}`,
+      'According to the ECMAScript specification, what allows a returned inner function to locate variables from its outer scope even after the outer function has popped off the Call Stack?',
+    options: [
+      'The engine scans the Call Stack from bottom to top at call time.',
+      'The function object’s hidden `[[Environment]]` internal slot points to the enclosing Lexical Environment on the Heap.',
+      'Outer variables are copied into the function’s `arguments` object.',
+      'JavaScript keeps popped stack frames frozen on the Call Stack forever.',
+    ],
+    correctOptionIndex: 1,
+    optionExplanations: [
+      'Incorrect (Dynamic-scope misconception): JavaScript uses lexical scope, not Call Stack scanning—and the outer frame is already popped!',
+      'Correct! `OrdinaryFunctionCreate` stamps `fn.[[Environment]]` with the active Lexical Environment when the function is created.',
+      'Incorrect: `arguments` only holds values passed into the function at call time.',
+      'Incorrect: stack frames pop immediately on return; only captured bindings are retained on the Heap.',
+    ],
     explanation:
-      'Replacing the plain object truthiness check with `const cache = new Map(); if (cache.has(arg)) return cache.get(arg);` handles falsy results (`0`, `false`, `""`, `null`, `undefined`) AND preserves `"1"` vs `1` key types cleanly!',
-    hints: [
-      'Use `const cache = new Map();` and `if (cache.has(arg)) return cache.get(arg);`.',
-    ],
-    testCases: [
-      {
-        id: 'cl-fix-1',
-        description: 'caches falsy return values like 0 and false without recomputing',
-        assertionCode:
-          'let runs = 0; const fn = memoizeOne((n) => { runs += 1; return n * 0; }); assert.equal(fn(5), 0); assert.equal(fn(5), 0); assert.equal(runs, 1);',
-      },
-      {
-        id: 'cl-fix-2',
-        description: 'distinguishes string "5" vs number 5 using Map',
-        assertionCode:
-          'let runs = 0; const fn = memoizeOne((x) => { runs += 1; return typeof x; }); assert.equal(fn(5), "number"); assert.equal(fn("5"), "string"); assert.equal(runs, 2);',
-      },
-    ],
+      'Every function stores an internal `[[Environment]]` reference to the Lexical Environment where it was defined.',
+    hints: ['Remember the difference between the Call Stack (temporary frames) and the Heap (retained Lexical Environments).'],
+    lessonSectionHint: 'Under the Hood: [[Environment]]',
   },
   {
-    id: 'cl-q14',
+    id: 'q-c2-mcq-garbage-collection',
     topicId: 'week-1/closures-lexical-env',
-    type: 'find-bug',
-    mode: 'code-fix',
-    difficulty: 'advanced',
-    conceptTag: 'bank-negative-withdrawal-fix',
-    learningObjective: 'Fix invariant enforcement and shared closure state inside a factory account',
+    type: 'mcq',
+    difficulty: 'beginner',
+    skillTier: 'easy',
+    conceptTag: 'closure-memory-retention',
+    learningObjective:
+      'Understand when a closure’s captured Lexical Environment becomes eligible for Garbage Collection.',
     prompt:
-      '`createAccount(initial)` exposes `balance` via `deposit` and `withdraw`, but currently allows negative deposits/withdrawals AND doesn’t block overdrafts when `amount > balance`. Fix `createAccount(initial)` so invalid amounts (`<= 0` or `withdraw > balance`) return `false` without mutating balance, while valid updates return `true`, and `getBalance()` returns current balance.',
-    codeSnippet: `function createAccount(initial) {
-  let balance = initial;
-  return {
-    deposit(amount) {
-      balance += amount;
-      return true;
-    },
-    withdraw(amount) {
-      balance -= amount;
-      return true;
-    },
-    getBalance() {
-      return balance;
-    },
-  };
-}`,
-    starterCode: `function createAccount(initial) {
-  let balance = initial;
-  return {
-    deposit(amount) {
-      balance += amount;
-      return true;
-    },
-    withdraw(amount) {
-      balance -= amount;
-      return true;
-    },
-    getBalance() {
-      return balance;
-    },
-  };
-}`,
+      'When does JavaScript’s Garbage Collector reclaim the outer variables captured by a closure?',
+    options: [
+      'Never — closures stay in memory until the browser tab closes.',
+      'Immediately when the outer function finishes executing.',
+      'Once no reachable references remain to any inner function that closes over that environment.',
+      'Only after you manually call `delete` on each outer variable.',
+    ],
+    correctOptionIndex: 2,
+    optionExplanations: [
+      'Incorrect (Permanent-leak misconception): closures are normal heap objects and are collected once unreachable.',
+      'Incorrect: if an inner function is still reachable, the captured environment must stay alive.',
+      'Correct! Dropping the last reference (e.g., removing a listener or setting the variable to `null`) makes the environment eligible for GC.',
+      'Incorrect: `delete` cannot remove lexical `let`/`const` bindings and is not how GC works.',
+    ],
     explanation:
-      'Validating inputs (`typeof amount === "number" && amount > 0`, and `amount <= balance` in `withdraw`) guarantees state invariants strictly inside the closure.',
-    hints: [
-      'Check `if (amount <= 0 || Number.isNaN(amount)) return false;` in both methods, and `if (amount > balance) return false;` in `withdraw`.',
-    ],
-    testCases: [
-      {
-        id: 'cl-fix2-1',
-        description: 'handles valid deposit and withdrawal cleanly',
-        assertionCode:
-          'const acc = createAccount(100); assert.equal(acc.deposit(50), true); assert.equal(acc.withdraw(40), true); assert.equal(acc.getBalance(), 110);',
-      },
-      {
-        id: 'cl-fix2-2',
-        description: 'blocks negative amounts and overdrafts preserving private balance',
-        assertionCode:
-          'const acc = createAccount(50); assert.equal(acc.deposit(-10), false); assert.equal(acc.withdraw(60), false); assert.equal(acc.withdraw(0), false); assert.equal(acc.getBalance(), 50);',
-      },
-    ],
+      'Captured environments follow normal reachability rules: once no reachable function references them, GC reclaims them.',
+    hints: ['Think about reachability: what keeps the Heap environment alive in the first place?'],
+    lessonSectionHint: 'Variations & Edge Cases: Releasing references',
   },
   {
-    id: 'cl-q15',
+    id: 'q-c2-code-once',
     topicId: 'week-1/closures-lexical-env',
     type: 'code',
-    difficulty: 'beginner',
-    conceptTag: 'once-wrapper-impl',
-    learningObjective: 'Implement the classic `once(fn)` closure decorator',
+    difficulty: 'intermediate',
+    skillTier: 'intermediate',
+    conceptTag: 'once-wrapper-pattern',
+    learningObjective:
+      'Implement a `once(fn)` closure helper that invokes `fn` at most once and caches its return value.',
     prompt:
-      'Implement `once(fn)` returning a wrapped function that executes `fn(...args)` ONLY on its first call, caches its return value in a closure, and returns that same cached result on every subsequent call without invoking `fn` again.',
+      'Write `once(fn)` returning a wrapper function that calls `fn(...args)` only on the first invocation and returns that first cached result on every subsequent call.',
     requirements: [
-      'Forward all arguments (`...args`) on the first invocation.',
-      'Preserve and return the first invocation’s return value (even if falsy like `0`, `false`, or `undefined`) on subsequent calls.',
-      'Ensure `fn` executes at most once per wrapper instance.',
+      'Invoke `fn` at most once even if the returned function is called multiple times.',
+      'Forward all arguments on the first call and cache the returned result (including falsy values like `0`).',
     ],
     examples: [
-      {
-        input: 'const init = once((x) => x * 2); init(5); init(99)',
-        output: '10 (on both calls)',
-      },
+      { input: 'const init = once((x) => x * 2); [init(5), init(99)]', output: '[10, 10]' },
     ],
     starterCode: `function once(fn) {
-  // Run fn at most once using private closure flags
+  // Keep called flag & cached result private inside closure
+  return function (...args) {
+    return fn(...args);
+  };
 }`,
-    explanation:
-      'Because `ran` and `result` live privately in `once`’s Lexical Environment, `once` guarantees idempotent single-run initialization anywhere.',
-    hints: ['Track `let ran = false; let result;` and check `if (!ran) { ran = true; result = fn(...args); }`.'],
     testCases: [
       {
-        id: 'cl-code1-1',
-        description: 'executes fn once and caches result across subsequent calls',
-        assertionCode:
-          'let count = 0; const init = once((a, b) => { count += 1; return a + b; }); assert.equal(init(3, 4), 7); assert.equal(init(10, 20), 7); assert.equal(count, 1);',
+        id: 'tc-q-once-1',
+        description: 'Calls fn exactly once and returns cached result on repeat calls',
+        assertionCode: `
+          let count = 0;
+          const runOnce = once((n) => { count += 1; return n * 2; });
+          assert.equal(runOnce(5), 10);
+          assert.equal(runOnce(99), 10);
+          assert.equal(count, 1);
+        `,
       },
       {
-        id: 'cl-code1-2',
-        description: 'handles falsy return values without re-invoking fn',
-        assertionCode:
-          'let count = 0; const f = once(() => { count += 1; return 0; }); assert.equal(f(), 0); assert.equal(f(), 0); assert.equal(count, 1);',
+        id: 'tc-q-once-2',
+        description: 'Preserves falsy cached return value (0)',
+        assertionCode: `
+          let count = 0;
+          const zeroOnce = once(() => { count += 1; return 0; });
+          assert.equal(zeroOnce(), 0);
+          assert.equal(zeroOnce(), 0);
+          assert.equal(count, 1);
+        `,
       },
     ],
-  },
-  {
-    id: 'cl-q16',
-    topicId: 'week-1/closures-lexical-env',
-    type: 'code',
-    difficulty: 'intermediate',
-    conceptTag: 'undoable-state-closure',
-    learningObjective: 'Build a stateful closure managing private history & undo capability',
-    prompt:
-      'Implement `createUndoBox(initialValue)` returning `{ get(), set(nextValue), undo(), canUndo() }` backed strictly by private closure state (`current` and `history` stack). Calling `undo()` pops the last saved prior value cleanly (or returns `false` if history is empty; returns `true` if undone).',
-    requirements: [
-      '`get()` returns current value.',
-      '`set(nextValue)` pushes previous `current` to private history stack and updates `current = nextValue`.',
-      '`undo()` restores previous value when `history.length > 0` and returns `true`; otherwise returns `false`.',
-      '`canUndo()` returns boolean.',
-    ],
-    examples: [
-      {
-        input: 'const box = createUndoBox("a"); box.set("b"); box.undo(); box.get()',
-        output: '"a"',
-      },
-    ],
-    starterCode: `function createUndoBox(initialValue) {
-  // Encapsulate current value and undo history via closure
-}`,
     explanation:
-      'Closures let you build clean, tamper-proof state machines (`undo`/`redo`, caches, queues) where callers can only transition state through explicit methods.',
-    hints: ['Keep `let current = initialValue; const history = [];` inside `createUndoBox`.'],
-    testCases: [
-      {
-        id: 'cl-code2-1',
-        description: 'supports set, canUndo, and undo accurately',
-        assertionCode:
-          'const b = createUndoBox(1); assert.equal(b.canUndo(), false); b.set(2); b.set(3); assert.equal(b.canUndo(), true); assert.equal(b.undo(), true); assert.equal(b.get(), 2); assert.equal(b.undo(), true); assert.equal(b.get(), 1); assert.equal(b.undo(), false);',
-      },
-      {
-        id: 'cl-code2-2',
-        description: 'isolates separate undo box instances',
-        assertionCode:
-          'const a = createUndoBox("x"); const b = createUndoBox("y"); a.set("z"); assert.equal(a.get(), "z"); assert.equal(b.get(), "y"); assert.equal(b.canUndo(), false);',
-      },
-    ],
+      'Closing over `let called = false` and `let cached` lets the wrapper short-circuit on every call after the first.',
+    hints: ['Track `let called = false;` rather than checking `if (cached !== undefined)` so falsy values still cache.'],
+    referenceSolution: `function once(fn) {
+  let called = false;
+  let cached;
+  return function (...args) {
+    if (!called) {
+      called = true;
+      cached = fn(...args);
+    }
+    return cached;
+  };
+}`,
+    lessonSectionHint: 'Cheat Sheet: Run-once wrapper',
   },
 ];

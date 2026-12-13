@@ -289,6 +289,8 @@ export async function deleteAuthenticatedAccountCompletely(params: {
     fileProgressRepository.deleteProgress(ownerId),
     fileProgressRepository.deletePracticeSessionsForOwner(ownerId),
     fileProgressRepository.deletePrivacyRecord(ownerId),
+    fileProgressRepository.revokeAllSessionsForUser(ownerId),
+    fileProgressRepository.deleteOAuthAccountsForUser(ownerId),
   ]);
 
   const receiptId = `del_${crypto.randomBytes(6).toString('hex')}`;

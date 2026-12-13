@@ -8,10 +8,12 @@ export default function robots(): MetadataRoute.Robots {
         userAgent: '*',
         allow: [
           '/',
+          '/javascript',
+          '/javascript/',
           '/features',
           '/about',
           '/contact',
-          '/roadmap/',
+          '/projects',
           '/projects/',
           '/privacy-policy',
           '/terms',
@@ -21,6 +23,7 @@ export default function robots(): MetadataRoute.Robots {
         disallow: [
           '/api/',
           '/dashboard',
+          '/playground',
           '/revision',
           '/settings',
           '/login',

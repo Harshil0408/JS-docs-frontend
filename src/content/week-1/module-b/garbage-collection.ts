@@ -10,6 +10,37 @@ export const garbageCollectionBundle: TopicContentBundle = {
       fitTitle: 'Good Habits to Prevent Memory Leaks',
       avoidTitle: 'Unnecessary Manual Memory Tricks',
     },
+    officialDefinition: {
+      definition:
+        'JavaScript engines perform automatic memory management using tracing **Mark-and-Sweep Garbage Collection**: starting from engine Roots (globals, active Call Stack frames, timers, and DOM listeners), unreachable Heap objects—even mutually referencing cycles—are reclaimed asynchronously.',
+      simpleExplanation:
+        'You don’t manually `free()` Heap objects in JS: the Garbage Collector periodically traces downward from live Roots and cleans up every Heap object that running code can no longer reach.',
+      specOrigin: 'ecmascript',
+    },
+    keyTerms: [
+      {
+        term: 'Reachability from Roots',
+        explanation:
+          'Any object reachable via globals, active local variables, timers, listeners, or closures stays marked Alive; everything detached becomes Sweepable.',
+      },
+      {
+        term: 'Cyclic Islands Still Collect',
+        explanation:
+          'Even if `a.partner = b; b.partner = a;`, setting `a = null; b = null;` detaches both from Roots so Mark-and-Sweep collects the whole cycle cleanly.',
+      },
+    ],
+    basicSyntax: {
+      title: 'Severing the Final Root Link Allows Reclamation',
+      code: `let cache = { items: [1, 2, 3] };
+let alias = cache.items; // 2 paths to [1,2,3]
+cache = null;            // outer container sweepable; alias STILL keeps array alive!
+alias = null;            // NOW [1,2,3] is unreachable and eligible for GC`,
+      output: 'Memory reclaims automatically once zero root paths remain',
+      parts: [
+        { token: 'cache = null', meaning: 'Drops outer box only; inner `alias` still anchors `[1,2,3]`.' },
+        { token: 'alias = null', meaning: 'Releases final path so `[1,2,3]` becomes unreachable.' },
+      ],
+    },
     problemSolved:
       'Modern web apps run for hours inside one tab without reloading. If objects stayed in memory forever, tabs would quickly slow down and crash. Automatic garbage collection exists so JavaScript can safely clean up forgotten objects on its own.',
     understanding: [
@@ -72,9 +103,9 @@ b = null;`,
     },
     realWorldUseCases: [
       {
-        title: 'Cleaning up subscriptions, intervals, and event listeners in React `useEffect`',
+        title: 'Unsubscribing timers & DOM listeners on view teardown',
         scenario:
-          'If you register `window.addEventListener("resize", handler)` or `setInterval(...)` inside a component and forget the cleanup `return () => ...`, the browser’s event registry acts as a Root keeping your handler closure—and every DOM node or large array inside that component—alive in memory after unmount.',
+          'If you register `window.addEventListener("resize", handler)` or `setInterval(...)` and forget cleanup (`clearInterval` / `removeEventListener`), the browser registry acts as a live Root pinning your handler closure—and every large array it captures—in RAM indefinitely.',
       },
       {
         title: 'Using `WeakMap` for object-keyed caches',
@@ -95,7 +126,7 @@ export function trackEvent(payload) {
       },
     ],
     whenToUse: [
-      'Always clear timers (`clearInterval`), remove event listeners, abort fetches, and empty large caches in React cleanup functions (`return () => ...`).',
+      'Always clear timers (`clearInterval`), remove event listeners, abort in-flight fetches (`AbortController`), and bound cache sizes on teardown.',
     ],
     whenToAvoid: [
       'Do not set small local variables to `null` inside short helper functions—they already clear naturally as soon as the function returns.',
@@ -112,6 +143,14 @@ export function trackEvent(payload) {
           'Step through `Garbage Collection: Reachability & Mark-and-Sweep` and watch the Marked vs Unreachable counters update.',
         whatToWatch:
           'Notice how dropping `primary = null` turns only the outer box red/dashed while `backup` protects the inner cache.',
+      },
+    ],
+    documentationLinks: [
+      {
+        label: 'MDN: Memory Management & Garbage Collection',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Memory_management',
+        source: 'MDN',
+        note: 'Allocation lifecycle, Mark-and-Sweep reachability, and common retention pitfalls.',
       },
     ],
     relatedTopicIds: [

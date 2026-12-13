@@ -356,7 +356,7 @@ console.log(run("inner").join(":"));`,
     conceptTag: 'fix-arrow-map-objects',
     learningObjective: 'Fix arrow object literal return + detached method `this` in a small builder',
     prompt:
-      '`buildTagObjects(tags)` currently returns `[undefined, ...]` because `{ tag: t, length: t.length }` parses as a labeled block rather than an object expression! Fix it cleanly.',
+      '`buildTagObjects(tags)` currently throws a `SyntaxError` because `{ tag: t, length: t.length }` parses as a function block body with a label instead of an object literal! (Even single-key `{ tag: t }` would return `[undefined, ...]`). Wrap the returned object cleanly so `map` builds `{ tag, length }` objects.',
     codeSnippet: `function buildTagObjects(tags) {
   return tags.map((t) => { tag: t, length: t.length });
 }`,
@@ -364,7 +364,7 @@ console.log(run("inner").join(":"));`,
   return tags.map((t) => { tag: t, length: t.length });
 }`,
     explanation:
-      'Wrapping `({ tag: t, length: t.length })` makes the object literal the returned expression cleanly (actually the original snippet even causes a SyntaxError because two properties look like invalid statements after the label!).',
+      'Without outer parentheses `=> ({ tag: t, length: t.length })`, `{` opens an arrow block body—throwing `SyntaxError` here on two comma-separated properties (or silently returning `undefined` on a single key).',
     hints: ['Wrap `{ tag: t, length: t.length }` in parentheses `=> ({ tag: t, length: t.length })`.'],
     testCases: [
       {

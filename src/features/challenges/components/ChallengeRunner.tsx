@@ -2,13 +2,22 @@
 
 import { useState } from "react";
 import {
+  AlertCircle,
+  BookOpen,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  Eye,
   FlaskConical,
   Lightbulb,
   Play,
   Terminal,
   XCircle,
 } from "lucide-react";
+import {
+  getChallengeHiddenTestsAction,
+  revealChallengeSolutionAction,
+} from "@/app/actions/challenge.actions";
 import { CodePlayground } from "@/components/shared/CodePlayground";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -18,12 +27,16 @@ import {
   type ChallengeEvaluationResult,
   type CodeSnippetRunResult,
 } from "@/features/challenges/lib/challenge-evaluator";
+import { explainJsErrorForBeginner } from "@/lib/errors/explain-js-error";
 import {
   getLanguageAdapter,
   type SupportedLanguage,
 } from "@/lib/sandbox/language-adapter";
 import { useLearningStore } from "@/stores/useLearningStore";
-import type { ChallengeDefinition } from "@/types/curriculum";
+import type {
+  ChallengeDefinition,
+  ChallengeTestCase,
+} from "@/types/curriculum";
 import { cn } from "@/lib/utils/cn";
 
 interface ChallengeRunnerProps {
@@ -53,6 +66,14 @@ function renderChallengePrompt(prompt: string) {
       </p>
     ) : null;
   });
+}
+
+function ladderBadgeLabel(tier?: ChallengeDefinition["ladderTier"]): string | null {
+  if (tier === "warm-up") return "1 · Warm-up";
+  if (tier === "fix") return "2 · Fix";
+  if (tier === "build") return "3 · Build";
+  if (tier === "stretch") return "4 · Stretch";
+  return null;
 }
 
 function difficultyBadgeVariant(diff: ChallengeDefinition["difficulty"]) {
@@ -92,6 +113,24 @@ export function ChallengeRunner({ topicId, challenges }: ChallengeRunnerProps) {
   const [language, setLanguage] = useState<SupportedLanguage>("javascript");
   const [running, setRunning] = useState(false);
   const [runningSnippet, setRunningSnippet] = useState(false);
+  const [hiddenTestsCache, setHiddenTestsCache] = useState<
+    Record<string, ChallengeTestCase[]>
+  >({});
+  const [revealedSolutionMap, setRevealedSolutionMap] = useState<
+    Record<
+      string,
+      {
+        referenceSolution: string;
+        solutionExplanation: string[];
+        complexityNote: string | null;
+      }
+    >
+  >({});
+  const [revealingSolution, setRevealingSolution] = useState(false);
+  const [solutionError, setSolutionError] = useState<string | null>(null);
+  const [showSolutionMap, setShowSolutionMap] = useState<
+    Record<string, boolean>
+  >({});
 
   if (!activeChallenge) {
     return null;
@@ -116,9 +155,16 @@ export function ChallengeRunner({ topicId, challenges }: ChallengeRunnerProps) {
   const isSolved = Boolean(attempt?.solved);
   const adapter = getLanguageAdapter(language);
 
+  const revealedSolution = revealedSolutionMap[activeChallenge.id];
+  const isSolutionShown = Boolean(showSolutionMap[activeChallenge.id]);
+  const hasAttemptedCurrent = Boolean(
+    attempt?.attempts || evalResult || snippetResult || predFeedback
+  );
+
   const handleRunSnippet = async () => {
     if (activeChallenge.kind !== "code") return;
     setRunningSnippet(true);
+    setSolutionError(null);
     const res = await runCodeSnippetInWorker(
       currentCode,
       activeChallenge.preludeCode,
@@ -131,9 +177,38 @@ export function ChallengeRunner({ topicId, challenges }: ChallengeRunnerProps) {
   const handleRunTests = async () => {
     if (activeChallenge.kind !== "code") return;
     setRunning(true);
+    setSolutionError(null);
+
+    let hiddenCases = hiddenTestsCache[activeChallenge.id] ?? [];
+    if (
+      hiddenCases.length === 0 &&
+      (activeChallenge.hiddenChecksCount ?? 0) > 0
+    ) {
+      hiddenCases = await getChallengeHiddenTestsAction({
+        challengeId: activeChallenge.id,
+      })
+        .then((res) => (res.ok ? res.hiddenTestCases : []))
+        .catch(() => [] as ChallengeTestCase[]);
+
+      if (hiddenCases.length > 0) {
+        setHiddenTestsCache((prev) => ({
+          ...prev,
+          [activeChallenge.id]: hiddenCases,
+        }));
+      }
+    }
+
+    const challengeWithHidden: ChallengeDefinition =
+      hiddenCases.length > 0
+        ? {
+            ...activeChallenge,
+            testCases: [...(activeChallenge.testCases ?? []), ...hiddenCases],
+          }
+        : activeChallenge;
+
     const result = await evaluateChallengeCode(
       currentCode,
-      activeChallenge,
+      challengeWithHidden,
       language,
     );
     setRunning(false);
@@ -144,6 +219,52 @@ export function ChallengeRunner({ topicId, challenges }: ChallengeRunnerProps) {
       solved: result.allPassed,
       lastCode: currentCode,
     });
+  };
+
+  const handleRevealSolution = async () => {
+    if (!activeChallenge) return;
+    if (revealedSolution) {
+      setShowSolutionMap((prev) => ({
+        ...prev,
+        [activeChallenge.id]: !prev[activeChallenge.id],
+      }));
+      return;
+    }
+
+    setRevealingSolution(true);
+    setSolutionError(null);
+    try {
+      const res = await revealChallengeSolutionAction({
+        challengeId: activeChallenge.id,
+        hasAttemptedLocally: hasAttemptedCurrent,
+      });
+      if (!res.ok) {
+        setSolutionError(res.error);
+        return;
+      }
+      if (!res.referenceSolution) {
+        setSolutionError(
+          "No worked reference solution is attached to this challenge yet."
+        );
+        return;
+      }
+      setRevealedSolutionMap((prev) => ({
+        ...prev,
+        [activeChallenge.id]: {
+          referenceSolution: res.referenceSolution!,
+          solutionExplanation: res.solutionExplanation,
+          complexityNote: res.complexityNote,
+        },
+      }));
+      setShowSolutionMap((prev) => ({
+        ...prev,
+        [activeChallenge.id]: true,
+      }));
+    } catch {
+      setSolutionError("Unable to load reference solution right now.");
+    } finally {
+      setRevealingSolution(false);
+    }
   };
 
   const handleCheckPrediction = () => {
@@ -184,7 +305,9 @@ export function ChallengeRunner({ topicId, challenges }: ChallengeRunnerProps) {
         <div className="flex items-center gap-2">
           <FlaskConical className="h-4 w-4 text-accent" />
           <h2 className="text-sm font-semibold tracking-tight text-foreground">
-            Practical Engineering Challenges
+            {challenges.some((c) => c.ladderTier)
+              ? "Practice Ladder"
+              : "Practical Engineering Challenges"}
           </h2>
         </div>
 
@@ -192,6 +315,7 @@ export function ChallengeRunner({ topicId, challenges }: ChallengeRunnerProps) {
           {challenges.map((ch) => {
             const solved = Boolean(challengeAttempts[ch.id]?.solved);
             const active = ch.id === activeChallenge.id;
+            const ladderLabel = ladderBadgeLabel(ch.ladderTier);
             return (
               <button
                 key={ch.id}
@@ -205,10 +329,12 @@ export function ChallengeRunner({ topicId, challenges }: ChallengeRunnerProps) {
                 )}
               >
                 <Badge
-                  variant={difficultyBadgeVariant(ch.difficulty)}
-                  className="capitalize"
+                  variant={
+                    ch.ladderTier ? "accent" : difficultyBadgeVariant(ch.difficulty)
+                  }
+                  className={ch.ladderTier ? "" : "capitalize"}
                 >
-                  {ch.difficulty}
+                  {ladderLabel ?? ch.difficulty}
                 </Badge>
                 <span className="max-w-[160px] truncate">{ch.title}</span>
                 {solved ? (
@@ -223,7 +349,7 @@ export function ChallengeRunner({ topicId, challenges }: ChallengeRunnerProps) {
       {/* Active Challenge Details */}
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-sm font-semibold text-foreground">
               {activeChallenge.title}
             </h3>
@@ -233,6 +359,12 @@ export function ChallengeRunner({ topicId, challenges }: ChallengeRunnerProps) {
             >
               {activeChallenge.difficulty}
             </Badge>
+            {activeChallenge.skillTier &&
+            activeChallenge.skillTier !== activeChallenge.difficulty ? (
+              <Badge variant="outline" className="capitalize">
+                {activeChallenge.skillTier}
+              </Badge>
+            ) : null}
           </div>
           {isSolved ? (
             <Badge variant="success">
@@ -242,7 +374,95 @@ export function ChallengeRunner({ topicId, challenges }: ChallengeRunnerProps) {
           ) : null}
         </div>
 
-        <div>{renderChallengePrompt(activeChallenge.prompt)}</div>
+        <div className="space-y-2">{renderChallengePrompt(activeChallenge.prompt)}</div>
+
+        {activeChallenge.whyMatters ? (
+          <div className="rounded-sm border border-accent/25 bg-accent/5 px-3 py-2 text-xs text-foreground">
+            <strong className="font-semibold text-accent">
+              Why this matters:{' '}
+            </strong>
+            <span className="text-muted-foreground">
+              {activeChallenge.whyMatters}
+            </span>
+          </div>
+        ) : null}
+
+        {activeChallenge.requiredConcepts &&
+        activeChallenge.requiredConcepts.length > 0 ? (
+          <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+            <span className="font-medium text-muted-foreground">
+              Concepts used:
+            </span>
+            {activeChallenge.requiredConcepts.map((concept) => (
+              <Badge key={concept} variant="outline">
+                {concept}
+              </Badge>
+            ))}
+          </div>
+        ) : null}
+
+        {activeChallenge.examples && activeChallenge.examples.length > 0 ? (
+          <div className="rounded-sm border border-border bg-surface-subtle/30 p-3 space-y-2">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              Input / Output Examples
+            </span>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {activeChallenge.examples.map((ex, i) => (
+                <div
+                  key={`${activeChallenge.id}-ex-${i}`}
+                  className="rounded-xs border border-border bg-surface p-2 font-mono text-[11px] space-y-1"
+                >
+                  <div>
+                    <span className="text-muted-foreground">Input: </span>
+                    <span className="text-foreground">{ex.input}</span>
+                  </div>
+                  <div>
+                    <span className="text-muted-foreground">Output: </span>
+                    <span className="text-emerald-600 dark:text-emerald-400">
+                      {ex.output}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : null}
+
+        {activeChallenge.constraints &&
+        activeChallenge.constraints.length > 0 ? (
+          <div className="rounded-sm border border-border bg-surface-subtle/20 px-3 py-2 text-xs space-y-1">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              Constraints &amp; Rules
+            </span>
+            <ul className="list-disc pl-4 space-y-0.5 text-muted-foreground">
+              {activeChallenge.constraints.map((c) => (
+                <li key={c}>{c}</li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+
+        {activeChallenge.beforeYouCode ? (
+          <div className="rounded-sm border border-border bg-surface-subtle/30 px-3 py-2 text-xs space-y-1.5">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-accent">
+              Plan Before Writing Code
+            </span>
+            <p className="text-foreground">
+              <strong>Task: </strong>
+              {activeChallenge.beforeYouCode.expectedTask}
+            </p>
+            <p className="text-muted-foreground">
+              {activeChallenge.beforeYouCode.starterExplanation}
+            </p>
+            {activeChallenge.beforeYouCode.prerequisites.length > 0 ? (
+              <ul className="list-disc pl-4 space-y-0.5 text-muted-foreground">
+                {activeChallenge.beforeYouCode.prerequisites.map((step) => (
+                  <li key={step}>{step}</li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        ) : null}
 
         {/* Prediction Mode vs Code Mode */}
         {activeChallenge.kind === "prediction" && activeChallenge.options ? (
@@ -404,9 +624,30 @@ export function ChallengeRunner({ topicId, challenges }: ChallengeRunnerProps) {
                   </p>
                 ) : null}
                 {snippetResult.error ? (
-                  <div className="rounded-sm border border-rose-500/40 bg-rose-500/10 p-2 font-mono text-[11px] text-rose-700 dark:text-rose-300">
-                    {snippetResult.error}
-                  </div>
+                  (() => {
+                    const explained = explainJsErrorForBeginner(snippetResult.error);
+                    return (
+                      <div className="space-y-2 rounded-sm border border-rose-500/40 bg-rose-500/10 p-2.5 text-xs">
+                        <div className="font-mono text-[11px] text-rose-700 dark:text-rose-300">
+                          {snippetResult.error}
+                        </div>
+                        <div className="rounded-xs border border-rose-500/20 bg-surface p-2 space-y-1">
+                          <p className="flex items-center gap-1.5 font-semibold text-foreground">
+                            <AlertCircle className="h-3.5 w-3.5 text-rose-500" />
+                            <span>{explained.title}</span>
+                          </p>
+                          <p className="text-[11px] text-muted-foreground">
+                            {explained.beginnerExplanation}
+                          </p>
+                          <ul className="list-disc pl-4 space-y-0.5 text-[11px] text-muted-foreground">
+                            {explained.checklist.map((tip) => (
+                              <li key={tip}>{tip}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      </div>
+                    );
+                  })()
                 ) : snippetResult.logs.length > 0 ? (
                   <div className="rounded-sm border border-border bg-surface p-2 font-mono text-[11px] space-y-0.5">
                     {snippetResult.logs.map((line, i) => (
@@ -444,9 +685,32 @@ export function ChallengeRunner({ topicId, challenges }: ChallengeRunnerProps) {
                 ) : null}
 
                 {evalResult.runtimeError ? (
-                  <div className="rounded-sm border border-rose-500/40 bg-rose-500/10 p-2.5 font-mono text-xs text-rose-700 dark:text-rose-300">
-                    {evalResult.runtimeError}
-                  </div>
+                  (() => {
+                    const explained = explainJsErrorForBeginner(
+                      evalResult.runtimeError,
+                    );
+                    return (
+                      <div className="space-y-2 rounded-sm border border-rose-500/40 bg-rose-500/10 p-2.5 text-xs">
+                        <div className="font-mono text-xs text-rose-700 dark:text-rose-300">
+                          {evalResult.runtimeError}
+                        </div>
+                        <div className="rounded-xs border border-rose-500/20 bg-surface p-2 space-y-1">
+                          <p className="flex items-center gap-1.5 font-semibold text-foreground">
+                            <AlertCircle className="h-3.5 w-3.5 text-rose-500" />
+                            <span>{explained.title}</span>
+                          </p>
+                          <p className="text-[11px] text-muted-foreground">
+                            {explained.beginnerExplanation}
+                          </p>
+                          <ul className="list-disc pl-4 space-y-0.5 text-[11px] text-muted-foreground">
+                            {explained.checklist.map((tip) => (
+                              <li key={tip}>{tip}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      </div>
+                    );
+                  })()
                 ) : null}
 
                 <ul className="space-y-1.5">
@@ -470,9 +734,18 @@ export function ChallengeRunner({ topicId, challenges }: ChallengeRunnerProps) {
                           <div>
                             <p className="font-medium">{tc.description}</p>
                             {tc.error && !(tc.expected && tc.actual) ? (
-                              <p className="mt-0.5 font-mono text-[11px] text-rose-600 dark:text-rose-400">
-                                {tc.error}
-                              </p>
+                              <div className="mt-1 space-y-1">
+                                <p className="font-mono text-[11px] text-rose-600 dark:text-rose-400">
+                                  {tc.error}
+                                </p>
+                                <p className="text-[11px] text-muted-foreground">
+                                  Tip:{' '}
+                                  {
+                                    explainJsErrorForBeginner(tc.error)
+                                      .beginnerExplanation
+                                  }
+                                </p>
+                              </div>
                             ) : null}
                           </div>
                         </div>
@@ -570,6 +843,76 @@ export function ChallengeRunner({ topicId, challenges }: ChallengeRunnerProps) {
           <div className="rounded-sm border border-emerald-500/35 bg-emerald-500/10 p-3 text-xs text-emerald-800 dark:text-emerald-300">
             <span className="font-semibold">Takeaway: </span>
             {activeChallenge.referenceInsight}
+          </div>
+        ) : null}
+
+        {/* Server-Gated Reference Solution (revealed only after an attempt) */}
+        {activeChallenge.hasReferenceSolution || revealedSolution ? (
+          <div className="rounded-md border border-border bg-surface-subtle/35 p-3 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
+                <BookOpen className="h-3.5 w-3.5 text-accent" />
+                <span>Worked Reference Solution</span>
+              </div>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={revealingSolution}
+                onClick={() => void handleRevealSolution()}
+              >
+                <Eye className="h-3.5 w-3.5" />
+                <span>
+                  {revealingSolution
+                    ? "Loading…"
+                    : revealedSolution
+                      ? isSolutionShown
+                        ? "Hide Solution"
+                        : "Show Solution"
+                      : "Reveal Reference Solution"}
+                </span>
+                {revealedSolution ? (
+                  isSolutionShown ? (
+                    <ChevronUp className="h-3.5 w-3.5" />
+                  ) : (
+                    <ChevronDown className="h-3.5 w-3.5" />
+                  )
+                ) : null}
+              </Button>
+            </div>
+
+            {solutionError ? (
+              <p className="text-[11px] text-amber-600 dark:text-amber-400">
+                {solutionError}
+              </p>
+            ) : !revealedSolution ? (
+              <p className="text-[11px] text-muted-foreground">
+                {hasAttemptedCurrent
+                  ? "Attempt recorded — you can inspect a reference solution if needed."
+                  : "Submit or run your own code first to unlock the reference walkthrough."}
+              </p>
+            ) : isSolutionShown ? (
+              <div className="space-y-2.5 pt-1">
+                <pre className="overflow-x-auto rounded-sm border border-border bg-surface p-3 font-mono text-xs leading-relaxed text-foreground">
+                  <code>{revealedSolution.referenceSolution.trimEnd()}</code>
+                </pre>
+                {revealedSolution.solutionExplanation.length > 0 ? (
+                  <div className="space-y-1 text-xs leading-relaxed text-muted-foreground">
+                    <strong className="text-foreground">Walkthrough:</strong>
+                    <ol className="list-decimal pl-4 space-y-0.5">
+                      {revealedSolution.solutionExplanation.map((line, i) => (
+                        <li key={i}>{line}</li>
+                      ))}
+                    </ol>
+                  </div>
+                ) : null}
+                {revealedSolution.complexityNote ? (
+                  <p className="font-mono text-[11px] text-accent">
+                    Complexity: {revealedSolution.complexityNote}
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
           </div>
         ) : null}
       </div>

@@ -8,10 +8,42 @@ export const objectReferencesMutationBundle: TopicContentBundle = {
       intro: 'Why Editing One Variable Can Change Another Object',
       internals: 'How Shared Heap Boxes Update Together',
       fitTitle: 'When Changing an Object Directly Is Fine',
-      avoidTitle: 'When Shared Edits Break React or Caches',
+      avoidTitle: 'When Shared Edits Break Caches & Undo Logs',
+    },
+    officialDefinition: {
+      definition:
+        'Assigning an object binding (`const alias = original`) copies the **object reference pointer** rather than allocating a second object; mutating any property through either binding writes directly into the single shared Heap object visible across all aliases.',
+      simpleExplanation:
+        'Writing `const user2 = user1` gives two names to the same object in RAM: changing `user2.city` updates what `user1.city` sees, whereas reassigning `user2 = {}` disconnects `user2` onto a new object.',
+      specOrigin: 'ecmascript',
+    },
+    keyTerms: [
+      {
+        term: 'Reference Aliasing (`user2 = user1`)',
+        explanation:
+          'Two stack variables holding the exact same Heap address (`user1 === user2` is `true`).',
+      },
+      {
+        term: 'In-Place Mutation vs Rebinding',
+        explanation:
+          '`user2.name = "Asha"` alters the shared Heap object (`user1` sees it); `user2 = { name: "Asha" }` aims `user2` at a brand-new Heap object (`user1` untouched).',
+      },
+    ],
+    basicSyntax: {
+      title: 'Aliasing Mutation vs Reference Rebinding',
+      code: `const original = { city: "Surat" };
+let alias = original;
+alias.city = "Mumbai";           // Mutates shared box -> original sees "Mumbai"
+alias = { city: "Pune" };        // Rebinds alias -> original stays "Mumbai"!
+console.log(original.city, alias.city);`,
+      output: 'Mumbai Pune',
+      parts: [
+        { token: 'alias.city = "Mumbai"', meaning: 'Follows pointer and mutates shared Heap object.' },
+        { token: 'alias = { city: "Pune" }', meaning: 'Reassigns `alias` binding itself to a brand-new Heap object.' },
+      ],
     },
     problemSolved:
-      'If two parts of an app hold the same object and one of them edits a property inside it, the other part changes by surprise. This causes skipped UI updates in React, broken Undo buttons, and strange bugs across screens.',
+      'If two parts of an app hold the same object and one of them edits a property inside it, the other part changes by surprise. This causes skipped reference-equality updates, broken Undo logs, and hard-to-trace state bugs across screens.',
     understanding: [
       'Writing `const user2 = user1` does NOT make a second object. Both `user1` and `user2` become two labels pointing to the exact same object sitting in Heap memory.',
       'When you change `user2.address.city = "Mumbai"`, you open that shared box and change its value. Next time anything reads `user1.address.city`, it sees `"Mumbai"` too.',
@@ -19,7 +51,7 @@ export const objectReferencesMutationBundle: TopicContentBundle = {
     ],
     howItWorks: [
       'Nested objects live as linked boxes in Heap memory. In `user1 = { name: "John", address: { city: "Surat" } }`, `user1` points to the outer box, which holds a link to the inner `address` box.',
-      'Even calling `setUser(user2)` in React checks if the outer box address changed. If you edited a field inside the same box instead of making a new copy, React sees the same address and skips updating the screen.',
+      'Any state subscriber comparing `prevUser === nextUser` checks only whether the outer Heap address changed! If you mutated a field inside the same box instead of allocating a fresh copy, reference checks report "no change" and skip updates.',
     ],
     practicalExamples: [
       {
@@ -89,19 +121,19 @@ user2: @obj_2 ───┘                                     │
     },
     realWorldUseCases: [
       {
-        title: 'React `useState` skipping re-renders after `.push()` or direct edits',
+        title: 'Reference-based state stores skipping updates after `.push()`',
         scenario:
-          'If you run `items.push(newItem); setItems(items);`, React sees the exact same array Heap pointer (`prevItems === items`) and bails out of re-rendering. Returning `[...items, newItem]` creates a new Heap reference so React knows state changed.',
-        exampleCode: `// Broken in React:
-// items.push(next); setItems(items);
+          'If a store writes `items.push(newItem); commitState(items);`, any subscriber comparing `prevItems === items` sees the exact same array Heap address and assumes nothing changed. Returning `[...items, newItem]` allocates a new Heap reference cleanly.',
+        exampleCode: `// Broken (mutated reference equals itself):
+// items.push(next); notifyIfChanged(prevItems, items);
 
-// Correct:
-// setItems((prev) => [...prev, next]);`,
+// Clean immutable update:
+// const nextItems = [...items, next];`,
       },
       {
-        title: 'Sorting or reversing prop arrays inside components',
+        title: 'Sorting or reversing shared caller arrays',
         scenario:
-          '`Array.prototype.sort()` and `.reverse()` mutate arrays in place! Running `props.items.sort(...)` mutates your parent component’s array directly—breaking React’s immutability rules and triggering strict-mode bugs. Use `[...props.items].sort(...)` or `.toSorted(...)`.',
+          '`Array.prototype.sort()` and `.reverse()` mutate arrays in place! Running `items.sort(...)` directly on shared state mutates the original caller array unexpectedly. Use `[...items].sort(...)` or ES2023 `.toSorted(...)`.',
       },
     ],
     commonMistakes: [
@@ -120,7 +152,7 @@ console.log(prices === sorted); // true`,
       'Building and filling a brand-new local object or array inside a helper before returning it is fast and completely safe because nothing else points to it yet.',
     ],
     whenToAvoid: [
-      'Never edit objects or arrays directly when they come from React state, props, store state, function arguments, or shared caches—make a fresh copy first.',
+      'Never edit objects or arrays directly when they come from shared application state, history snapshots, function arguments, or shared caches—make a fresh copy first.',
     ],
     thingsWorthRemembering: [
       'Writing `b = a` shares the address; it does NOT copy the object.',
@@ -134,6 +166,14 @@ console.log(prices === sorted); // true`,
           'Step through `2. Object Assignment & Nested Mutation`, then change `"Mumbai"` using the city mutator or edit the code to add `user2 = { name: "New" }`.',
         whatToWatch:
           'Watch the `Shared (2 refs)` badge drop to `1 ref` as soon as `user2` is reassigned to a fresh Heap object.',
+      },
+    ],
+    documentationLinks: [
+      {
+        label: 'MDN: Working with Objects & Reference Comparison',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Working_with_objects#comparing_objects',
+        source: 'MDN',
+        note: 'Why object bindings hold references and how identity comparisons behave.',
       },
     ],
     relatedTopicIds: [

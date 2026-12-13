@@ -10,6 +10,38 @@ export const primitiveVsReferenceBundle: TopicContentBundle = {
       fitTitle: 'When Simple Values Make Apps Faster',
       avoidTitle: 'Watch Out With Object Comparisons',
     },
+    officialDefinition: {
+      definition:
+        'ECMAScript separates all runtime values into seven immutable primitive types (`string`, `number`, `bigint`, `boolean`, `undefined`, `null`, `symbol`) stored/copied by value, and `Object` types (plain objects, arrays, functions, maps, sets) manipulated via shared Heap memory references.',
+      simpleExplanation:
+        'Copying a primitive (`let b = a`) gives `b` its own completely independent value; assigning an object (`let obj2 = obj1`) copies only its pointer address so both variables view the exact same Heap object.',
+      specOrigin: 'ecmascript',
+    },
+    keyTerms: [
+      {
+        term: 'Value Comparison (`===` on Primitives)',
+        explanation:
+          'Compares actual content directly: `"abc" === "abc"` is `true` regardless of where each string originated.',
+      },
+      {
+        term: 'Reference Identity (`===` on Objects)',
+        explanation:
+          'Compares pointer addresses rather than contents: `{ id: 1 } === { id: 1 }` is `false` because two separate Heap boxes were allocated.',
+      },
+    ],
+    basicSyntax: {
+      title: 'Primitive Value Equality vs Object Reference Equality',
+      code: `const x = "js";
+const y = "js";
+const objA = { id: 1 };
+const objB = { id: 1 };
+console.log(x === y, objA === objB); // true false`,
+      output: 'true false',
+      parts: [
+        { token: 'x === y', meaning: 'Primitives match directly by value (`true`).' },
+        { token: 'objA === objB', meaning: 'Two separate `{ id: 1 }` object literals point to distinct Heap addresses (`false`).' },
+      ],
+    },
     problemSolved:
       'Think about copying a price number into a new variable: changing the second number never touches the first. Yet doing the exact same thing with a user object often changes the original too. Knowing how JavaScript stores small values vs big objects stops surprise data edits before they happen.',
     understanding: [
@@ -21,7 +53,7 @@ export const primitiveVsReferenceBundle: TopicContentBundle = {
       'Because variables store direct values for numbers/strings versus addresses for objects, `===` compares them differently:',
       '- For primitives, `===` checks if both values match (`"hi" === "hi"` is `true`).',
       '- For objects, `===` checks if both variables point to the EXACT same memory box, NOT whether they look identical inside (`{ id: 1 } === { id: 1 }` is `false`).',
-      'This is why React hooks (`useEffect`, `React.memo`) re-run whenever you accidentally create a brand-new object literal inside a render.',
+      'That is why dependency checks, memoization caches (`WeakMap`), and state selectors treat inline `{ page: 1 }` literals created inside loops/callbacks as brand-new distinct keys every time.',
     ],
     practicalExamples: [
       {
@@ -91,14 +123,15 @@ copyScore = 25;`,
     },
     realWorldUseCases: [
       {
-        title: 'React `useEffect` and `useMemo` dependency checks',
+        title: 'Memoization caches & UI selector change detection (`Object.is` / `===`)',
         scenario:
-          'React checks dependencies using `Object.is` (nearly identical to `===`). Passing an inline `{ page: 1 }` object literal on every render creates a new Heap reference each render, causing `useEffect` to re-run infinitely unless memoized or broken into primitive dependencies (`page`).',
-        exampleCode: `// Avoid: new object reference every render
-// useEffect(() => { fetchPage(filter); }, [{ page }]);
+          'Caching utilities and change-detection engines check dependencies using `Object.is` (nearly identical to `===`). Constructing an inline `{ page: 1 }` object literal on every invocation allocates a fresh Heap reference each run, causing caches to miss unless keyed by primitive values (`page`).',
+        exampleCode: `// Unstable identity: fresh object address every call
+const buildKey = (page) => ({ page });
+console.log(Object.is(buildKey(1), buildKey(1))); // false!
 
-// Better: depend on the primitive value directly
-// useEffect(() => { fetchPage({ page }); }, [page]);`,
+// Stable check: depend on primitive value directly
+console.log(Object.is(1, 1)); // true!`,
       },
     ],
     commonMistakes: [
@@ -115,10 +148,10 @@ copyScore = 25;`,
       },
     ],
     whenToUse: [
-      'Pass and check simple IDs, strings, numbers, and booleans in React dependency arrays and Map keys—checking equality stays super fast and clear.',
+      'Pass and check simple IDs, strings, numbers, and booleans in cache dependency lists and `Map` keys—checking equality stays super fast and clear.',
     ],
     whenToAvoid: [
-      'Avoid putting brand-new `{ ... }` or `[ ... ]` literals directly into dependency lists or `Map` keys unless you really want a fresh lookup key every run.',
+      'Avoid putting brand-new `{ ... }` or `[ ... ]` literals directly into lookup tables or `Map` keys unless you really want a fresh lookup key every run.',
     ],
     thingsWorthRemembering: [
       'The 7 simple types copy by value and stay independent.',
@@ -132,6 +165,14 @@ copyScore = 25;`,
           'Switch between `1. Primitive Assignment` and `7. Reference Comparison` in the Memory Visualizer.',
         whatToWatch:
           'Notice how primitives show no Heap boxes at all, while `{ id: 1 }` literals produce distinct `@obj_1` and `@obj_2` cards.',
+      },
+    ],
+    documentationLinks: [
+      {
+        label: 'MDN: JavaScript Data Types & Reference Semantics',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures',
+        source: 'MDN',
+        note: 'The 7 primitive types, Object reference behavior, and equality checks.',
       },
     ],
     relatedTopicIds: [

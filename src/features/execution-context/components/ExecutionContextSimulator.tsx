@@ -17,6 +17,7 @@ import { ExecutionControlsBar } from '@/features/execution-context/components/Ex
 import { ScopeChainDiagram } from '@/features/execution-context/components/ScopeChainDiagram';
 import { ScopeExperimentsBar } from '@/features/execution-context/components/ScopeExperimentsBar';
 import { useExecutionStepper } from '@/features/execution-context/hooks/useExecutionStepper';
+import { explainJsErrorForBeginner } from '@/lib/errors/explain-js-error';
 import { cn } from '@/lib/utils/cn';
 
 interface ExecutionContextSimulatorProps {
@@ -129,21 +130,30 @@ export function ExecutionContextSimulator({
         </span>
       </div>
 
-      {/* Diagnostic Banner for Syntax / Unsupported Syntax */}
-      {trace.error && (!currentSnapshot || trace.error.kind === 'syntax') ? (
-        <div className="flex items-start gap-2 rounded-md border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-700 dark:text-rose-300">
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-          <div>
-            <p className="font-semibold">
-              {trace.error.kind === 'syntax'
-                ? 'Syntax Error'
-                : trace.error.kind === 'unsupported'
-                  ? 'Unsupported Syntax in Synchronous Stepper'
-                  : 'Execution Error'}
-              {trace.error.line ? ` (Line ${trace.error.line})` : ''}
-            </p>
-            <p className="mt-0.5 font-mono text-[11px]">{trace.error.message}</p>
+      {/* Diagnostic Banner for Runtime / Syntax / Unsupported Errors */}
+      {trace.error ? (
+        <div className="rounded-md border border-rose-500/40 bg-rose-500/10 px-3 py-2.5 text-xs space-y-1">
+          <div className="flex items-start gap-2 font-mono text-rose-700 dark:text-rose-300">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>
+              <strong>
+                {trace.error.kind === 'syntax'
+                  ? 'Syntax Error'
+                  : trace.error.kind === 'runtime'
+                    ? 'Runtime Error'
+                    : trace.error.kind === 'limit'
+                      ? 'Step Limit Reached'
+                      : 'Interpreter Notice'}
+                {trace.error.line ? ` (Line ${trace.error.line})` : ''}:
+              </strong>{' '}
+              {trace.error.message}
+            </span>
           </div>
+          {trace.error.kind === 'runtime' || trace.error.kind === 'syntax' ? (
+            <p className="pl-6 text-[11px] text-muted-foreground">
+              {explainJsErrorForBeginner(trace.error.message).beginnerExplanation}
+            </p>
+          ) : null}
         </div>
       ) : null}
 

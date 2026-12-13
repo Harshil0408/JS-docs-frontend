@@ -1,32 +1,64 @@
-import { WEEK_1 } from '@/config/weeks/week-1';
-import { WEEK_2 } from '@/config/weeks/week-2';
+import { STAGE_1 } from '@/config/curriculum/stages/stage-1';
+import { STAGE_2 } from '@/config/curriculum/stages/stage-2';
+import { STAGE_3 } from '@/config/curriculum/stages/stage-3';
+import { STAGE_4 } from '@/config/curriculum/stages/stage-4';
+import { STAGE_5 } from '@/config/curriculum/stages/stage-5';
+import { STAGE_6 } from '@/config/curriculum/stages/stage-6';
+import { STAGE_7 } from '@/config/curriculum/stages/stage-7';
+import { STAGE_8 } from '@/config/curriculum/stages/stage-8';
+import { STAGE_9 } from '@/config/curriculum/stages/stage-9';
 import type { ModuleDefinition, TopicDefinition, WeekDefinition } from '@/types/curriculum';
 
 /**
- * Central curriculum registry.
- * To add Week 2..16, create `src/config/weeks/week-N.ts` and append it here.
+ * Central JavaScript curriculum registry.
+ * Preserves existing `week-1/*` and `week-2/*` stable IDs & URLs seamlessly while
+ * supporting progressive multi-stage groups.
  */
-export const WEEKS: WeekDefinition[] = [WEEK_1, WEEK_2];
+export const WEEKS: WeekDefinition[] = [
+  STAGE_1,
+  STAGE_2,
+  STAGE_3,
+  STAGE_4,
+  STAGE_5,
+  STAGE_6,
+  STAGE_7,
+  STAGE_8,
+  STAGE_9,
+];
 
 export function getAllTopics(): TopicDefinition[] {
   return WEEKS.flatMap((week) =>
-    week.modules.flatMap((mod) => mod.topics)
+    week.modules.flatMap((mod) =>
+      mod.topics.filter((topic) => topic.publicationStatus !== 'planned')
+    )
   );
 }
 
 export function getWeekBySlug(weekSlug: string): WeekDefinition | undefined {
-  return WEEKS.find((week) => week.slug === weekSlug);
+  return (
+    WEEKS.find((week) => week.slug === weekSlug) ??
+    WEEKS.find((week) =>
+      week.modules.some((mod) =>
+        mod.topics.some((topic) => topic.weekSlug === weekSlug)
+      )
+    )
+  );
 }
 
 export function getTopicBySlugs(
   weekSlug: string,
   topicSlug: string
 ): TopicDefinition | undefined {
+  const directMatch = getAllTopics().find(
+    (topic) => topic.weekSlug === weekSlug && topic.slug === topicSlug
+  );
+  if (directMatch) return directMatch;
+
   const week = getWeekBySlug(weekSlug);
   if (!week) return undefined;
   for (const mod of week.modules) {
     const found = mod.topics.find((t) => t.slug === topicSlug);
-    if (found) return found;
+    if (found && found.publicationStatus !== 'planned') return found;
   }
   return undefined;
 }
@@ -44,6 +76,20 @@ export function getModuleForTopic(topicId: string): ModuleDefinition | undefined
     }
   }
   return undefined;
+}
+
+export function getStageForTopic(topicId: string): WeekDefinition | undefined {
+  return WEEKS.find((week) =>
+    week.modules.some((mod) => mod.topics.some((t) => t.id === topicId))
+  );
+}
+
+export function getPrerequisitesForTopic(topicId: string): TopicDefinition[] {
+  const topic = getTopicById(topicId);
+  if (!topic?.prerequisites?.length) return [];
+  return topic.prerequisites
+    .map((id) => getTopicById(id))
+    .filter((t): t is TopicDefinition => Boolean(t));
 }
 
 export function getAdjacentTopics(topicId: string): {
@@ -76,6 +122,28 @@ export function searchTopics(query: string): TopicDefinition[] {
   });
 }
 
+export function getTopicBySlug(topicSlug: string): TopicDefinition | undefined {
+  return getAllTopics().find((topic) => topic.slug === topicSlug);
+}
+
+export function getModuleById(
+  moduleId: string
+): { week: WeekDefinition; module: ModuleDefinition } | undefined {
+  for (const week of WEEKS) {
+    const mod = week.modules.find((m) => m.id === moduleId);
+    if (mod) return { week, module: mod };
+  }
+  return undefined;
+}
+
 export function getTopicHref(topic: TopicDefinition): string {
-  return `/roadmap/${topic.weekSlug}/${topic.slug}`;
+  return `/javascript/${topic.slug}`;
+}
+
+export function getStageHref(stageSlug: string): string {
+  return `/javascript/stages/${stageSlug}`;
+}
+
+export function getGroupHref(groupId: string): string {
+  return `/javascript/groups/${groupId}`;
 }

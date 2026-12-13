@@ -1,6 +1,7 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { usePathname } from 'next/navigation';
 import {
   Info,
   Menu,
@@ -35,6 +36,8 @@ export function ShellFrameClient({
   sessionStreamSlot,
   children,
 }: ShellFrameClientProps) {
+  const pathname = usePathname();
+  const mainScrollRef = useRef<HTMLElement | null>(null);
   const contextualPanelOpen = useLabSessionStore((s) => s.contextualPanelOpen);
   const toggleContextualPanel = useLabSessionStore((s) => s.toggleContextualPanel);
   const mobileNavOpen = useLabSessionStore((s) => s.mobileNavOpen);
@@ -42,16 +45,46 @@ export function ShellFrameClient({
   const mobileContextOpen = useLabSessionStore((s) => s.mobileContextOpen);
   const setMobileContextOpen = useLabSessionStore((s) => s.setMobileContextOpen);
   const setSearchDialogOpen = useLabSessionStore((s) => s.setSearchDialogOpen);
+  const storeBreadcrumb = useLabSessionStore((s) => s.workspaceBreadcrumb);
+  const storeActiveTopic = useLabSessionStore((s) => s.workspaceActiveTopic);
 
-  const topicIds = nav.modules.flatMap((m) => m.topics.map((t) => t.id));
+  const topicIds = useMemo(
+    () => nav.modules.flatMap((m) => m.topics.map((t) => t.id)),
+    [nav.modules]
+  );
+
+  // Instant route-derived breadcrumb so header updates immediately on client nav
+  const routeDerivedBreadcrumb = useMemo(() => {
+    if (pathname === '/dashboard') return 'Workspace › Learning Overview';
+    if (pathname === '/revision') return 'Workspace › Spaced Revision Queue';
+    if (pathname === '/settings') return 'Settings › Preferences & Backups';
+    if (pathname.startsWith('/projects')) return 'Workspace › Build It in Real Life';
+    for (const week of nav.weeks) {
+      for (const mod of week.modules) {
+        const match = mod.topics.find((t) => t.href === pathname);
+        if (match) {
+          return `JavaScript › ${mod.title} › ${match.sidebarLabel ?? match.title}`;
+        }
+      }
+    }
+    return breadcrumb;
+  }, [pathname, nav.weeks, breadcrumb]);
+
+  const effectiveBreadcrumb = storeBreadcrumb ?? routeDerivedBreadcrumb;
+  const effectiveActiveTopic = storeActiveTopic ?? activeTopic ?? null;
+
+  // Scroll only the center article pane to top on route change; never reset LeftSidebar!
+  useEffect(() => {
+    mainScrollRef.current?.scrollTo({ top: 0 });
+  }, [pathname]);
 
   return (
     <div className="flex h-screen w-full overflow-hidden bg-background text-foreground">
       {sessionStreamSlot}
       <TopicSearchDialog modules={nav.modules} />
 
-      {/* Desktop Left Sidebar */}
-      <div className="hidden h-full w-64 shrink-0 border-r border-border lg:block">
+      {/* Desktop Left Sidebar — stays mounted persistently across all workspace routes */}
+      <div className="hidden h-full w-72 shrink-0 border-r border-border lg:block">
         <LeftSidebar nav={nav} />
       </div>
 
@@ -79,7 +112,7 @@ export function ShellFrameClient({
             </Button>
 
             <span className="truncate font-mono text-xs text-muted-foreground">
-              {breadcrumb}
+              {effectiveBreadcrumb}
             </span>
           </div>
 
@@ -131,7 +164,11 @@ export function ShellFrameClient({
           </div>
         </header>
 
-        <main id="main-content" className="flex-1 overflow-y-auto">
+        <main
+          ref={mainScrollRef}
+          id="main-content"
+          className="flex-1 overflow-y-auto"
+        >
           <div className="mx-auto w-full max-w-[1600px] px-4 py-5 sm:px-6 lg:px-8">
             {children}
           </div>
@@ -141,7 +178,7 @@ export function ShellFrameClient({
       {/* Desktop Collapsible Contextual Panel */}
       {contextualPanelOpen ? (
         <div className="hidden h-full w-76 shrink-0 border-l border-border xl:block">
-          <ContextualPanel topicIds={topicIds} activeTopic={activeTopic} />
+          <ContextualPanel topicIds={topicIds} activeTopic={effectiveActiveTopic} />
         </div>
       ) : null}
 
@@ -149,7 +186,7 @@ export function ShellFrameClient({
       <Sheet open={mobileContextOpen} onOpenChange={setMobileContextOpen}>
         <SheetContent side="right" className="p-0">
           <SheetTitle className="sr-only">Lab context</SheetTitle>
-          <ContextualPanel topicIds={topicIds} activeTopic={activeTopic} />
+          <ContextualPanel topicIds={topicIds} activeTopic={effectiveActiveTopic} />
         </SheetContent>
       </Sheet>
     </div>

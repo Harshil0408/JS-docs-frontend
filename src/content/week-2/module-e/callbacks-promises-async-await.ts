@@ -10,6 +10,40 @@ export const callbacksPromisesAsyncAwaitBundle: TopicContentBundle = {
       fitTitle: 'Best Habits With async/await and try/catch',
       avoidTitle: 'Async Mistakes That Lose Errors',
     },
+    officialDefinition: {
+      definition:
+        'An ECMAScript **Promise** is a stateful proxy object representing an eventual completion or failure (`pending` transitioning immutably once to `fulfilled(value)` or `rejected(reason)`), queuing chained `.then()`/`.catch()`/`.finally()` reactions as Microtask Jobs; **`async`/`await`** provides generator-style syntactic suspension over Promises.',
+      simpleExplanation:
+        'Instead of passing deeper nested callbacks inside each step, a Promise lets you return a flat object whose result flows down `.then()` -> `.catch()` -> `.finally()` (or pauses cleanly line-by-line via `await`!).',
+      specOrigin: 'ecmascript',
+    },
+    keyTerms: [
+      {
+        term: 'Three Immutable Promise States',
+        explanation:
+          'Starts `pending`, settles **at most once** into `fulfilled` (carrying a value) or `rejected` (carrying an error), ignoring repeat `resolve()`/`reject()` calls.',
+      },
+      {
+        term: 'Promise Executor Runs Synchronously',
+        explanation:
+          'Inside `new Promise((resolve) => { ... })`, the executor function runs **synchronously immediately**—only `.then()` callbacks defer into the Microtask Queue!',
+      },
+    ],
+    basicSyntax: {
+      title: 'Returning Clean Results & Catching Errors via .then / async-await',
+      code: `const checkEven = (n) =>
+  n % 2 === 0 ? Promise.resolve(n) : Promise.reject(new Error("Odd number"));
+
+checkEven(3)
+  .then((v) => v * 10)
+  .catch((err) => "Recovered: " + err.message)
+  .then((msg) => console.log(msg));`,
+      output: 'Recovered: Odd number',
+      parts: [
+        { token: '.then((v) => v * 10)', meaning: 'Skipped automatically when upstream rejected!' },
+        { token: '.catch((err) => ...)', meaning: 'Handles rejection and heals the chain by returning a recovery string.' },
+      ],
+    },
     problemSolved:
       'In early JavaScript, running three async steps in order meant nesting three callbacks inside each other ("callback hell") and writing `if (err)` checks at every corner. Promises and `async/await` exist to turn sideways pyramids into clean top-to-bottom code with one simple place to handle errors.',
     understanding: [
@@ -32,22 +66,23 @@ export const callbacksPromisesAsyncAwaitBundle: TopicContentBundle = {
     : Promise.resolve("Asha");
 }
 
-async function loadProfile(shouldFail) {
-  let loading = true;
+async function loadProfile(shouldFail, uiState) {
+  uiState.loading = true;
   try {
     const name = await fetchName(shouldFail);
-    return { name, loading };
+    return { name };
   } catch (_err) {
-    return { name: "Guest", loading };
+    return { name: "Guest" };
   } finally {
-    loading = false;
+    uiState.loading = false; // Runs cleanly BEFORE caller receives final object!
   }
 }
 
-loadProfile(true).then((res) => console.log("Recovered:", res.name));`,
-        output: 'Recovered: Guest',
+const uiState = { loading: false };
+loadProfile(true, uiState).then((res) => console.log("Recovered:", res.name, "| loading:", uiState.loading));`,
+        output: 'Recovered: Guest | loading: false',
         explanation:
-          'When `fetchName(true)` rejects, execution jumps straight to `catch`, returning `{ name: "Guest" }`, and `finally` still runs.',
+          'When `fetchName(true)` rejects, execution jumps straight to `catch`, returning `{ name: "Guest" }`, while `finally` guarantees `uiState.loading` turns back to `false`.',
       },
       {
         title: 'Wrapping a legacy callback into a clean Promise',
@@ -151,10 +186,18 @@ console.log("All saved!"); // Runs BEFORE items save!`,
           'See how `.catch()` turns an error back into `"Guest"` so `.finally()` runs smoothly right after.',
       },
     ],
+    documentationLinks: [
+      {
+        label: 'MDN: Using Promises & async function',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises',
+        source: 'MDN',
+        note: 'Promise chaining, error propagation, settlement guarantees, and await syntax.',
+      },
+    ],
     relatedTopicIds: [
       'week-2/event-loop-queues',
+      'js-async/async-await-and-traps',
       'week-2/promise-combinators',
-      'week-2/abort-timeouts-concurrency-retries',
     ],
   },
   questionDistribution: {

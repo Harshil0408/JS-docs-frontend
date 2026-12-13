@@ -18,14 +18,20 @@ describe('Week 1 Modular Content & Deep Guides', () => {
       expect(guide.understanding.length).toBeGreaterThanOrEqual(2);
       expect(guide.howItWorks.length).toBeGreaterThanOrEqual(1);
       expect(guide.practicalExamples.length).toBeGreaterThanOrEqual(1);
-      expect(guide.stepByStepExecution.steps.length).toBeGreaterThanOrEqual(2);
-      expect(guide.visualExplanation.diagram.length).toBeGreaterThan(10);
-      expect(guide.realWorldUseCases.length).toBeGreaterThanOrEqual(1);
+      expect(guide.stepByStepExecution).toBeDefined();
+      expect(guide.stepByStepExecution!.steps.length).toBeGreaterThanOrEqual(2);
+      expect(guide.visualExplanation).toBeDefined();
+      expect(guide.visualExplanation!.diagram.length).toBeGreaterThan(10);
+      expect(guide.realWorldUseCases).toBeDefined();
+      expect(guide.realWorldUseCases!.length).toBeGreaterThanOrEqual(1);
       expect(guide.commonMistakes.length).toBeGreaterThanOrEqual(1);
-      expect(guide.whenToUse.length).toBeGreaterThanOrEqual(1);
-      expect(guide.whenToAvoid.length).toBeGreaterThanOrEqual(1);
+      expect(guide.whenToUse).toBeDefined();
+      expect(guide.whenToUse!.length).toBeGreaterThanOrEqual(1);
+      expect(guide.whenToAvoid).toBeDefined();
+      expect(guide.whenToAvoid!.length).toBeGreaterThanOrEqual(1);
       expect(guide.thingsWorthRemembering.length).toBeGreaterThanOrEqual(2);
-      expect(guide.furtherExperimentation.length).toBeGreaterThanOrEqual(1);
+      expect(guide.furtherExperimentation).toBeDefined();
+      expect(guide.furtherExperimentation!.length).toBeGreaterThanOrEqual(1);
 
       for (const relId of guide.relatedTopicIds) {
         expect(getTopicById(relId)).toBeDefined();
@@ -40,12 +46,14 @@ describe('Week 1 Modular Content & Deep Guides', () => {
           acorn.parse(ex.code, { ecmaVersion: 'latest', sourceType: 'module' })
         ).not.toThrow();
       }
-      expect(() =>
-        acorn.parse(bundle.guide.stepByStepExecution.codeSnippet, {
-          ecmaVersion: 'latest',
-          sourceType: 'module',
-        })
-      ).not.toThrow();
+      if (bundle.guide.stepByStepExecution) {
+        expect(() =>
+          acorn.parse(bundle.guide.stepByStepExecution!.codeSnippet, {
+            ecmaVersion: 'latest',
+            sourceType: 'module',
+          })
+        ).not.toThrow();
+      }
     }
   });
 

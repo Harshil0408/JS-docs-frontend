@@ -143,13 +143,13 @@ export function ClosureBankLab({ topicId, labTitle }: ClosureBankLabProps) {
       {
         step: '1. Outer Invocation',
         detail: `createBankAccount("${owner}", ${history[0]?.amount ?? 0}) pushes frame and allocates private balance & transactions.`,
-        active: false,
+        active: true,
       },
       {
         step: '2. Inner Methods Created',
         detail:
           'deposit, withdraw, getBalance, getHistory receive [[Environment]] pointing to createBankAccount’s Lexical Environment.',
-        active: false,
+        active: true,
       },
       {
         step: '3. Outer Frame Popped',
@@ -160,10 +160,10 @@ export function ClosureBankLab({ topicId, labTitle }: ClosureBankLabProps) {
       {
         step: '4. Subsequent Calls',
         detail: activeOperation,
-        active: true,
+        active: history.length > 1 || Boolean(lastFeedback),
       },
     ],
-    [activeOperation, history, owner]
+    [activeOperation, history, lastFeedback, owner]
   );
 
   return (

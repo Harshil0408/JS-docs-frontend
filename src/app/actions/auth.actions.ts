@@ -12,9 +12,10 @@ import {
 import type { ServerPublicProfile } from '@/server/repositories/file-progress.repository';
 
 const RegisterInputSchema = z.object({
-  username: z.string().min(3).max(40),
+  email: z.string().email('Please enter a valid email address.').max(120),
+  username: z.string().max(40).optional().default(''),
   displayName: z.string().max(60).optional().default(''),
-  password: z.string().min(6).max(128),
+  password: z.string().min(6, 'Password must be at least 6 characters.').max(128),
   migrateAnonProgress: z.boolean().optional().default(true),
   adultConfirmed: z
     .boolean()
@@ -30,7 +31,8 @@ const RegisterInputSchema = z.object({
 });
 
 const SignInInputSchema = z.object({
-  username: z.string().min(1).max(40),
+  email: z.string().max(120).optional(),
+  username: z.string().max(120).optional(),
   password: z.string().min(1).max(128),
 });
 
@@ -91,8 +93,8 @@ export async function signInProfileAction(
   }
 
   const parsed = SignInInputSchema.safeParse(rawInput);
-  if (!parsed.success) {
-    return { ok: false, error: 'Username and password are required.' };
+  if (!parsed.success || (!parsed.data.email?.trim() && !parsed.data.username?.trim())) {
+    return { ok: false, error: 'Email and password are required.' };
   }
 
   const res = await signInServerProfile(parsed.data);

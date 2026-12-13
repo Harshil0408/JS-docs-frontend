@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { closeAllDatabasesForTest } from '@/server/db/sqlite';
 import { checkSlidingRateLimit, clearRateLimitBucketsForTest } from '@/server/lib/rate-limit';
 import { fileProgressRepository } from '@/server/repositories/file-progress.repository';
 import { registerServerProfile } from '@/server/services/auth.service';
@@ -21,6 +22,7 @@ describe('DPDP-oriented privacy, consent, erasure & security controls', () => {
   });
 
   afterEach(async () => {
+    closeAllDatabasesForTest();
     delete process.env.FML_DATA_DIR;
     await fs.rm(tmpDir, { recursive: true, force: true });
   });

@@ -162,24 +162,24 @@ export const iifeModulesQuestions: PracticeQuestion[] = [
     topicId: 'week-1/iife-modules',
     type: 'scenario',
     difficulty: 'advanced',
-    conceptTag: 'async-iife-useeffect',
-    learningObjective: 'Recognize clean async-IIFE patterns inside synchronous hook callbacks like React `useEffect`',
+    conceptTag: 'async-iife-sync-cleanup',
+    learningObjective: 'Recognize clean async-IIFE patterns inside synchronous lifecycle callbacks that expect a teardown handle',
     prompt:
-      'React’s `useEffect` warns if you make the effect callback itself `async` (`useEffect(async () => ...)`), because `async` functions return a Promise instead of an optional cleanup function! Why do engineers write an inner async IIFE `(async () => { ... })()` inside `useEffect`?',
+      'A router lifecycle helper `onMount(setupFn)` expects `setupFn` to synchronously return a cleanup function (`() => void`), NOT a Promise! Why do engineers write an inner async IIFE `(async () => { ... })()` inside a synchronous `setupFn`?',
     explanation:
-      'Keeping the outer `useEffect` callback synchronous preserves `return () => cleanup()`, while an inner `(async () => { ... })()` executes `await` logic immediately in an isolated scope!',
-    hints: ['What does `useEffect` expect its callback to return vs what does an `async` function return?'],
+      'Keeping the outer callback synchronous preserves `return () => cleanup()`, while an inner `(async () => { ... })()` runs `await` logic immediately in an isolated scope!',
+    hints: ['What does the scheduler expect `setupFn` to return vs what does an `async` function return?'],
     options: [
       'An inner `(async () => { ... })()` runs `await` immediately while allowing the outer synchronous callback to return a cleanup function instead of a Promise',
-      '`useEffect` forbids calling `fetch` anywhere except IIFEs',
+      'JavaScript forbids calling `fetch` anywhere except inside IIFEs',
       'Inner async IIFEs auto-cancel HTTP requests synchronously on return',
       'Arrow functions without IIFEs cannot hold `try/catch`',
     ],
     correctOptionIndex: 0,
     optionExplanations: [
-      'Correct: synchronous outer effect + inner async IIFE (with cancellation flag / `AbortController`) handles both `await` and sync teardown.',
+      'Correct: synchronous outer setup + inner async IIFE (with cancellation flag / `AbortController`) handles both `await` and sync teardown cleanly.',
       '`fetch` works via `.then` or named async helper functions too; the async-IIFE pattern cleanly preserves sync cleanup return.',
-      'You still manage cancellation (`AbortController` / `cancelled = true`) inside the cleanup returned by `useEffect`.',
+      'You still manage cancellation (`AbortController` / `cancelled = true`) inside the returned teardown callback.',
       'Regular functions handle `try/catch` normally.',
     ],
   },
@@ -409,20 +409,15 @@ console.log(mod.count);`,
     conceptTag: 'fix-double-wrapped-uninvoked-iife',
     learningObjective: 'Fix a bug where an IIFE was defined cleanly yet never invoked (`return () => ...` without trailing `()`) or leaked private cache',
     prompt:
-      '`getNextId` was intended to be an immediately initialized counter function created by an IIFE (`const nextId = createSequence();`), but `nextId` accidentally leaks `secretSeed` if called via a broken wrapper AND wasn’t invoked properly! Fix `buildIdGenerator(prefix)` using an IIFE internally so `gen = buildIdGenerator("ORD")` is immediately callable (`gen()` -> `"ORD-1"`, `"ORD-2"`...) without exposing `seq` on `gen`.',
+      '`buildIdGenerator(prefix)` currently creates `let seq = 0` inside the returned function, so every call resets to `"-1"` instead of advancing `"-1"`, `"-2"`, `"-3"`! Move `seq` cleanly into an immediately invoked function wrapper (or outer closure scope) without exposing `seq` as a property.',
     codeSnippet: `function buildIdGenerator(prefix) {
-  let seq = 0;
-  const api = {
-    seq,
-    next() {
-      seq += 1;
-      return prefix + "-" + seq;
-    },
+  return function () {
+    let seq = 0;
+    seq += 1;
+    return prefix + "-" + seq;
   };
-  return api.next;
 }`,
     starterCode: `function buildIdGenerator(prefix) {
-  // Currently returns an unused wrapper instead of an IIFE-initialized generator function
   return function () {
     let seq = 0;
     seq += 1;

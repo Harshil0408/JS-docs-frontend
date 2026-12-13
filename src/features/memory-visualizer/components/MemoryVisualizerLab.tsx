@@ -1,12 +1,13 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Sparkles, Terminal } from 'lucide-react';
+import { AlertCircle, History, Sparkles, Terminal } from 'lucide-react';
 import { CodePlayground } from '@/components/shared/CodePlayground';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ExecutionControlsBar } from '@/features/execution-context/components/ExecutionControlsBar';
 import { useExecutionStepper } from '@/features/execution-context/hooks/useExecutionStepper';
+import { explainJsErrorForBeginner } from '@/lib/errors/explain-js-error';
 import { GarbageCollectionPanel } from '@/features/memory-visualizer/components/GarbageCollectionPanel';
 import { MemoryGraphCanvas } from '@/features/memory-visualizer/components/MemoryGraphCanvas';
 import {
@@ -58,6 +59,7 @@ export function MemoryVisualizerLab({
     stepForward,
     stepBackward,
     runToEnd,
+    jumpToStep,
     togglePlay,
   } = useExecutionStepper({
     topicId,
@@ -163,6 +165,52 @@ export function MemoryVisualizerLab({
         </button>
       </div>
 
+      {/* Diagnostic Banner for Syntax / Runtime Errors */}
+      {trace.error ? (
+        <div className="rounded-md border border-rose-500/40 bg-rose-500/10 px-3 py-2.5 text-xs space-y-1">
+          <div className="flex items-start gap-2 font-mono text-rose-700 dark:text-rose-300">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>
+              <strong>
+                {trace.error.kind === 'syntax'
+                  ? 'Syntax Error'
+                  : trace.error.kind === 'runtime'
+                    ? 'Runtime Error'
+                    : 'Engine Notice'}
+                {trace.error.line ? ` (Line ${trace.error.line})` : ''}:
+              </strong>{' '}
+              {trace.error.message}
+            </span>
+          </div>
+          {trace.error.kind === 'syntax' || trace.error.kind === 'runtime' ? (
+            <p className="pl-6 text-[11px] text-muted-foreground">
+              {explainJsErrorForBeginner(trace.error.message).beginnerExplanation}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+
+      {/* Visual Pointer & Reachability Color Legend */}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-md border border-border bg-surface px-3 py-2 text-[11px] text-muted-foreground">
+        <span className="font-semibold text-foreground">Arrow &amp; Node Legend:</span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-2 w-4 rounded-xs bg-accent" />
+          <span>Direct Reference</span>
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-2 w-4 rounded-xs bg-indigo-500" />
+          <span>Shared Alias (2+ pointers)</span>
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-2 w-4 rounded-xs bg-amber-500" />
+          <span>Mutated in Step</span>
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-2 w-4 rounded-xs border border-dashed border-rose-500 bg-rose-500/20" />
+          <span>Unreachable (GC Eligible)</span>
+        </span>
+      </div>
+
       {/* Memory Diagram Canvas */}
       {currentSnapshot ? (
         <MemoryGraphCanvas
@@ -170,6 +218,54 @@ export function MemoryVisualizerLab({
           showFunctionsInHeap={showFunctionsInHeap}
           highlightMarkSweep={highlightMarkSweep}
         />
+      ) : (
+        <div className="rounded-md border border-dashed border-border bg-surface-subtle/30 p-4 text-center text-xs text-muted-foreground">
+          Fix the error highlighted above to resume live Stack &amp; Heap pointer rendering.
+        </div>
+      )}
+
+      {/* Execution Timeline Scrubber */}
+      {trace.steps.length > 1 ? (
+        <div className="rounded-md border border-border bg-surface p-3">
+          <div className="mb-2 flex items-center justify-between border-b border-border pb-2">
+            <div className="flex items-center gap-1.5">
+              <History className="h-3.5 w-3.5 text-muted-foreground" />
+              <h3 className="text-xs font-semibold text-foreground">
+                Memory Execution Timeline
+              </h3>
+            </div>
+            <span className="font-mono text-[10px] text-muted-foreground">
+              Step {stepIndex + 1}/{trace.steps.length} — click to inspect
+            </span>
+          </div>
+          <div className="flex gap-1.5 overflow-x-auto pb-1">
+            {trace.steps.map((step) => {
+              const active = step.stepIndex === stepIndex;
+              return (
+                <button
+                  key={step.stepIndex}
+                  type="button"
+                  onClick={() => jumpToStep(step.stepIndex)}
+                  className={cn(
+                    'flex min-w-[140px] shrink-0 flex-col rounded-sm border px-2.5 py-1.5 text-left transition-colors cursor-pointer',
+                    active
+                      ? 'border-accent bg-accent/10 text-foreground'
+                      : step.phase === 'error'
+                        ? 'border-rose-500/40 bg-rose-500/5 text-rose-700 dark:text-rose-300'
+                        : 'border-border bg-surface-subtle/40 text-muted-foreground hover:bg-surface-subtle hover:text-foreground'
+                  )}
+                >
+                  <span className="font-mono text-[10px] font-semibold">
+                    #{step.stepIndex + 1} · {step.phase}
+                  </span>
+                  <span className="mt-0.5 line-clamp-1 text-[11px]">
+                    {step.description}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
       ) : null}
 
       {/* Editor + Quick Value Mutators & Console */}

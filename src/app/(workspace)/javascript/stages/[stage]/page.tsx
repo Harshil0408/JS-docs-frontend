@@ -1,0 +1,233 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { ArrowLeft, ArrowRight, BookOpen, Clock } from 'lucide-react';
+import { WorkspaceMetaSync } from '@/components/layout/WorkspaceMetaSync';
+import { JsonLd } from '@/components/shared/JsonLd';
+import { Badge } from '@/components/ui/badge';
+import {
+  getGroupHref,
+  getStageHref,
+  getTopicHref,
+  getWeekBySlug,
+  WEEKS,
+} from '@/config/curriculum';
+import { canonicalUrl, SITE_NAME } from '@/lib/seo/metadata';
+
+interface StagePageProps {
+  params: Promise<{ stage: string }>;
+}
+
+export async function generateStaticParams() {
+  return WEEKS.map((w) => ({ stage: w.slug }));
+}
+
+export async function generateMetadata({
+  params,
+}: StagePageProps): Promise<Metadata> {
+  const { stage: stageSlug } = await params;
+  const stage = getWeekBySlug(stageSlug);
+  if (!stage) {
+    return { title: 'Stage Not Found' };
+  }
+
+  const href = getStageHref(stage.slug);
+  const title = `${stage.stageLabel ?? `Stage ${stage.number}`}: ${stage.title} — JavaScript`;
+  const description = `${stage.subtitle} Explore ${stage.modules.length} concept groups with interactive JavaScript examples and practice.`;
+
+  return {
+    title,
+    description,
+    alternates: { canonical: href },
+    openGraph: {
+      type: 'website',
+      title: `${title} | ${SITE_NAME}`,
+      description,
+      url: canonicalUrl(href),
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${title} | ${SITE_NAME}`,
+      description,
+    },
+  };
+}
+
+export default async function StageHubPage({ params }: StagePageProps) {
+  const { stage: stageSlug } = await params;
+  const stage = getWeekBySlug(stageSlug);
+  if (!stage) {
+    notFound();
+  }
+
+  const idx = WEEKS.findIndex((w) => w.id === stage.id);
+  const prevStage = idx > 0 ? WEEKS[idx - 1] : null;
+  const nextStage = idx >= 0 && idx < WEEKS.length - 1 ? WEEKS[idx + 1] : null;
+  const href = getStageHref(stage.slug);
+
+  const structuredData = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: canonicalUrl('/') },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: 'JavaScript',
+          item: canonicalUrl('/javascript'),
+        },
+        {
+          '@type': 'ListItem',
+          position: 3,
+          name: stage.title,
+          item: canonicalUrl(href),
+        },
+      ],
+    },
+  ];
+
+  return (
+    <>
+      <WorkspaceMetaSync breadcrumb={`JavaScript › ${stage.title}`} />
+      <JsonLd data={structuredData} />
+
+      <div className="space-y-7">
+        <header className="space-y-3 border-b border-border pb-5">
+          <nav
+            aria-label="Breadcrumb"
+            className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] text-muted-foreground"
+          >
+            <Link href="/" className="hover:text-foreground hover:underline">
+              Home
+            </Link>
+            <span>/</span>
+            <Link
+              href="/javascript"
+              className="hover:text-foreground hover:underline"
+            >
+              JavaScript
+            </Link>
+            <span>/</span>
+            <span className="text-foreground">
+              {stage.stageLabel ?? `Stage ${stage.number}`}
+            </span>
+          </nav>
+
+          <Badge variant="accent">
+            {stage.stageLabel ?? `Stage ${stage.number}`}
+          </Badge>
+
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+            {stage.title}
+          </h1>
+          <p className="max-w-2xl text-xs sm:text-sm leading-relaxed text-muted-foreground">
+            {stage.subtitle}
+          </p>
+        </header>
+
+        <div className="space-y-5">
+          {stage.modules.map((group) => (
+            <section
+              key={group.id}
+              id={group.id}
+              className="rounded-md border border-border bg-surface p-5 space-y-3.5"
+            >
+              <div className="flex flex-wrap items-start justify-between gap-2 border-b border-border pb-3">
+                <div className="space-y-1">
+                  <span className="font-mono text-[11px] font-semibold text-accent">
+                    {group.code}
+                  </span>
+                  <h2 className="text-base font-semibold text-foreground">
+                    <Link
+                      href={getGroupHref(group.id)}
+                      className="hover:text-accent hover:underline"
+                    >
+                      {group.title}
+                    </Link>
+                  </h2>
+                  <p className="text-xs text-muted-foreground">
+                    {group.description}
+                  </p>
+                </div>
+
+                <Link
+                  href={getGroupHref(group.id)}
+                  className="inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline"
+                >
+                  <span>Group Overview</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+
+              <div className="grid gap-2.5 sm:grid-cols-2">
+                {group.topics.map((topic) => (
+                  <Link
+                    key={topic.id}
+                    href={getTopicHref(topic)}
+                    className="group flex flex-col justify-between gap-2 rounded-sm border border-border bg-background p-3.5 transition-colors hover:border-accent/50"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="flex items-center gap-1.5 text-xs font-semibold text-foreground group-hover:text-accent">
+                          <BookOpen className="h-3.5 w-3.5 shrink-0 text-accent" />
+                          <span>{topic.title}</span>
+                        </span>
+                        <span className="inline-flex items-center gap-1 font-mono text-[10px] text-muted-foreground shrink-0">
+                          <Clock className="h-3 w-3" />
+                          {topic.estimatedMinutes}m
+                        </span>
+                      </div>
+                      <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+                        {topic.shortProblem}
+                      </p>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
+
+        <nav
+          aria-label="Stage navigation"
+          className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5 text-xs"
+        >
+          {prevStage ? (
+            <Link
+              href={getStageHref(prevStage.slug)}
+              className="inline-flex items-center gap-1.5 font-medium text-muted-foreground hover:text-foreground"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span>
+                {prevStage.stageLabel ?? `Stage ${prevStage.number}`}:{' '}
+                {prevStage.title}
+              </span>
+            </Link>
+          ) : (
+            <Link
+              href="/javascript"
+              className="inline-flex items-center gap-1.5 font-medium text-muted-foreground hover:text-foreground"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span>All JavaScript Stages</span>
+            </Link>
+          )}
+
+          {nextStage ? (
+            <Link
+              href={getStageHref(nextStage.slug)}
+              className="inline-flex items-center gap-1.5 font-medium text-accent hover:underline"
+            >
+              <span>
+                Next: {nextStage.stageLabel ?? `Stage ${nextStage.number}`} —{' '}
+                {nextStage.title}
+              </span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          ) : null}
+        </nav>
+      </div>
+    </>
+  );
+}

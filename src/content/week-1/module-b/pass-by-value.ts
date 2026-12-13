@@ -10,6 +10,40 @@ export const passByValueBundle: TopicContentBundle = {
       fitTitle: 'Cleaner Ways to Return Updated Data',
       avoidTitle: 'Patterns That Confuse Teammates',
     },
+    officialDefinition: {
+      definition:
+        'JavaScript uses strict **pass-by-value (call-by-sharing)** parameter semantics: every function invocation copies the argument’s value (a primitive value or a Heap object pointer) into a distinct local parameter slot, so rebinding the parameter (`param = ...`) never alters the caller’s variable.',
+      simpleExplanation:
+        'When you pass `dev` into `fn(profile)`, JavaScript copies the pointer address inside `dev` into `profile`. Mutating `profile.role` edits the shared object, whereas `profile = null` only changes the local `profile` copy!',
+      specOrigin: 'ecmascript',
+    },
+    keyTerms: [
+      {
+        term: 'Call-by-Sharing (Pass-by-Value Reference)',
+        explanation:
+          'Caller and parameter start pointing at the same Heap object, yet rebinding `param = {}` leaves the caller’s variable pointing to its original object.',
+      },
+      {
+        term: 'Explicit Return Over Out-Param Mutation',
+        explanation:
+          'Prefer returning `{ ...user, active: true }` cleanly instead of silently mutating caller objects.',
+      },
+    ],
+    basicSyntax: {
+      title: 'Parameter Mutation vs Parameter Reassignment',
+      code: `function update(obj) {
+  obj.edited = true;     // Mutates caller's Heap object!
+  obj = { edited: false }; // Rebinds local obj ONLY!
+}
+const data = { edited: false };
+update(data);
+console.log(data.edited); // true!`,
+      output: 'true',
+      parts: [
+        { token: 'obj.edited = true', meaning: 'Writes through the copied reference into `data`’s Heap object.' },
+        { token: 'obj = { ... }', meaning: 'Redirects local parameter `obj`; caller `data` stays unaffected.' },
+      ],
+    },
     problemSolved:
       'Many developers wonder: if a function edits `user.role` and the caller sees it, why does setting `user = null` inside the same function leave the caller untouched? Knowing how JavaScript hands data into functions clears up that confusion right away.',
     understanding: [
@@ -96,9 +130,9 @@ person: @obj_1 ────┐       u: @obj_1 ──(reassigned)──▶ @obj_
     },
     realWorldUseCases: [
       {
-        title: 'Why Express/Fastify middleware mutates `req`, whereas React reducers return new state',
+        title: 'Why HTTP middleware enriches `req`, whereas pure reducers return new state',
         scenario:
-          'Backend middleware intentionally attaches `req.user = ...` on the shared `req` Heap reference passed down the chain. Frontend reducers (`(state, action) => nextState`) avoid mutating `state` and return a brand-new object that the caller stores.',
+          'Backend Node HTTP handlers intentionally attach `req.user = ...` on the shared `req` Heap reference passed down middleware chains. Pure state reducers (`(state, action) => nextState`) avoid mutating `state` and return a brand-new object that the store commits.',
       },
     ],
     commonMistakes: [
@@ -132,6 +166,14 @@ console.log(queue.length); // 2, not 0!`,
           'Open `8. Function Argument Behavior` in the Memory Visualizer and step line-by-line inside `updateProfile`.',
         whatToWatch:
           'Watch the arrow from `profile` share `@obj_1` with `dev`, then watch the arrow jump to `@obj_2` on reassignment.',
+      },
+    ],
+    documentationLinks: [
+      {
+        label: 'MDN: Functions Arguments & Object Parameter Behavior',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Functions#calling_functions',
+        source: 'MDN',
+        note: 'How primitive copies vs object reference values enter function parameter bindings.',
       },
     ],
     relatedTopicIds: [

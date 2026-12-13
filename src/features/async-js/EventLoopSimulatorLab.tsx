@@ -151,6 +151,74 @@ console.log("2: after load");`,
       },
     ],
   },
+  {
+    id: 'nested-microtasks',
+    label: 'Nested Microtasks Drain',
+    code: `setTimeout(() => console.log("T1: timeout"), 0);
+
+Promise.resolve().then(() => {
+  console.log("M1: outer promise");
+  Promise.resolve().then(() => console.log("M2: nested microtask"));
+});
+
+console.log("S1: synchronous");`,
+    steps: [
+      {
+        line: 1,
+        note: 'setTimeout registers Timer(0ms) in Web APIs, which moves T1 into Macrotasks.',
+        callStack: ['Global', 'setTimeout(cb, 0)'],
+        webApis: ['Timer(0ms) -> Task cb'],
+        microtasks: [],
+        macrotasks: ['() => log("T1: timeout")'],
+        logs: [],
+      },
+      {
+        line: 3,
+        note: 'First Promise resolves and schedules M1 in the Microtask Queue.',
+        callStack: ['Global', 'Promise.then(M1)'],
+        webApis: [],
+        microtasks: ['M1: outer promise handler'],
+        macrotasks: ['() => log("T1: timeout")'],
+        logs: [],
+      },
+      {
+        line: 8,
+        note: 'Synchronous script finishes with log("S1: synchronous").',
+        callStack: ['Global', 'log("S1: synchronous")'],
+        webApis: [],
+        microtasks: ['M1: outer promise handler'],
+        macrotasks: ['() => log("T1: timeout")'],
+        logs: ['S1: synchronous'],
+      },
+      {
+        line: 4,
+        note: 'Event Loop drains Microtask M1, which schedules ANOTHER Microtask (M2)!',
+        callStack: ['Microtask M1'],
+        webApis: [],
+        microtasks: ['M2: nested microtask'],
+        macrotasks: ['() => log("T1: timeout")'],
+        logs: ['S1: synchronous', 'M1: outer promise'],
+      },
+      {
+        line: 5,
+        note: 'Crucial rule: newly added Microtask M2 ALSO runs BEFORE Macrotask T1!',
+        callStack: ['Microtask M2'],
+        webApis: [],
+        microtasks: [],
+        macrotasks: ['() => log("T1: timeout")'],
+        logs: ['S1: synchronous', 'M1: outer promise', 'M2: nested microtask'],
+      },
+      {
+        line: 1,
+        note: 'Only after the entire Microtask Queue is empty does T1 execute from Macrotasks.',
+        callStack: ['Macrotask T1'],
+        webApis: [],
+        microtasks: [],
+        macrotasks: [],
+        logs: ['S1: synchronous', 'M1: outer promise', 'M2: nested microtask', 'T1: timeout'],
+      },
+    ],
+  },
 ];
 
 export function EventLoopSimulatorLab({
@@ -376,6 +444,33 @@ export function EventLoopSimulatorLab({
                     className="rounded-xs border border-amber-500/40 bg-amber-500/10 px-2 py-1 font-mono text-[11px]"
                   >
                     {item}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          <div className="rounded-sm border border-sky-500/30 bg-sky-500/5 p-2.5 space-y-1.5 sm:col-span-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-[10px] font-semibold uppercase text-sky-600 dark:text-sky-400">
+                Web APIs (Browser Host Environment — Async Timers &amp; Fetch)
+              </span>
+              <span className="text-[10px] text-muted-foreground">
+                Not part of core JS engine
+              </span>
+            </div>
+            {step.webApis.length === 0 ? (
+              <p className="text-[11px] text-muted-foreground">
+                (No active host timers or network handles at this tick)
+              </p>
+            ) : (
+              <ul className="flex flex-wrap gap-1.5">
+                {step.webApis.map((api, idx) => (
+                  <li
+                    key={`api-${idx}`}
+                    className="rounded-xs border border-sky-500/40 bg-sky-500/10 px-2 py-0.5 font-mono text-[11px] text-foreground"
+                  >
+                    {api}
                   </li>
                 ))}
               </ul>

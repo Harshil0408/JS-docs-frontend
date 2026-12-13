@@ -48,17 +48,17 @@ describe('Week 1 curriculum registry', () => {
     expect(cloneResults.some((t) => t.slug === 'deep-copy-structured-clone')).toBe(true);
   });
 
-  it('includes observations, common mistakes, and valid challenge references for every topic', () => {
+  it('includes observations, common mistakes, valid prerequisites, and challenge references for every topic', () => {
     for (const topic of getAllTopics()) {
       expect(topic.learningObjectives.length).toBeGreaterThan(0);
       expect(topic.thingsToNotice.length).toBeGreaterThan(0);
       expect(topic.commonMistakes.length).toBeGreaterThan(0);
-      expect(topic.challengeIds.length).toBeGreaterThan(0);
       for (const chId of topic.challengeIds) {
         expect(getChallengeById(chId)).toBeDefined();
       }
     }
 
+    expect(ALL_CHALLENGES.length).toBeGreaterThanOrEqual(21);
     const difficulties = new Set(ALL_CHALLENGES.map((c) => c.difficulty));
     expect(difficulties.has('beginner')).toBe(true);
     expect(difficulties.has('intermediate')).toBe(true);

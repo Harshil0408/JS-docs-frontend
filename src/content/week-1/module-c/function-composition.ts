@@ -10,6 +10,36 @@ export const functionCompositionBundle: TopicContentBundle = {
       fitTitle: 'When Composition Cleans Up Code',
       avoidTitle: 'When Plain Step-by-Step Variables Win',
     },
+    officialDefinition: {
+      definition:
+        '**Function composition** chains small single-input (unary) functions so the output of each step feeds directly into the next: `pipe(f, g)(x)` evaluates left-to-right (`g(f(x))`) whereas mathematical `compose(g, f)(x)` runs right-to-left.',
+      simpleExplanation:
+        'Build an assembly line of tiny tested steps (`trim -> lowercase -> stripSpaces -> slugify`) via `.reduce((val, fn) => fn(val), input)` instead of tangled `d(c(b(a(input))))` nesting.',
+      specOrigin: 'ecmascript',
+    },
+    keyTerms: [
+      {
+        term: '`pipe(...fns)` (Left-to-Right)',
+        explanation:
+          'Folds steps in natural top-to-bottom / left-to-right reading order using `Array.prototype.reduce`.',
+      },
+      {
+        term: '`tap(fn)` Side-Effect Bridge',
+        explanation:
+          'Wraps debugging loggers (`const tap = fn => val => { fn(val); return val; }`) so values never turn `undefined` mid-pipeline.',
+      },
+    ],
+    basicSyntax: {
+      title: 'Implementing Left-to-Right pipe() Using Array reduce',
+      code: `const pipe = (...fns) => (x) => fns.reduce((acc, fn) => fn(acc), x);
+const slugify = pipe((s) => s.trim(), (s) => s.toLowerCase(), (s) => s.replace(/\\s+/g, "-"));
+console.log(slugify("  Clean Code Rules  "));`,
+      output: 'clean-code-rules',
+      parts: [
+        { token: 'fns.reduce((acc, fn) => fn(acc), x)', meaning: 'Passes output of step `i` cleanly as input to step `i + 1`.' },
+        { token: 'Unary stages', meaning: 'Every stage expects 1 value and MUST return 1 value.' },
+      ],
+    },
     problemSolved:
       'Turning raw form input into clean app data often leads to two messy options: one giant 80-line function, or deeply nested calls like `format(check(clean(raw)))` that you have to read backwards. Function composition lets you snap tiny functions together in plain reading order.',
     understanding: [
@@ -95,7 +125,7 @@ console.log(run(5));`,
       {
         title: 'Combining curried helpers with data pipelines',
         scenario:
-          'Libraries like `ramda`, `remeda`, and middleware chains in Express/Redux rely on composable unary stages.',
+          'Utility pipelines and server middleware chains snap composable unary validation and transform functions cleanly together.',
       },
     ],
     commonMistakes: [
@@ -112,7 +142,7 @@ console.log(run(5));`,
       'Use `pipe` when data passes through 3 or more clean steps (like cleaning, validating, and formatting user records).',
     ],
     whenToAvoid: [
-      'Avoid forcing `pipe` onto a short 2-line script where simple `const a = ...; const b = ...;` is easier to read and gives better TypeScript hints.',
+      'Avoid forcing `pipe` onto a short 2-line script where simple `const a = ...; const b = ...;` is easier to read and gives cleaner IDE tooltips.',
     ],
     thingsWorthRemembering: [
       '`pipe` runs left to right; `compose` runs right to left.',
@@ -126,6 +156,14 @@ console.log(run(5));`,
           'Edit `rawName`, `email`, and `birthYear` in the Composition Pipeline Lab or switch to the Invalid Email sample.',
         whatToWatch:
           'Watch how each step only adds or refines fields cleanly before `buildFinalUser` outputs the final DTO.',
+      },
+    ],
+    documentationLinks: [
+      {
+        label: 'MDN: Array.prototype.reduce() Composition Pipelines',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduce#function_sequential_piping',
+        source: 'MDN',
+        note: 'Sequential function piping pattern via Array.prototype.reduce.',
       },
     ],
     relatedTopicIds: [

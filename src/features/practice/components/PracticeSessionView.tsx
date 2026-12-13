@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
+  AlertCircle,
   ArrowLeft,
   ArrowRight,
   Award,
@@ -36,7 +37,11 @@ import {
   type CodeSnippetRunResult,
 } from '@/features/challenges/lib/challenge-evaluator';
 import { evaluatePracticeCodeQuestion } from '@/features/practice/lib/practice-evaluator';
-import { DEFAULT_QUESTION_DISTRIBUTION } from '@/features/practice/lib/session-generator';
+import {
+  DEFAULT_QUESTION_DISTRIBUTION,
+  type RequestedPracticeLevel,
+} from '@/features/practice/lib/session-generator';
+import { explainJsErrorForBeginner } from '@/lib/errors/explain-js-error';
 import { useLearningStore } from '@/stores/useLearningStore';
 import type { ServerPracticeCompletionReport } from '@/types/practice';
 import { cn } from '@/lib/utils/cn';
@@ -55,6 +60,8 @@ const TYPE_LABELS: Record<PracticeQuestionType, string> = {
   scenario: 'Engineering Scenario',
   'predict-output': 'Predict Output',
   'find-bug': 'Find & Fix Bug',
+  'fill-the-code': 'Fill the Code',
+  'order-the-execution': 'Order Execution',
   code: 'Write Code',
 };
 
@@ -108,6 +115,10 @@ export function PracticeSessionView({
   const [selectedOptions, setSelectedOptions] = useState<Record<string, number>>(
     {}
   );
+  const [blankAnswersMap, setBlankAnswersMap] = useState<
+    Record<string, Record<string, string>>
+  >({});
+  const [orderMap, setOrderMap] = useState<Record<string, number[]>>({});
   const [draftCodeMap, setDraftCodeMap] = useState<Record<string, string>>({});
   const [codeEvalMap, setCodeEvalMap] = useState<
     Record<string, ChallengeEvaluationResult>
@@ -123,6 +134,9 @@ export function PracticeSessionView({
   >({});
 
   const [startingSession, setStartingSession] = useState(false);
+  const [targetDifficulty, setTargetDifficulty] =
+    useState<RequestedPracticeLevel>('auto');
+  const [appliedLevel, setAppliedLevel] = useState<string | null>(null);
   const [checkingAnswer, setCheckingAnswer] = useState(false);
   const [finishingSession, setFinishingSession] = useState(false);
   const [runningSnippet, setRunningSnippet] = useState(false);
@@ -148,11 +162,13 @@ export function PracticeSessionView({
           topicId,
           excludeIds,
           preferredQuestionIds,
+          targetDifficulty,
         }),
       });
       const data = (await res.json()) as {
         sessionId?: string;
         questions?: SanitizedPracticeQuestion[];
+        appliedLevel?: string;
         error?: string;
       };
       if (!res.ok || !data.sessionId || !data.questions) {
@@ -163,8 +179,11 @@ export function PracticeSessionView({
 
       setSessionId(data.sessionId);
       setQuestions(data.questions);
+      setAppliedLevel(data.appliedLevel ?? targetDifficulty);
       setCurrentIndex(0);
       setSelectedOptions({});
+      setBlankAnswersMap({});
+      setOrderMap({});
       setDraftCodeMap({});
       setCodeEvalMap({});
       setSnippetPreviewMap({});
@@ -203,6 +222,47 @@ export function PracticeSessionView({
           questionId: activeQuestion.id,
           selectedOptionIndex: chosen,
         }),
+      });
+      const data = (await res.json()) as {
+        feedback?: GradedPracticeQuestionFeedback;
+        error?: string;
+      };
+      if (!res.ok || !data.feedback) {
+        setApiError(data.error ?? 'Failed to check answer.');
+        return;
+      }
+      setFeedbackMap((prev) => ({
+        ...prev,
+        [activeQuestion.id]: data.feedback!,
+      }));
+    } catch {
+      setApiError('Unable to verify answer with server.');
+    } finally {
+      setCheckingAnswer(false);
+    }
+  };
+
+  const handleSubmitBlanksOrOrder = async () => {
+    if (!activeQuestion || !sessionId) return;
+    setCheckingAnswer(true);
+    setApiError(null);
+    try {
+      const payload =
+        activeQuestion.type === 'fill-the-code'
+          ? {
+              questionId: activeQuestion.id,
+              blankAnswers: blankAnswersMap[activeQuestion.id] ?? {},
+            }
+          : {
+              questionId: activeQuestion.id,
+              orderedIndices:
+                orderMap[activeQuestion.id] ??
+                (activeQuestion.steps ?? []).map((_, idx) => idx),
+            };
+      const res = await fetch(`/api/practice/sessions/${sessionId}/check`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
       });
       const data = (await res.json()) as {
         feedback?: GradedPracticeQuestionFeedback;
@@ -357,18 +417,66 @@ export function PracticeSessionView({
             </p>
           </div>
 
-          <Button
-            type="button"
-            size="sm"
-            disabled={startingSession}
-            onClick={() => void startNewSession()}
-          >
-            <Play className="h-3.5 w-3.5" />
-            <span>
-              {startingSession ? 'Preparing…' : 'Start 5-Question Session'}
-            </span>
-          </Button>
+          <div className="flex flex-col items-stretch sm:items-end gap-2">
+            <div
+              role="group"
+              aria-label="Practice difficulty mode"
+              className="inline-flex flex-wrap rounded-sm border border-border bg-surface-subtle p-0.5 text-[11px]"
+            >
+              {(
+                [
+                  { id: 'auto', label: 'Auto (Adaptive)' },
+                  { id: 'beginner', label: 'Beginner' },
+                  { id: 'intermediate', label: 'Intermediate' },
+                  { id: 'advanced', label: 'Advanced' },
+                ] as const
+              ).map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setTargetDifficulty(opt.id)}
+                  className={cn(
+                    'cursor-pointer rounded-xs px-2 py-1 font-medium transition-colors',
+                    targetDifficulty === opt.id
+                      ? 'bg-accent text-accent-foreground'
+                      : 'text-muted-foreground hover:text-foreground'
+                  )}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+
+            <Button
+              type="button"
+              size="sm"
+              disabled={startingSession}
+              onClick={() => void startNewSession()}
+            >
+              <Play className="h-3.5 w-3.5" />
+              <span>
+                {startingSession ? 'Preparing…' : 'Start 5-Question Session'}
+              </span>
+            </Button>
+          </div>
         </div>
+
+        {topicSessions[0]?.weakConcepts &&
+        topicSessions[0].weakConcepts.length > 0 ? (
+          <div className="rounded-sm border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-xs text-muted-foreground">
+            <strong className="font-semibold text-foreground">
+              Suggested pre-practice review:{' '}
+            </strong>
+            <span>
+              Your previous session missed{' '}
+              <span className="font-medium text-amber-700 dark:text-amber-300">
+                {topicSessions[0].weakConcepts.join(', ')}
+              </span>
+              . Re-reading that part of the Concept Guide can boost recall before
+              starting.
+            </span>
+          </div>
+        ) : null}
 
         {apiError ? (
           <div className="rounded-sm border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-700 dark:text-rose-300">
@@ -488,6 +596,12 @@ export function PracticeSessionView({
             explanation: missed?.explanation ?? fb?.explanation ?? '',
             optionExplanations:
               missed?.optionExplanations ?? fb?.optionExplanations,
+            lessonSectionHint:
+              missed?.lessonSectionHint ?? fb?.lessonSectionHint,
+            referenceSolution:
+              missed?.referenceSolution ?? fb?.referenceSolution,
+            solutionWalkthrough:
+              missed?.solutionWalkthrough ?? fb?.solutionWalkthrough,
           };
         })
       : report.missedDetails.map((item) => ({
@@ -713,6 +827,31 @@ export function PracticeSessionView({
                       {item.explanation}
                     </p>
                   ) : null}
+
+                  {item.lessonSectionHint ? (
+                    <p className="text-[11px] font-medium text-accent">
+                      Review in Concept Guide: {item.lessonSectionHint}
+                    </p>
+                  ) : null}
+
+                  {item.referenceSolution ? (
+                    <details className="rounded-sm border border-border bg-surface p-2.5">
+                      <summary className="cursor-pointer text-[11px] font-semibold text-foreground hover:text-accent">
+                        Worked Solution &amp; Walkthrough
+                      </summary>
+                      <div className="mt-2 space-y-2">
+                        <SnippetPanel code={item.referenceSolution} />
+                        {item.solutionWalkthrough &&
+                        item.solutionWalkthrough.length > 0 ? (
+                          <ol className="list-decimal pl-4 space-y-0.5 text-[11px] leading-relaxed text-muted-foreground">
+                            {item.solutionWalkthrough.map((step, i) => (
+                              <li key={`${item.questionId}-wt-${i}`}>{step}</li>
+                            ))}
+                          </ol>
+                        ) : null}
+                      </div>
+                    </details>
+                  ) : null}
                 </div>
               ))}
             </div>
@@ -743,6 +882,11 @@ export function PracticeSessionView({
           <span className="text-[11px] text-muted-foreground">
             ({answeredCount}/{questions.length} checked)
           </span>
+          {appliedLevel ? (
+            <Badge variant="outline" className="text-[10px] capitalize">
+              {appliedLevel} mode
+            </Badge>
+          ) : null}
         </div>
 
         <div className="flex items-center gap-1.5">
@@ -920,55 +1064,286 @@ export function PracticeSessionView({
                     </ol>
                   </div>
                 ) : null}
+
+                {currentFeedback.lessonSectionHint ? (
+                  <p className="text-[11px] font-medium text-accent">
+                    Review in Concept Guide: {currentFeedback.lessonSectionHint}
+                  </p>
+                ) : null}
+
+                {currentFeedback.referenceSolution ? (
+                  <details className="rounded-sm border border-border bg-surface p-2.5">
+                    <summary className="cursor-pointer text-[11px] font-semibold text-foreground hover:text-accent">
+                      Worked Solution &amp; Walkthrough
+                    </summary>
+                    <div className="mt-2 space-y-2">
+                      <SnippetPanel code={currentFeedback.referenceSolution} />
+                      {currentFeedback.solutionWalkthrough &&
+                      currentFeedback.solutionWalkthrough.length > 0 ? (
+                        <ol className="list-decimal pl-4 space-y-0.5 text-[11px] leading-relaxed text-muted-foreground">
+                          {currentFeedback.solutionWalkthrough.map((step, i) => (
+                            <li key={`${activeQuestion.id}-cfwt-${i}`}>{step}</li>
+                          ))}
+                        </ol>
+                      ) : null}
+                    </div>
+                  </details>
+                ) : null}
+              </div>
+            )}
+          </div>
+        ) : activeQuestion.type === 'fill-the-code' ? (
+          <div className="space-y-3">
+            {activeQuestion.codeWithBlanks ? (
+              <SnippetPanel
+                code={activeQuestion.codeWithBlanks}
+                label="Complete the blanks"
+              />
+            ) : null}
+            <div className="grid gap-2 sm:grid-cols-2">
+              {(activeQuestion.blanks ?? []).map((blank, idx) => (
+                <div key={blank.id} className="space-y-1">
+                  <label className="font-mono text-[11px] font-medium text-muted-foreground">
+                    Blank #{idx + 1} ({blank.id})
+                  </label>
+                  <input
+                    type="text"
+                    disabled={currentFeedback !== undefined}
+                    value={
+                      (blankAnswersMap[activeQuestion.id] ?? {})[blank.id] ?? ''
+                    }
+                    onChange={(e) =>
+                      setBlankAnswersMap((prev) => ({
+                        ...prev,
+                        [activeQuestion.id]: {
+                          ...(prev[activeQuestion.id] ?? {}),
+                          [blank.id]: e.target.value,
+                        },
+                      }))
+                    }
+                    placeholder={blank.placeholder}
+                    className="w-full rounded-sm border border-border bg-background px-2.5 py-1.5 font-mono text-xs text-foreground focus:border-accent focus:outline-none"
+                  />
+                  {currentFeedback?.expectedBlanks?.[blank.id] ? (
+                    <p className="font-mono text-[11px] text-emerald-600 dark:text-emerald-400">
+                      Expected: {currentFeedback.expectedBlanks[blank.id]}
+                    </p>
+                  ) : null}
+                </div>
+              ))}
+            </div>
+            {currentFeedback === undefined ? (
+              <Button
+                type="button"
+                size="sm"
+                disabled={checkingAnswer}
+                onClick={() => void handleSubmitBlanksOrOrder()}
+              >
+                {checkingAnswer ? 'Checking…' : 'Check Blanks'}
+              </Button>
+            ) : (
+              <div
+                className={cn(
+                  'rounded-sm border p-3.5 space-y-1.5 text-xs',
+                  currentFeedback.correct
+                    ? 'border-emerald-500/40 bg-emerald-500/10'
+                    : 'border-rose-500/40 bg-rose-500/10'
+                )}
+              >
+                <p className="font-semibold text-foreground">
+                  {currentFeedback.correct ? 'Correct' : 'Not quite right'}
+                </p>
+                <p className="leading-relaxed text-foreground">
+                  {currentFeedback.explanation}
+                </p>
+              </div>
+            )}
+          </div>
+        ) : activeQuestion.type === 'order-the-execution' ? (
+          <div className="space-y-3">
+            {activeQuestion.codeSnippet ? (
+              <SnippetPanel
+                code={activeQuestion.codeSnippet}
+                label="Trace execution order"
+              />
+            ) : null}
+            <div className="space-y-1.5">
+              {(
+                orderMap[activeQuestion.id] ??
+                (activeQuestion.steps ?? []).map((_, idx) => idx)
+              ).map((stepIdx, pos, arr) => (
+                <div
+                  key={`${activeQuestion.id}-ord-${stepIdx}`}
+                  className="flex items-center justify-between gap-2 rounded-sm border border-border bg-surface-subtle/40 px-3 py-2 text-xs"
+                >
+                  <span className="flex items-center gap-2 text-foreground">
+                    <span className="font-mono text-[11px] font-semibold text-accent">
+                      {pos + 1}.
+                    </span>
+                    <span>{(activeQuestion.steps ?? [])[stepIdx]}</span>
+                  </span>
+                  {currentFeedback === undefined ? (
+                    <div className="flex items-center gap-1 shrink-0">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        disabled={pos === 0}
+                        onClick={() => {
+                          const next = [...arr];
+                          [next[pos - 1], next[pos]] = [
+                            next[pos]!,
+                            next[pos - 1]!,
+                          ];
+                          setOrderMap((prev) => ({
+                            ...prev,
+                            [activeQuestion.id]: next,
+                          }));
+                        }}
+                        className="h-6 px-1.5 font-mono text-[11px]"
+                      >
+                        ↑
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        disabled={pos === arr.length - 1}
+                        onClick={() => {
+                          const next = [...arr];
+                          [next[pos], next[pos + 1]] = [
+                            next[pos + 1]!,
+                            next[pos]!,
+                          ];
+                          setOrderMap((prev) => ({
+                            ...prev,
+                            [activeQuestion.id]: next,
+                          }));
+                        }}
+                        className="h-6 px-1.5 font-mono text-[11px]"
+                      >
+                        ↓
+                      </Button>
+                    </div>
+                  ) : null}
+                </div>
+              ))}
+            </div>
+            {currentFeedback === undefined ? (
+              <Button
+                type="button"
+                size="sm"
+                disabled={checkingAnswer}
+                onClick={() => void handleSubmitBlanksOrOrder()}
+              >
+                {checkingAnswer ? 'Checking…' : 'Check Order'}
+              </Button>
+            ) : (
+              <div
+                className={cn(
+                  'rounded-sm border p-3.5 space-y-2 text-xs',
+                  currentFeedback.correct
+                    ? 'border-emerald-500/40 bg-emerald-500/10'
+                    : 'border-rose-500/40 bg-rose-500/10'
+                )}
+              >
+                <p className="font-semibold text-foreground">
+                  {currentFeedback.correct
+                    ? 'Correct execution sequence'
+                    : 'Not quite in execution order'}
+                </p>
+                <p className="leading-relaxed text-foreground">
+                  {currentFeedback.explanation}
+                </p>
+                {currentFeedback.correctOrder && activeQuestion.steps ? (
+                  <ol className="list-decimal list-inside space-y-0.5 text-[11px] text-muted-foreground">
+                    {currentFeedback.correctOrder.map((idx) => (
+                      <li key={idx}>{activeQuestion.steps![idx]}</li>
+                    ))}
+                  </ol>
+                ) : null}
               </div>
             )}
           </div>
         ) : (
           <div className="space-y-3">
-            {activeQuestion.type === 'code' &&
-            activeQuestion.requirements &&
-            activeQuestion.examples ? (
+            {(activeQuestion.type === 'code' ||
+              (activeQuestion.type === 'find-bug' &&
+                activeQuestion.mode === 'code-fix')) &&
+            (activeQuestion.requirements || activeQuestion.examples) ? (
               <div className="grid gap-3 md:grid-cols-2">
-                <div className="rounded-sm border border-border bg-surface-subtle/35 p-3 space-y-1.5">
-                  <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                    <Code2 className="h-3.5 w-3.5 text-accent" />
-                    <span>Requirements</span>
+                {activeQuestion.requirements ? (
+                  <div className="rounded-sm border border-border bg-surface-subtle/35 p-3 space-y-1.5">
+                    <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      <Code2 className="h-3.5 w-3.5 text-accent" />
+                      <span>Requirements</span>
+                    </div>
+                    <ul className="list-disc list-inside space-y-1 text-xs text-foreground">
+                      {activeQuestion.requirements.map((req, i) => (
+                        <li key={`req-${i}`}>{req}</li>
+                      ))}
+                    </ul>
                   </div>
-                  <ul className="list-disc list-inside space-y-1 text-xs text-foreground">
-                    {activeQuestion.requirements.map((req, i) => (
-                      <li key={`req-${i}`}>{req}</li>
-                    ))}
-                  </ul>
-                </div>
+                ) : null}
 
-                <div className="rounded-sm border border-border bg-surface-subtle/35 p-3 space-y-1.5">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                    Examples
-                  </span>
-                  <div className="space-y-1.5">
-                    {activeQuestion.examples.map((ex, i) => (
-                      <div
-                        key={`ex-${i}`}
-                        className="rounded-sm border border-border bg-surface p-2 font-mono text-[11px]"
-                      >
-                        <div>
-                          <span className="text-muted-foreground">In: </span>
-                          <span className="text-foreground">{ex.input}</span>
+                {activeQuestion.examples ? (
+                  <div className="rounded-sm border border-border bg-surface-subtle/35 p-3 space-y-1.5">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      Examples
+                    </span>
+                    <div className="space-y-1.5">
+                      {activeQuestion.examples.map((ex, i) => (
+                        <div
+                          key={`ex-${i}`}
+                          className="rounded-sm border border-border bg-surface p-2 font-mono text-[11px]"
+                        >
+                          <div>
+                            <span className="text-muted-foreground">In: </span>
+                            <span className="text-foreground">{ex.input}</span>
+                          </div>
+                          <div>
+                            <span className="text-muted-foreground">Out: </span>
+                            <span className="text-accent">{ex.output}</span>
+                          </div>
                         </div>
-                        <div>
-                          <span className="text-muted-foreground">Out: </span>
-                          <span className="text-accent">{ex.output}</span>
-                        </div>
-                      </div>
-                    ))}
+                      ))}
+                    </div>
                   </div>
-                </div>
+                ) : null}
               </div>
-            ) : activeQuestion.codeSnippet ? (
+            ) : null}
+
+            {activeQuestion.type === 'find-bug' &&
+            activeQuestion.mode === 'code-fix' &&
+            activeQuestion.codeSnippet ? (
               <SnippetPanel
                 code={activeQuestion.codeSnippet}
                 label="Buggy code to fix"
               />
+            ) : null}
+
+            {activeQuestion.beforeYouCode ? (
+              <div className="rounded-sm border border-accent/25 bg-accent/5 p-3 space-y-1.5 text-xs">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-accent">
+                  Think Through the Fix First
+                </span>
+                <p className="text-foreground">
+                  <strong>Goal: </strong>
+                  {activeQuestion.beforeYouCode.expectedTask}
+                </p>
+                <p className="text-muted-foreground">
+                  {activeQuestion.beforeYouCode.starterExplanation}
+                </p>
+                {activeQuestion.beforeYouCode.prerequisites.length > 0 ? (
+                  <ul className="list-disc list-inside space-y-0.5 text-muted-foreground">
+                    {activeQuestion.beforeYouCode.prerequisites.map(
+                      (step, i) => (
+                        <li key={`byc-${i}`}>{step}</li>
+                      )
+                    )}
+                  </ul>
+                ) : null}
+              </div>
             ) : null}
 
             <CodePlayground
@@ -1037,9 +1412,27 @@ export function PracticeSessionView({
                   </span>
                 </div>
                 {snippetPreview.error ? (
-                  <div className="rounded-sm border border-rose-500/40 bg-rose-500/10 p-2 font-mono text-[11px] text-rose-700 dark:text-rose-300">
-                    {snippetPreview.error}
-                  </div>
+                  (() => {
+                    const explained = explainJsErrorForBeginner(
+                      snippetPreview.error
+                    );
+                    return (
+                      <div className="space-y-1.5 rounded-sm border border-rose-500/40 bg-rose-500/10 p-2.5">
+                        <div className="font-mono text-[11px] text-rose-700 dark:text-rose-300">
+                          {snippetPreview.error}
+                        </div>
+                        <div className="rounded-xs border border-rose-500/20 bg-surface p-2 space-y-1">
+                          <p className="flex items-center gap-1.5 font-semibold text-foreground">
+                            <AlertCircle className="h-3.5 w-3.5 text-rose-500" />
+                            <span>{explained.title}</span>
+                          </p>
+                          <p className="text-[11px] text-muted-foreground">
+                            {explained.beginnerExplanation}
+                          </p>
+                        </div>
+                      </div>
+                    );
+                  })()
                 ) : snippetPreview.logs.length > 0 ? (
                   <div className="rounded-sm border border-border bg-surface p-2 font-mono text-[11px]">
                     {snippetPreview.logs.map((l, idx) => (
@@ -1069,9 +1462,27 @@ export function PracticeSessionView({
                 </div>
 
                 {codeEval.runtimeError ? (
-                  <div className="rounded-sm border border-rose-500/40 bg-rose-500/10 p-2 font-mono text-[11px] text-rose-700 dark:text-rose-300">
-                    {codeEval.runtimeError}
-                  </div>
+                  (() => {
+                    const explained = explainJsErrorForBeginner(
+                      codeEval.runtimeError
+                    );
+                    return (
+                      <div className="space-y-1.5 rounded-sm border border-rose-500/40 bg-rose-500/10 p-2.5">
+                        <div className="font-mono text-[11px] text-rose-700 dark:text-rose-300">
+                          {codeEval.runtimeError}
+                        </div>
+                        <div className="rounded-xs border border-rose-500/20 bg-surface p-2 space-y-1">
+                          <p className="flex items-center gap-1.5 font-semibold text-foreground">
+                            <AlertCircle className="h-3.5 w-3.5 text-rose-500" />
+                            <span>{explained.title}</span>
+                          </p>
+                          <p className="text-[11px] text-muted-foreground">
+                            {explained.beginnerExplanation}
+                          </p>
+                        </div>
+                      </div>
+                    );
+                  })()
                 ) : null}
 
                 <ul className="space-y-1">
@@ -1090,9 +1501,18 @@ export function PracticeSessionView({
                           <div>
                             <p className="text-foreground">{r.description}</p>
                             {r.error && !(r.expected && r.actual) ? (
-                              <p className="font-mono text-[11px] text-rose-600 dark:text-rose-400">
-                                {r.error}
-                              </p>
+                              <div className="space-y-0.5">
+                                <p className="font-mono text-[11px] text-rose-600 dark:text-rose-400">
+                                  {r.error}
+                                </p>
+                                <p className="text-[11px] text-muted-foreground">
+                                  Tip:{' '}
+                                  {
+                                    explainJsErrorForBeginner(r.error)
+                                      .beginnerExplanation
+                                  }
+                                </p>
+                              </div>
                             ) : null}
                           </div>
                         </div>
@@ -1144,6 +1564,31 @@ export function PracticeSessionView({
                     <strong className="text-foreground">Takeaway: </strong>
                     {currentFeedback.explanation}
                   </p>
+                ) : null}
+
+                {currentFeedback?.lessonSectionHint ? (
+                  <p className="text-[11px] font-medium text-accent">
+                    Review in Concept Guide: {currentFeedback.lessonSectionHint}
+                  </p>
+                ) : null}
+
+                {currentFeedback?.referenceSolution ? (
+                  <details className="rounded-sm border border-border bg-surface p-2.5">
+                    <summary className="cursor-pointer text-[11px] font-semibold text-foreground hover:text-accent">
+                      Worked Solution &amp; Walkthrough
+                    </summary>
+                    <div className="mt-2 space-y-2">
+                      <SnippetPanel code={currentFeedback.referenceSolution} />
+                      {currentFeedback.solutionWalkthrough &&
+                      currentFeedback.solutionWalkthrough.length > 0 ? (
+                        <ol className="list-decimal pl-4 space-y-0.5 text-[11px] leading-relaxed text-muted-foreground">
+                          {currentFeedback.solutionWalkthrough.map((step, i) => (
+                            <li key={`${activeQuestion.id}-cfwt-${i}`}>{step}</li>
+                          ))}
+                        </ol>
+                      ) : null}
+                    </div>
+                  </details>
                 ) : null}
               </div>
             ) : null}

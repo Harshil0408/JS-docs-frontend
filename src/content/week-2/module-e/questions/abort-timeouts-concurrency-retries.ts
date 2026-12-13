@@ -9,9 +9,9 @@ export const abortTimeoutsConcurrencyRetriesQuestions: PracticeQuestion[] = [
     conceptTag: 'abort-controller-purpose',
     learningObjective: 'Know how AbortController and AbortSignal cancel ongoing work',
     prompt:
-      'What are the two parts of JavaScript’s built-in cancellation tool `new AbortController()`, and how do they work together?',
+      'What are the two parts of the standard Web API cancellation tool `new AbortController()`, and how do they work together?',
     explanation:
-      'You pass `controller.signal` into `fetch()` or an async helper so it can listen for abort events, while calling `controller.abort()` triggers cancellation from outside.',
+      'You pass `controller.signal` into `fetch()` or timers so they listen for cancellation, while calling `controller.abort()` triggers abort across everything observing that `AbortSignal`.',
     hints: ['One part is handed to the async task (`signal`), and one part stays with the caller (`abort()`).'],
     options: [
       '`controller.signal` is passed to tasks to watch; calling `controller.abort()` triggers cancellation',
@@ -136,24 +136,25 @@ export const abortTimeoutsConcurrencyRetriesQuestions: PracticeQuestion[] = [
     topicId: 'week-2/abort-timeouts-concurrency-retries',
     type: 'scenario',
     difficulty: 'beginner',
-    conceptTag: 'react-effect-abort-cleanup',
-    learningObjective: 'Cancel pending fetches in React useEffect cleanup when unmounting or ID changes',
+    skillTier: 'easy',
+    conceptTag: 'view-teardown-abort-cleanup',
+    learningObjective: 'Cancel pending fetches inside view/tab teardown cleanup when navigating away or changing IDs',
     prompt:
-      'A React component fetches `/api/users/${id}` inside `useEffect`. The user clicks a Back link before the response finishes. What should your `useEffect` cleanup function do?',
+      'A user view controller loads `/api/users/${id}` inside an async helper. The user clicks a Back link before the response finishes. What should your view teardown handler do?',
     explanation:
-      'Returning `() => controller.abort()` from `useEffect` cancels the old request cleanly the instant the component disappears or `id` changes.',
-    hints: ['Think about preventing stale updates on unmounted components or changed IDs.'],
+      'Calling `controller.abort()` during view teardown cancels the outgoing `fetch` cleanly the instant the user leaves or selects a new ID.',
+    hints: ['Think about stopping wasted network traffic and preventing stale writes after the view closes.'],
     options: [
-      'Create an `AbortController`, pass `controller.signal` to `fetch`, and call `controller.abort()` in cleanup',
-      'Do nothing—let every old response update state anyway',
+      'Create an `AbortController`, pass `controller.signal` to `fetch`, and call `controller.abort()` in teardown cleanup',
+      'Do nothing—let every old response update the closed screen anyway',
       'Call `window.location.reload()` in cleanup',
       'Block navigation until the `fetch` completes',
     ],
     correctOptionIndex: 0,
     optionExplanations: [
-      'Correct: aborting in `useEffect` cleanup prevents wasted bandwidth and stale UI updates.',
-      'Updating state from outdated IDs causes stale UI flicker.',
-      'Reloading destroys the smooth SPA experience.',
+      'Correct: aborting during cleanup prevents wasted bandwidth and stale UI updates.',
+      'Updating DOM/state for stale IDs causes flickering.',
+      'Reloading destroys fast client-side navigation.',
       'Users expect instant navigation.',
     ],
   },
@@ -465,7 +466,8 @@ async function loadData(fetcher) {
     id: 'w2-res-q15',
     topicId: 'week-2/abort-timeouts-concurrency-retries',
     type: 'code',
-    difficulty: 'beginner',
+    difficulty: 'intermediate',
+    skillTier: 'intermediate',
     conceptTag: 'abortable-delay-fn',
     learningObjective: 'Build a cancellable sleep(ms, signal) helper cleanly',
     prompt:
@@ -502,7 +504,7 @@ async function loadData(fetcher) {
     conceptTag: 'exponential-backoff-retry',
     learningObjective: 'Write retryWithBackoff(fn, maxRetries, baseMs) cleanly',
     prompt:
-      'Write `async function retryWithBackoff(fn, maxRetries, baseMs)` that tries `fn()`, and on error waits `baseMs * (2 ** attempt)` ms (`attempt = 0, 1, ...`) before retrying up to `maxRetries` times. Re-throw the last error if all tries fail.',
+      'Write `async function retryWithBackoff(fn, maxRetries, baseMs)` that tries `fn()`, and on error waits `baseMs * (2 ** attempt)` ms (`attempt = 0, 1, ...`) before retrying up to `maxRetries` extra retries (`1 + maxRetries` attempts total). Re-throw the final error if all tries fail.',
     requirements: [
       'Attempt up to `1 + maxRetries` times total.',
       'Wait `baseMs`, then `baseMs * 2`, etc. between retries.',

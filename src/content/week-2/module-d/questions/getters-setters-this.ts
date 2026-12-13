@@ -136,25 +136,26 @@ export const gettersSettersThisQuestions: PracticeQuestion[] = [
     topicId: 'week-2/getters-setters-this',
     type: 'scenario',
     difficulty: 'beginner',
+    skillTier: 'easy',
     conceptTag: 'detached-method-callback',
-    learningObjective: 'Recognize lost `this` when passing a method straight into setTimeout or onClick',
+    learningObjective: 'Recognize lost `this` when passing a method straight into setTimeout or addEventListener',
     prompt:
-      'You pass `<button onClick={cart.submit}>Save</button>` in JavaScript without wrapping it. Inside `submit()`, `this` is `undefined`. Why did `cart` vanish?',
+      'You pass `saveBtn.addEventListener("click", cart.submit)` (or `setTimeout(cart.submit, 50)`) without wrapping it. Inside `submit()`, `this` is NOT `cart`. Why did `cart` vanish?',
     explanation:
-      'Passing `cart.submit` passes only the raw function reference, without keeping `cart.` attached at the moment the button clicks and calls `fn()`.',
-    hints: ['Think about `const fn = cart.submit; fn()` when the click later runs.'],
+      'Passing `cart.submit` passes only the raw function reference, without keeping `cart.` attached at the moment the listener or timer triggers `fn()`.',
+    hints: ['Think about `const fn = cart.submit; fn()` when the callback later runs.'],
     options: [
-      'Passing `cart.submit` drops the `cart.` prefix, so later invocation runs as a plain detached call',
-      'React deletes methods on objects during render',
+      'Passing `cart.submit` drops the `cart.` prefix, so later invocation runs without `cart` as the call-site dot receiver',
+      'Browsers delete methods on objects after passing them into listeners',
       'Event listeners block all access to closures',
       'Object methods can only run once',
     ],
     correctOptionIndex: 0,
     optionExplanations: [
-      'Correct: calling `onClick()` later has no `cart.` before the dot, so `this` becomes `undefined`. Wrap as `() => cart.submit()` or use `.bind(cart)`.',
-      'React simply saves the function reference you pass.',
-      'Closures stay intact; only dynamic `this` was lost.',
-      'Methods can run repeatedly when called on their object.',
+      'Correct: calling the passed reference detached loses `cart.` before the dot. Wrap as `() => cart.submit()` or use `cart.submit.bind(cart)`.',
+      'Listeners simply store the function reference you pass.',
+      'Closures stay intact; only dynamic call-site `this` was detached.',
+      'Methods can run repeatedly when called via `cart.submit()`.',
     ],
   },
   {
@@ -400,7 +401,7 @@ get(); // TypeError: Cannot read properties of undefined`,
     conceptTag: 'setter-loop-fix',
     learningObjective: 'Fix infinite recursion in a setter by using a private/backing property',
     prompt:
-      '`createDiscountItem` throws `Maximum call stack size exceeded` as soon as `item.discount = 20` runs because `set discount` sets `this.discount` recursively! Fix it cleanly using `_discount` while enforcing `0 <= v <= 90` (clamping or rejecting out of range—throw RangeError if `< 0` or `> 90`).',
+      '`createDiscountItem` throws `Maximum call stack size exceeded` as soon as `item.discount = 20` runs because `set discount` sets `this.discount` recursively! Fix it cleanly using `this._discount` while validating `0 <= val <= 90` (throwing `RangeError` if `< 0` or `> 90`).',
     codeSnippet: `function createDiscountItem(initial) {
   return {
     _discount: initial,

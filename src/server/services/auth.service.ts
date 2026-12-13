@@ -87,19 +87,30 @@ function toPublicProfile(p: ServerStoredProfile): ServerPublicProfile {
     id: p.id,
     username: p.username,
     displayName: p.displayName,
+    email: p.email ?? null,
+    authProvider: p.authProvider ?? 'credentials',
+    avatarUrl: p.avatarUrl ?? null,
     createdAt: p.createdAt,
   };
 }
 
+function hashSessionToken(token: string): string {
+  return crypto.createHash('sha256').update(token).digest('hex');
+}
+
 /**
  * Reads the caller's signed HttpOnly cookie without mutating cookies.
- * Safe for Server Component rendering without causing unnecessary writes.
+ * Verifies cryptographic signature AND SQL session revocation status.
  */
 export async function getReadOnlyServerSession(): Promise<ServerSessionContext> {
   const cookieStore = await cookies();
   const rawToken = cookieStore.get(SESSION_COOKIE_NAME)?.value;
   const ownerId = decodeSessionToken(rawToken);
-  if (!ownerId) {
+  if (!ownerId || !rawToken) {
+    return { ownerId: null, isAuthenticated: false, profile: null };
+  }
+
+  if (await fileProgressRepository.isSessionRevoked(hashSessionToken(rawToken))) {
     return { ownerId: null, isAuthenticated: false, profile: null };
   }
 
@@ -120,13 +131,21 @@ export async function getReadOnlyServerSession(): Promise<ServerSessionContext> 
   };
 }
 
-async function writeSessionCookie(ownerId: string): Promise<void> {
+export async function writeSessionCookie(ownerId: string): Promise<void> {
+  const maxAgeSec = 60 * 60 * 24 * 30;
+  const token = encodeSessionToken(ownerId);
+  await fileProgressRepository.createSessionRecord({
+    tokenHash: hashSessionToken(token),
+    userId: ownerId,
+    expiresAtMs: Date.now() + maxAgeSec * 1000,
+  });
+
   const cookieStore = await cookies();
-  cookieStore.set(SESSION_COOKIE_NAME, encodeSessionToken(ownerId), {
+  cookieStore.set(SESSION_COOKIE_NAME, token, {
     httpOnly: true,
     sameSite: 'lax',
     path: '/',
-    maxAge: 60 * 60 * 24 * 30,
+    maxAge: maxAgeSec,
     secure: process.env.FML_COOKIE_SECURE === 'true',
   });
 }
@@ -155,9 +174,35 @@ export async function listServerPublicProfiles(): Promise<
   return profiles.map(toPublicProfile);
 }
 
+const SIMPLE_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function deriveUniqueUsername(
+  preferred: string | undefined,
+  email: string | undefined,
+  existing: Set<string>
+): string {
+  const rawBase =
+    (preferred?.trim().toLowerCase() ||
+      email?.split('@')[0]?.trim().toLowerCase() ||
+      'learner')
+      .replace(/[^a-z0-9_-]/g, '_')
+      .replace(/^_+|_+$/g, '')
+      .slice(0, 28) || 'learner';
+
+  const base = rawBase.length >= 3 ? rawBase : `${rawBase}_dev`;
+  if (!existing.has(base)) return base;
+
+  for (let i = 2; i < 1000; i += 1) {
+    const candidate = `${base}_${i}`;
+    if (!existing.has(candidate)) return candidate;
+  }
+  return `${base}_${crypto.randomBytes(3).toString('hex')}`;
+}
+
 export async function registerServerProfile(params: {
-  username: string;
-  displayName: string;
+  email?: string;
+  username?: string;
+  displayName?: string;
   password: string;
   migrateAnonProgress?: boolean;
   adultConfirmed?: boolean;
@@ -171,24 +216,38 @@ export async function registerServerProfile(params: {
     };
   }
 
-  const cleanUser = params.username.trim().toLowerCase();
-  const cleanName = params.displayName.trim() || cleanUser;
+  const cleanEmail = params.email?.trim().toLowerCase() || null;
+  if (cleanEmail && !SIMPLE_EMAIL_RE.test(cleanEmail)) {
+    return { ok: false, error: 'Please provide a valid email address.' };
+  }
 
-  if (cleanUser.length < 3 || !/^[a-z0-9_-]+$/.test(cleanUser)) {
+  const rawUser = params.username?.trim().toLowerCase();
+  if (rawUser && (rawUser.length < 3 || !/^[a-z0-9_-]+$/.test(rawUser))) {
     return {
       ok: false,
       error:
         'Username must be at least 3 characters (lowercase letters, digits, -, _).',
     };
   }
+  if (!cleanEmail && !rawUser) {
+    return { ok: false, error: 'Email address is required to create an account.' };
+  }
   if (params.password.length < 6) {
     return { ok: false, error: 'Password must be at least 6 characters.' };
   }
 
   const profiles = await fileProgressRepository.loadProfiles();
-  if (profiles.some((p) => p.username === cleanUser)) {
+  if (cleanEmail && profiles.some((p) => p.email?.toLowerCase() === cleanEmail)) {
+    return { ok: false, error: 'An account with this email already exists.' };
+  }
+  if (rawUser && profiles.some((p) => p.username === rawUser)) {
     return { ok: false, error: 'A profile with this username already exists.' };
   }
+
+  const existingUsernames = new Set(profiles.map((p) => p.username));
+  const cleanUser =
+    rawUser || deriveUniqueUsername(undefined, cleanEmail ?? undefined, existingUsernames);
+  const cleanName = params.displayName?.trim() || cleanUser;
 
   const currentSession = await getReadOnlyServerSession();
   const salt = crypto.randomBytes(16).toString('hex');
@@ -196,6 +255,9 @@ export async function registerServerProfile(params: {
     id: `usr_${cleanUser}_${crypto.randomBytes(4).toString('hex')}`,
     username: cleanUser,
     displayName: cleanName,
+    email: cleanEmail,
+    authProvider: 'credentials',
+    avatarUrl: null,
     salt,
     passwordHash: hashPasswordServer(params.password, salt),
     createdAt: new Date().toISOString(),
@@ -224,14 +286,34 @@ export async function registerServerProfile(params: {
 }
 
 export async function signInServerProfile(params: {
-  username: string;
+  email?: string;
+  username?: string;
   password: string;
 }): Promise<{ ok: boolean; profile?: ServerPublicProfile; error?: string }> {
-  const cleanUser = params.username.trim().toLowerCase();
+  const cleanIdentifier = (params.email ?? params.username ?? '')
+    .trim()
+    .toLowerCase();
+  if (!cleanIdentifier) {
+    return { ok: false, error: 'Email and password are required.' };
+  }
+
   const profiles = await fileProgressRepository.loadProfiles();
-  const match = profiles.find((p) => p.username === cleanUser);
-  if (!match || !verifyPasswordServer(params.password, match.salt, match.passwordHash)) {
-    return { ok: false, error: 'Invalid username or password.' };
+  const match = profiles.find(
+    (p) =>
+      p.email?.toLowerCase() === cleanIdentifier ||
+      p.username.toLowerCase() === cleanIdentifier
+  );
+  if (!match) {
+    return { ok: false, error: 'Invalid email or password.' };
+  }
+  if (!match.passwordHash || !match.salt) {
+    return {
+      ok: false,
+      error: `This account uses ${match.authProvider === 'github' ? 'GitHub' : 'Google'} Sign-In. Continue with that provider below.`,
+    };
+  }
+  if (!verifyPasswordServer(params.password, match.salt, match.passwordHash)) {
+    return { ok: false, error: 'Invalid email or password.' };
   }
 
   await writeSessionCookie(match.id);
@@ -239,6 +321,11 @@ export async function signInServerProfile(params: {
 }
 
 export async function signOutToAnonymousSession(): Promise<void> {
+  const cookieStore = await cookies();
+  const rawToken = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+  if (rawToken) {
+    await fileProgressRepository.revokeSessionByHash(hashSessionToken(rawToken));
+  }
   const freshAnon = `anon_${crypto.randomUUID()}`;
   await writeSessionCookie(freshAnon);
 }

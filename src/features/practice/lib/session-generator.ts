@@ -4,16 +4,29 @@ import type {
   QuestionDistributionConfig,
   TopicContentBundle,
 } from '@/content/types';
-import type { ChallengeDifficulty } from '@/types/curriculum';
+import type { ChallengeDifficulty, SkillTier } from '@/types/curriculum';
 import type { PracticeHistoryStore } from '@/features/practice/lib/practice-history-storage';
+import type {
+  PracticeQuestionAttempt,
+  TopicProgressRecord,
+} from '@/types/progress';
 
 export const DEFAULT_QUESTION_DISTRIBUTION: Record<PracticeQuestionType, number> = {
   mcq: 2,
   scenario: 0,
   'predict-output': 1,
   'find-bug': 1,
+  'fill-the-code': 0,
+  'order-the-execution': 0,
   code: 1,
 };
+
+export type RequestedPracticeLevel =
+  | 'auto'
+  | 'balanced'
+  | 'beginner'
+  | 'intermediate'
+  | 'advanced';
 
 export interface GeneratePracticeSessionOptions {
   sessionSize?: number;
@@ -22,6 +35,7 @@ export interface GeneratePracticeSessionOptions {
   recentIds?: string[];
   excludeIds?: string[];
   preferredQuestionIds?: string[];
+  targetDifficulty?: RequestedPracticeLevel;
   rng?: () => number;
 }
 
@@ -30,6 +44,62 @@ export interface GeneratedPracticeSession {
   sessionId: string;
   questions: PracticeQuestion[];
   distributionUsed: QuestionDistributionConfig;
+  appliedLevel?: RequestedPracticeLevel;
+}
+
+/**
+ * Computes learner readiness tier cleanly from saved attempts & prerequisites so
+ * beginners are never ambushed with unexplained advanced edge-case traps.
+ */
+export function inferLearnerPracticeLevel(params: {
+  topicId: string;
+  prerequisiteIds?: string[];
+  topicProgress: Record<string, TopicProgressRecord>;
+  questionHistory: Record<string, PracticeQuestionAttempt>;
+}): 'beginner' | 'intermediate' | 'advanced' {
+  const {
+    topicId,
+    prerequisiteIds = [],
+    topicProgress,
+    questionHistory,
+  } = params;
+
+  const missingPrereqs = prerequisiteIds.filter((pid) => {
+    const rec = topicProgress[pid];
+    return !rec || rec.status === 'not_started';
+  });
+
+  const topicAttempts = Object.values(questionHistory).filter(
+    (h) => h.topicId === topicId
+  );
+
+  if (topicAttempts.length < 3) {
+    return 'beginner';
+  }
+
+  const totalTries = topicAttempts.reduce((acc, a) => acc + a.attempts, 0);
+  const totalCorrect = topicAttempts.reduce(
+    (acc, a) => acc + a.correctCount,
+    0
+  );
+  const overallAccuracy = totalTries > 0 ? totalCorrect / totalTries : 0;
+
+  if (overallAccuracy < 0.6 || (missingPrereqs.length > 0 && overallAccuracy < 0.75)) {
+    return 'beginner';
+  }
+
+  const intermediateCorrect = topicAttempts.filter(
+    (a) => a.difficulty === 'intermediate' && a.lastCorrect
+  ).length;
+  if (overallAccuracy >= 0.78 && intermediateCorrect >= 2) {
+    return 'advanced';
+  }
+
+  return 'intermediate';
+}
+
+function getEffectiveTier(q: PracticeQuestion): SkillTier {
+  return q.skillTier ?? q.difficulty;
 }
 
 function shuffleWithRng<T>(items: T[], rng: () => number): T[] {
@@ -50,55 +120,78 @@ function getRecencyRank(
 ): number {
   const explicitIdx = recentOrderMap.get(questionId);
   if (explicitIdx !== undefined) {
-    // 0 = most recently attempted -> highest penalty
     return 1_000_000_000 - explicitIdx;
   }
   const entry = history?.questionHistory[questionId];
-  if (!entry) return 0; // Fresh / unattempted
+  if (!entry) return 0;
   const parsed = Date.parse(entry.lastAttemptedAt);
   return Number.isNaN(parsed) ? 1 : parsed;
 }
 
+function scoreDifficultyForMode(
+  q: PracticeQuestion,
+  selectedSoFar: PracticeQuestion[],
+  mode: RequestedPracticeLevel
+): number {
+  const diff: ChallengeDifficulty = q.difficulty;
+  const tier = getEffectiveTier(q);
+
+  if (mode === 'beginner') {
+    if (tier === 'beginner' || tier === 'easy' || diff === 'beginner') return 6;
+    if (diff === 'intermediate') return 2;
+    return -10; // Never surface advanced traps to beginner sessions unless pool exhausted
+  }
+
+  if (mode === 'intermediate') {
+    if (diff === 'intermediate') return 5;
+    if (tier === 'easy' || diff === 'beginner') return 3;
+    return 1;
+  }
+
+  if (mode === 'advanced') {
+    if (tier === 'engineering' || diff === 'advanced') return 6;
+    if (diff === 'intermediate') return 4;
+    return 1;
+  }
+
+  // Default balanced mode (keeps variety across all difficulties)
+  const hasBeginner = selectedSoFar.some((item) => item.difficulty === 'beginner');
+  const intermediateCount = selectedSoFar.filter(
+    (item) => item.difficulty === 'intermediate'
+  ).length;
+  const advancedCount = selectedSoFar.filter(
+    (item) => item.difficulty === 'advanced'
+  ).length;
+
+  if (selectedSoFar.length === 0) {
+    return diff === 'beginner' || diff === 'intermediate' ? 2 : 0;
+  }
+  if (advancedCount === 0 && diff === 'advanced') return 4;
+  if (intermediateCount < 2 && diff === 'intermediate') return 3;
+  if (!hasBeginner && diff === 'beginner') return 3;
+  if (
+    diff === 'beginner' &&
+    selectedSoFar.filter((item) => item.difficulty === 'beginner').length >= 2
+  ) {
+    return -3;
+  }
+  return 1;
+}
+
 /**
- * Picks a single best candidate from a pool while:
- * 1. Preferring questions not attempted recently (fresh first, oldest-attempted next).
- * 2. Encouraging balanced difficulty spread so sessions never collapse to all-beginner.
+ * Picks a single best candidate prioritizing fresh/least-recently attempted questions
+ * and matching the target learner difficulty mode.
  */
 function pickCandidate(
   candidates: PracticeQuestion[],
   selectedSoFar: PracticeQuestion[],
   recentOrderMap: Map<string, number>,
   history: PracticeHistoryStore | undefined,
+  mode: RequestedPracticeLevel,
   rng: () => number
 ): PracticeQuestion | undefined {
   if (candidates.length === 0) return undefined;
 
-  const hasBeginner = selectedSoFar.some((q) => q.difficulty === 'beginner');
-  const intermediateCount = selectedSoFar.filter(
-    (q) => q.difficulty === 'intermediate'
-  ).length;
-  const advancedCount = selectedSoFar.filter(
-    (q) => q.difficulty === 'advanced'
-  ).length;
-
-  const desiredDifficultyBonus = (diff: ChallengeDifficulty): number => {
-    if (selectedSoFar.length === 0) {
-      return diff === 'beginner' || diff === 'intermediate' ? 2 : 0;
-    }
-    if (advancedCount === 0 && diff === 'advanced') return 4;
-    if (intermediateCount < 2 && diff === 'intermediate') return 3;
-    if (!hasBeginner && diff === 'beginner') return 3;
-    // Slight penalty for stacking too many beginner questions
-    if (
-      diff === 'beginner' &&
-      selectedSoFar.filter((q) => q.difficulty === 'beginner').length >= 2
-    ) {
-      return -3;
-    }
-    return 1;
-  };
-
-  // Bucket candidates into fresh (never or least recently seen) vs stale
   const fresh = candidates.filter(
     (q) => getRecencyRank(q.id, recentOrderMap, history) === 0
   );
@@ -111,17 +204,15 @@ function pickCandidate(
             getRecencyRank(b.id, recentOrderMap, history)
         );
 
-  // If falling back to stale candidates, take only the least-recent half to still respect recency
   const candidateSubset =
     fresh.length > 0
       ? pool
       : pool.slice(0, Math.max(1, Math.ceil(pool.length / 2)));
 
-  // Pick from top-scoring difficulty-fit bucket with randomness among ties
   let bestScore = -Infinity;
   let tiedBest: PracticeQuestion[] = [];
   for (const item of candidateSubset) {
-    const score = desiredDifficultyBonus(item.difficulty);
+    const score = scoreDifficultyForMode(item, selectedSoFar, mode);
     if (score > bestScore) {
       bestScore = score;
       tiedBest = [item];
@@ -143,6 +234,7 @@ export function generatePracticeSession(
     options.sessionSize ?? 5,
     bundle.questions.length
   );
+  const mode: RequestedPracticeLevel = options.targetDifficulty ?? 'balanced';
   const distribution: QuestionDistributionConfig = options.distribution ??
     bundle.questionDistribution ?? { ...DEFAULT_QUESTION_DISTRIBUTION };
 
@@ -156,7 +248,11 @@ export function generatePracticeSession(
   if (options.preferredQuestionIds && options.preferredQuestionIds.length > 0) {
     const preferredSet = new Set(options.preferredQuestionIds);
     for (const q of bundle.questions) {
-      if (preferredSet.has(q.id) && !usedIds.has(q.id) && selected.length < sessionSize) {
+      if (
+        preferredSet.has(q.id) &&
+        !usedIds.has(q.id) &&
+        selected.length < sessionSize
+      ) {
         selected.push(q);
         usedIds.add(q.id);
       }
@@ -164,19 +260,32 @@ export function generatePracticeSession(
   }
 
   const availablePool = bundle.questions.filter((q) => !excluded.has(q.id));
-  const poolToDrawFrom =
+  const rawPool =
     availablePool.length >= sessionSize ? availablePool : bundle.questions;
+
+  // Enforce strict beginner filter: never include `advanced` items when enough non-advanced exist
+  const nonAdvancedCount = rawPool.filter(
+    (q) => q.difficulty !== 'advanced' && getEffectiveTier(q) !== 'engineering'
+  ).length;
+  const poolToDrawFrom =
+    mode === 'beginner' && nonAdvancedCount >= sessionSize
+      ? rawPool.filter(
+          (q) =>
+            q.difficulty !== 'advanced' && getEffectiveTier(q) !== 'engineering'
+        )
+      : rawPool;
 
   const typeOrder: PracticeQuestionType[] = [
     'code',
     'find-bug',
     'predict-output',
+    'fill-the-code',
+    'order-the-execution',
     'scenario',
     'mcq',
   ];
 
-  // Phase 1: satisfy configured counts per type (harder/richer types placed first
-  // so their difficulty options influence balance cleanly)
+  // Phase 1: satisfy configured counts per type
   for (const qType of typeOrder) {
     const quota = distribution[qType] ?? 0;
     for (let i = 0; i < quota && selected.length < sessionSize; i += 1) {
@@ -188,6 +297,7 @@ export function generatePracticeSession(
         selected,
         recentOrderMap,
         options.history,
+        mode,
         rng
       );
       if (picked) {
@@ -206,6 +316,7 @@ export function generatePracticeSession(
       selected,
       recentOrderMap,
       options.history,
+      mode,
       rng
     );
     if (!picked) break;
@@ -213,8 +324,9 @@ export function generatePracticeSession(
     usedIds.add(picked.id);
   }
 
-  // Ensure difficulty guard: if all selected happen to be 'beginner' and pool has non-beginner unused items, swap one
+  // Preserve variety check for balanced mode without forcing advanced onto explicit beginner sessions
   if (
+    mode === 'balanced' &&
     selected.length >= 2 &&
     selected.every((q) => q.difficulty === 'beginner')
   ) {
@@ -233,6 +345,7 @@ export function generatePracticeSession(
     sessionId: `ps-${Date.now()}-${Math.floor(rng() * 100000)}`,
     questions: orderedQuestions,
     distributionUsed: distribution,
+    appliedLevel: mode,
   };
 }
 

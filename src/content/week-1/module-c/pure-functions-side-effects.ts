@@ -6,19 +6,53 @@ export const pureFunctionsSideEffectsBundle: TopicContentBundle = {
   guide: {
     sectionHeadings: {
       intro: 'Keeping Math & Rules Separate From Real-World Side Effects',
-      internals: 'Why Predictable Functions Make React & Caching Safe',
+      internals: 'Why Predictable Pure Functions Simplify Testing & Caching',
       fitTitle: 'Code That Should Always Stay Pure',
       avoidTitle: 'Where Side Effects Belong Instead',
+    },
+    officialDefinition: {
+      definition:
+        'A **pure function** satisfies two strict criteria: **referential transparency** (identical input arguments always return identical outputs) and **zero observable side effects** (no mutating arguments, reading mutable globals/clocks, or performing external I/O).',
+      simpleExplanation:
+        'Think of a pure function like a trustworthy pocket calculator: typing `2 + 3` always outputs `5` without altering other variables, updating DOM nodes, or firing API requests behind the scenes.',
+      specOrigin: 'engineering',
+    },
+    keyTerms: [
+      {
+        term: 'Determinism (Same Inputs -> Same Output)',
+        explanation:
+          'Output depends exclusively on explicit parameters — never hidden globals, `Math.random()`, or live system `Date.now()`.',
+      },
+      {
+        term: 'Observable Side Effect',
+        explanation:
+          'Any state change outside the returned value: mutating caller objects/arrays (`items.sort()`), writing `localStorage`, DOM edits, network requests, or `console.log`.',
+      },
+    ],
+    basicSyntax: {
+      title: 'Pure Input-to-Output vs Impure External Dependency',
+      code: `// PURE: returns new object, untouched caller, no external state
+function addItemPure(cart, item) {
+  return [...cart, item];
+}
+// IMPURE: mutates caller array AND depends on outside call count
+let totalOps = 0;
+function addItemImpure(cart, item) { totalOps += 1; cart.push(item); }`,
+      output: 'Pure calls are 100% repeatable and isolated in unit tests',
+      parts: [
+        { token: '[...cart, item]', meaning: 'Creates a fresh array instead of modifying caller `cart`.' },
+        { token: 'totalOps += 1', meaning: 'Modifies outer scope variable — causes drift across repeat calls.' },
+      ],
     },
     problemSolved:
       'If calling the exact same function twice with the exact same cart returns two different prices, or secretly changes another part of the page, bugs become frustrating to track down. Separating predictable helper functions from network, timer, and DOM updates keeps your app reliable and easy to test.',
     understanding: [
       'A **pure function** keeps two simple promises: (1) Give it the same inputs and it always gives the exact same output, and (2) It changes nothing outside itself.',
       'A **side effect** is anything else a function touches outside returning a value—editing a caller array, changing an outer variable, fetching an API, writing to storage, or reading `Date.now()`.',
-      'Real apps obviously need side effects (showing toast alerts, saving files, fetching data). The trick is keeping business rules (taxes, filters, validations) in pure functions, and putting side effects cleanly inside event handlers or React effects.',
+      'Real apps obviously need side effects (showing toast alerts, saving files, fetching data). The trick is keeping business rules (taxes, filters, validations) in pure functions, and isolating side effects cleanly inside event handlers, storage adapters, or async boundaries.',
     ],
     howItWorks: [
-      'Because pure functions rely ONLY on their inputs and change nothing outside, their answers are safe to cache by input (`Map`) and never break when React runs components twice in development Strict Mode.',
+      'Because pure functions rely ONLY on their inputs and change nothing outside, their answers are trivially memoizable (`Map` / `WeakMap`), safe to run concurrently in any order, and effortless to test without mocking global state.',
     ],
     practicalExamples: [
       {
@@ -110,10 +144,10 @@ Impure: (cart, 10) ──▶ [Mutates cart + changes externalCount] ──▶ Dr
       },
     ],
     whenToUse: [
-      'Keep price math, validation checks, formatters, array sorting, and React component rendering strictly pure.',
+      'Keep price math, validation checks, formatters, array projections, and derived selectors strictly pure.',
     ],
     whenToAvoid: [
-      'Do not avoid real-world actions altogether—put API calls, timers, logging, and storage writes intentionally inside click handlers, `useEffect`, or Server Actions.',
+      'Do not avoid real-world actions altogether—isolate API calls, timers, logging, and storage writes intentionally inside click handlers, DOM effects, or dedicated service boundaries.',
     ],
     thingsWorthRemembering: [
       'Pure = same inputs always give the same answer + changes nothing outside.',
@@ -127,6 +161,14 @@ Impure: (cart, 10) ──▶ [Mutates cart + changes externalCount] ──▶ Dr
           'Click `Call applyDiscountPure` 3 times, then click `Call applyDiscountImpure` 3 times.',
         whatToWatch:
           'Notice Pure’s output stays identical while Impure drifts downward and corrupts `impureCart` on every click.',
+      },
+    ],
+    documentationLinks: [
+      {
+        label: 'MDN: Functional Programming & Side Effects Overview',
+        url: 'https://developer.mozilla.org/en-US/docs/Glossary/First-class_Function',
+        source: 'MDN',
+        note: 'Foundational functional composition and side-effect isolation in JavaScript.',
       },
     ],
     relatedTopicIds: [

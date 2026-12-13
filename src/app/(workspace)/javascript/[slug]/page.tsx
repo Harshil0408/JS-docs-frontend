@@ -1,0 +1,379 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { ArrowLeft, ArrowRight, BookOpen, Calendar, Clock, User } from 'lucide-react';
+import { WorkspaceMetaSync } from '@/components/layout/WorkspaceMetaSync';
+import { JsonLd } from '@/components/shared/JsonLd';
+import { TopicGuideSection } from '@/components/shared/TopicGuideSection';
+import { Badge } from '@/components/ui/badge';
+import {
+  getAllTopics,
+  getGroupHref,
+  getModuleForTopic,
+  getStageForTopic,
+  getStageHref,
+  getTopicHref,
+} from '@/config/curriculum';
+import { ChallengeRunnerLazy } from '@/features/challenges/components/ChallengeRunnerLazy';
+import { PracticeSessionLazy } from '@/features/practice/components/PracticeSessionLazy';
+import { ConnectedProjectsSection } from '@/features/roadmap/components/ConnectedProjectsSection';
+import { TopicPrerequisitesBanner } from '@/features/roadmap/components/TopicPrerequisitesBanner';
+import { TopicProgressActions } from '@/features/roadmap/components/TopicProgressActions';
+import { TopicTabsWorkspace } from '@/features/roadmap/components/TopicTabsWorkspace';
+import { TopicWorkspaceLabSlot } from '@/features/roadmap/components/TopicWorkspaceLabSlot';
+import { canonicalUrl, SITE_NAME } from '@/lib/seo/metadata';
+import {
+  getCachedTopicBySlug,
+  getPublicTopicPagePayloadBySlug,
+  getTopicLastModified,
+} from '@/server/services/curriculum.service';
+
+interface JavaScriptLessonPageProps {
+  params: Promise<{ slug: string }>;
+}
+
+const EDITORIAL_AUTHOR = 'Frontend Mastery Lab Editorial';
+
+function stripMarkdown(input: string): string {
+  return input.replace(/\*\*/g, '').replace(/`/g, '').trim();
+}
+
+export async function generateStaticParams() {
+  return getAllTopics().map((t) => ({ slug: t.slug }));
+}
+
+export async function generateMetadata({
+  params,
+}: JavaScriptLessonPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const topic = getCachedTopicBySlug(slug);
+  if (!topic) {
+    return { title: 'Lesson Not Found' };
+  }
+
+  const href = getTopicHref(topic);
+  const lastModified = getTopicLastModified(topic.id);
+
+  return {
+    title: `${topic.title} — JavaScript`,
+    description: topic.shortProblem,
+    alternates: {
+      canonical: href,
+    },
+    openGraph: {
+      type: 'article',
+      title: `${topic.title} — JavaScript | ${SITE_NAME}`,
+      description: topic.shortProblem,
+      url: canonicalUrl(href),
+      modifiedTime: `${lastModified}T00:00:00.000Z`,
+      authors: [EDITORIAL_AUTHOR],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${topic.title} — JavaScript | ${SITE_NAME}`,
+      description: topic.shortProblem,
+    },
+  };
+}
+
+export default async function JavaScriptLessonPage({
+  params,
+}: JavaScriptLessonPageProps) {
+  const { slug } = await params;
+  const payload = getPublicTopicPagePayloadBySlug(slug);
+
+  if (!payload) {
+    notFound();
+  }
+
+  const { topic, moduleCode, guide, relatedTopics, previousTopic, nextTopic } =
+    payload;
+  const stage = getStageForTopic(topic.id);
+  const group = getModuleForTopic(topic.id);
+  const canonicalHref = getTopicHref(topic);
+  const canonicalTopicUrl = canonicalUrl(canonicalHref);
+  const lastModified = getTopicLastModified(topic.id);
+
+  const directAnswer = stripMarkdown(
+    guide.story?.mentalModel?.summary ??
+      guide.officialDefinition?.simpleExplanation ??
+      topic.shortProblem
+  );
+
+  const breadcrumbItems = [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: canonicalUrl('/') },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: 'JavaScript',
+      item: canonicalUrl('/javascript'),
+    },
+    ...(stage
+      ? [
+          {
+            '@type': 'ListItem',
+            position: 3,
+            name: stage.title,
+            item: canonicalUrl(getStageHref(stage.slug)),
+          },
+        ]
+      : []),
+    ...(group
+      ? [
+          {
+            '@type': 'ListItem',
+            position: stage ? 4 : 3,
+            name: group.title,
+            item: canonicalUrl(getGroupHref(group.id)),
+          },
+        ]
+      : []),
+    {
+      '@type': 'ListItem',
+      position: (stage ? 1 : 0) + (group ? 1 : 0) + 3,
+      name: topic.title,
+      item: canonicalTopicUrl,
+    },
+  ];
+
+  // Accurate TechArticle + BreadcrumbList JSON-LD matching visible content (no FAQPage spam)
+  const structuredData = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: breadcrumbItems,
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'TechArticle',
+      headline: topic.title,
+      description: directAnswer,
+      url: canonicalTopicUrl,
+      mainEntityOfPage: {
+        '@type': 'WebPage',
+        '@id': canonicalTopicUrl,
+      },
+      author: {
+        '@type': 'Organization',
+        name: EDITORIAL_AUTHOR,
+        url: canonicalUrl('/about'),
+      },
+      publisher: {
+        '@type': 'Organization',
+        name: SITE_NAME,
+        url: canonicalUrl('/'),
+      },
+      datePublished: '2026-12-07',
+      dateModified: lastModified,
+      inLanguage: 'en',
+      timeRequired: `PT${topic.estimatedMinutes}M`,
+      about: topic.concepts,
+    },
+  ];
+
+  const hasLab = Boolean(topic.labKind);
+  const hasPractice = payload.practiceBankMeta.totalQuestions > 0;
+  const hasChallenges =
+    payload.challenges.length > 0 || payload.connectedProjects.length > 0;
+  const stageOrWeekBreadcrumb = `JavaScript › ${group?.title ?? moduleCode} › ${topic.title}`;
+
+  return (
+    <>
+      <WorkspaceMetaSync
+        breadcrumb={stageOrWeekBreadcrumb}
+        activeTopic={{
+          id: topic.id,
+          title: topic.title,
+          learningObjectives: topic.learningObjectives,
+          thingsToNotice: topic.thingsToNotice,
+          challengeCount: topic.challengeIds.length,
+        }}
+      />
+      <JsonLd data={structuredData} />
+
+      <div className="space-y-5">
+        <header className="space-y-3 border-b border-border pb-4">
+          {/* Real <a> Breadcrumb Hierarchy */}
+          <nav
+            aria-label="Breadcrumb"
+            className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] text-muted-foreground"
+          >
+            <Link href="/" className="hover:text-foreground hover:underline">
+              Home
+            </Link>
+            <span>/</span>
+            <Link
+              href="/javascript"
+              className="hover:text-foreground hover:underline"
+            >
+              JavaScript
+            </Link>
+            {stage ? (
+              <>
+                <span>/</span>
+                <Link
+                  href={getStageHref(stage.slug)}
+                  className="hover:text-foreground hover:underline"
+                >
+                  {stage.stageLabel ?? `Stage ${stage.number}`}
+                </Link>
+              </>
+            ) : null}
+            {group ? (
+              <>
+                <span>/</span>
+                <Link
+                  href={getGroupHref(group.id)}
+                  className="hover:text-foreground hover:underline"
+                >
+                  {group.title}
+                </Link>
+              </>
+            ) : null}
+          </nav>
+
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Badge variant="accent">{moduleCode}</Badge>
+              <span className="inline-flex items-center gap-1 font-mono text-[11px] text-muted-foreground">
+                <Clock className="h-3 w-3" />
+                {topic.estimatedMinutes} min
+              </span>
+              {topic.concepts.slice(0, 4).map((concept) => (
+                <Badge key={concept} variant="outline">
+                  {concept}
+                </Badge>
+              ))}
+            </div>
+
+            <TopicProgressActions topicId={topic.id} />
+          </div>
+
+          {/* Single H1 */}
+          <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+            {topic.title}
+          </h1>
+
+          {/* Direct 2-3 Sentence Answer for Search & AI Readers */}
+          <p className="max-w-3xl text-xs sm:text-[13.5px] leading-relaxed text-foreground/90">
+            {directAnswer}
+          </p>
+
+          {/* Editorial Author, Last Updated & Official References Byline */}
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-0.5 text-[11px] text-muted-foreground">
+            <span className="inline-flex items-center gap-1">
+              <User className="h-3 w-3 text-accent" />
+              <span>By {EDITORIAL_AUTHOR}</span>
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <Calendar className="h-3 w-3 text-accent" />
+              <time dateTime={lastModified}>Updated {lastModified}</time>
+            </span>
+            {guide.documentationLinks && guide.documentationLinks.length > 0 ? (
+              <span className="inline-flex items-center gap-1">
+                <BookOpen className="h-3 w-3 text-accent" />
+                <span>
+                  Verified against{' '}
+                  {guide.documentationLinks.map((d) => d.source).join(' & ')}
+                </span>
+              </span>
+            ) : null}
+          </div>
+        </header>
+
+        <TopicPrerequisitesBanner prerequisites={payload.prerequisiteTopics} />
+
+        <TopicTabsWorkspace
+          topicId={topic.id}
+          topicTitle={topic.title}
+          labKind={topic.labKind}
+          guideSlot={
+            <TopicGuideSection
+              topicId={topic.id}
+              guide={guide}
+              relatedTopics={relatedTopics}
+              prerequisiteTopics={payload.prerequisiteTopics}
+              previousTopic={previousTopic}
+              nextTopic={nextTopic}
+              defaultPresetId={topic.defaultPresetId ?? ''}
+              topicTitle={topic.title}
+              specOrigin={topic.specOrigin}
+              hasLab={hasLab}
+            />
+          }
+          labSlot={
+            topic.labKind ? (
+              <div className="space-y-4">
+                <TopicWorkspaceLabSlot
+                  topicId={topic.id}
+                  labKind={topic.labKind}
+                  labTitle={topic.title}
+                  defaultPresetId={topic.defaultPresetId ?? ''}
+                />
+              </div>
+            ) : undefined
+          }
+          practiceSlot={
+            hasPractice ? (
+              <PracticeSessionLazy
+                topicId={topic.id}
+                topicTitle={topic.title}
+                totalBankQuestions={payload.practiceBankMeta.totalQuestions}
+                distribution={payload.practiceBankMeta.distribution}
+              />
+            ) : undefined
+          }
+          challengesSlot={
+            hasChallenges ? (
+              <div className="space-y-4">
+                {payload.challenges.length > 0 ? (
+                  <ChallengeRunnerLazy
+                    topicId={topic.id}
+                    challenges={payload.challenges}
+                  />
+                ) : null}
+                <ConnectedProjectsSection
+                  projects={payload.connectedProjects}
+                />
+              </div>
+            ) : undefined
+          }
+        />
+
+        {/* Previous / Next Real <a> Links */}
+        <nav
+          aria-label="Lesson sequence"
+          className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5 text-xs"
+        >
+          {previousTopic ? (
+            <Link
+              href={previousTopic.href}
+              className="inline-flex items-center gap-1.5 font-medium text-muted-foreground hover:text-foreground"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span>Previous: {previousTopic.title}</span>
+            </Link>
+          ) : (
+            <Link
+              href={group ? getGroupHref(group.id) : '/javascript'}
+              className="inline-flex items-center gap-1.5 font-medium text-muted-foreground hover:text-foreground"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span>Back to {group?.title ?? 'JavaScript Hub'}</span>
+            </Link>
+          )}
+
+          {nextTopic ? (
+            <Link
+              href={nextTopic.href}
+              className="inline-flex items-center gap-1.5 font-medium text-accent hover:underline"
+            >
+              <span>Next: {nextTopic.title}</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          ) : null}
+        </nav>
+      </div>
+    </>
+  );
+}

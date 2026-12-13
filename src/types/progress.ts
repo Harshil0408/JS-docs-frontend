@@ -3,6 +3,7 @@ import { z } from 'zod';
 export const TopicStatusSchema = z.enum([
   'not_started',
   'explored',
+  'practised',
   'understood',
 ]);
 export type TopicStatus = z.infer<typeof TopicStatusSchema>;
@@ -43,7 +44,15 @@ export const PracticeQuestionAttemptSchema = z.object({
   questionId: z.string(),
   topicId: z.string(),
   conceptTag: z.string(),
-  type: z.enum(['mcq', 'predict-output', 'find-bug', 'code', 'scenario']),
+  type: z.enum([
+    'mcq',
+    'predict-output',
+    'find-bug',
+    'fill-the-code',
+    'order-the-execution',
+    'code',
+    'scenario',
+  ]),
   difficulty: z.enum(['beginner', 'intermediate', 'advanced']),
   attempts: z.number().int().nonnegative(),
   correctCount: z.number().int().nonnegative(),
@@ -101,6 +110,39 @@ export type RealWorldProjectRecord = z.infer<
   typeof RealWorldProjectRecordSchema
 >;
 
+export const PersonalMistakeEntrySchema = z.object({
+  id: z.string(),
+  topicId: z.string(),
+  questionId: z.string().optional(),
+  challengeId: z.string().optional(),
+  conceptTag: z.string(),
+  summary: z.string(),
+  note: z.string().default(''),
+  createdAt: z.string(),
+  resolvedAt: z.string().nullable().default(null),
+});
+export type PersonalMistakeEntry = z.infer<typeof PersonalMistakeEntrySchema>;
+
+export const SavedCodeSnippetSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  topicId: z.string().nullable().default(null),
+  code: z.string(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+});
+export type SavedCodeSnippet = z.infer<typeof SavedCodeSnippetSchema>;
+
+export const QuestionReviewEntrySchema = z.object({
+  questionId: z.string(),
+  topicId: z.string(),
+  conceptTag: z.string(),
+  missCount: z.number().int().positive(),
+  lastMissedAt: z.string(),
+  nextReviewAt: z.string(),
+});
+export type QuestionReviewEntry = z.infer<typeof QuestionReviewEntrySchema>;
+
 export const LearningStateV1Schema = z.object({
   version: z.literal(1),
   topicProgress: z.record(z.string(), TopicProgressRecordSchema),
@@ -132,6 +174,11 @@ export const LearningStateV2Schema = z.object({
   realWorldProgress: z
     .record(z.string(), RealWorldProjectRecordSchema)
     .default({}),
+  mistakesLog: z.array(PersonalMistakeEntrySchema).default([]),
+  savedSnippets: z.array(SavedCodeSnippetSchema).default([]),
+  questionReviewQueue: z
+    .record(z.string(), QuestionReviewEntrySchema)
+    .default({}),
 });
 
 export const LearningStateSchema = LearningStateV2Schema;
@@ -146,6 +193,9 @@ export interface ServerPublicProfile {
   id: string;
   username: string;
   displayName: string;
+  email?: string | null;
+  authProvider?: 'credentials' | 'google' | 'github';
+  avatarUrl?: string | null;
   createdAt: string;
 }
 
@@ -167,5 +217,8 @@ export function migrateLearningStateToV2(
     questionHistory: {},
     revisionSchedule: {},
     realWorldProgress: {},
+    mistakesLog: [],
+    savedSnippets: [],
+    questionReviewQueue: {},
   };
 }

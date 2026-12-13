@@ -11,6 +11,8 @@ import { getTopicById, getTopicHref } from '@/config/curriculum';
 import {
   DEFAULT_QUESTION_DISTRIBUTION,
   generatePracticeSession,
+  inferLearnerPracticeLevel,
+  type RequestedPracticeLevel,
 } from '@/features/practice/lib/session-generator';
 import { computeNextSpacedSchedule } from '@/features/revision/lib/revision-scheduler';
 import { toLocalDateKey } from '@/lib/utils/streak';
@@ -25,8 +27,8 @@ import type { ServerPracticeCompletionReport } from '@/types/practice';
 export type { ServerPracticeCompletionReport } from '@/types/practice';
 
 /**
- * Strips private grading fields (correctOptionIndex, optionExplanations, explanation,
- * executionSequence) so answer keys never leave the server before submission.
+ * Strips private grading fields (`correctOptionIndex`, `optionExplanations`, `explanation`,
+ * `executionSequence`, `referenceSolution`, `solutionWalkthrough`) before sending to the browser.
  */
 export function sanitizePracticeQuestionForClient(
   q: PracticeQuestion
@@ -36,6 +38,7 @@ export function sanitizePracticeQuestionForClient(
     topicId: q.topicId,
     type: q.type,
     difficulty: q.difficulty,
+    skillTier: q.skillTier,
     conceptTag: q.conceptTag,
     learningObjective: q.learningObjective,
     prompt: q.prompt,
@@ -50,12 +53,25 @@ export function sanitizePracticeQuestionForClient(
     if (q.mode === 'diagnosis') {
       base.options = q.options;
     } else {
+      base.requirements = q.requirements;
+      base.examples = q.examples;
       base.starterCode = q.starterCode;
       base.testCases = q.testCases;
     }
+  } else if (q.type === 'fill-the-code') {
+    base.codeWithBlanks = q.codeWithBlanks;
+    base.blanks = q.blanks.map((b) => ({
+      id: b.id,
+      placeholder: b.placeholder,
+    }));
+  } else if (q.type === 'order-the-execution') {
+    base.steps = q.steps;
   } else if (q.type === 'code') {
     base.requirements = q.requirements;
     base.examples = q.examples;
+    base.constraints = q.constraints;
+    base.requiredConcepts = q.requiredConcepts;
+    base.beforeYouCode = q.beforeYouCode;
     base.starterCode = q.starterCode;
     base.preludeCode = q.preludeCode;
     base.testCases = q.testCases;
@@ -69,19 +85,33 @@ export async function startServerPracticeSession(params: {
   topicId: string;
   excludeIds?: string[];
   preferredQuestionIds?: string[];
+  targetDifficulty?: RequestedPracticeLevel;
 }): Promise<{
   sessionId: string;
   topicId: string;
+  appliedLevel: RequestedPracticeLevel;
   questions: SanitizedPracticeQuestion[];
 } | null> {
   const bundle = getServerTopicContentBundle(params.topicId);
   if (!bundle) return null;
 
+  const topicMeta = getTopicById(params.topicId);
   const progress = await fileProgressRepository.loadProgress(params.ownerId);
   const recentIds = Object.values(progress.questionHistory)
     .filter((entry) => entry.topicId === params.topicId)
     .sort((a, b) => b.lastAttemptedAt.localeCompare(a.lastAttemptedAt))
     .map((entry) => entry.questionId);
+
+  const requested = params.targetDifficulty ?? 'auto';
+  const resolvedLevel: RequestedPracticeLevel =
+    requested === 'auto'
+      ? inferLearnerPracticeLevel({
+          topicId: params.topicId,
+          prerequisiteIds: topicMeta?.prerequisites ?? [],
+          topicProgress: progress.topicProgress,
+          questionHistory: progress.questionHistory,
+        })
+      : requested;
 
   const generated = generatePracticeSession(bundle, {
     sessionSize: 5,
@@ -90,6 +120,7 @@ export async function startServerPracticeSession(params: {
     recentIds,
     excludeIds: params.excludeIds,
     preferredQuestionIds: params.preferredQuestionIds,
+    targetDifficulty: resolvedLevel,
   });
 
   const sessionId = `ps_${crypto.randomUUID()}`;
@@ -106,6 +137,7 @@ export async function startServerPracticeSession(params: {
   return {
     sessionId,
     topicId: params.topicId,
+    appliedLevel: resolvedLevel,
     questions: generated.questions.map(sanitizePracticeQuestionForClient),
   };
 }
@@ -115,6 +147,8 @@ export async function checkServerPracticeAnswer(params: {
   sessionId: string;
   questionId: string;
   selectedOptionIndex?: number;
+  blankAnswers?: Record<string, string>;
+  orderedIndices?: number[];
   userCode?: string;
   workerPassed?: boolean;
 }): Promise<
@@ -153,6 +187,9 @@ export async function checkServerPracticeAnswer(params: {
     questionId: question.id,
     correct: false,
     explanation: question.explanation,
+    lessonSectionHint: question.lessonSectionHint,
+    referenceSolution: question.referenceSolution,
+    solutionWalkthrough: question.solutionWalkthrough,
   };
 
   if (
@@ -180,9 +217,32 @@ export async function checkServerPracticeAnswer(params: {
     if (question.type === 'predict-output') {
       feedback.executionSequence = question.executionSequence;
     }
+  } else if (question.type === 'fill-the-code') {
+    const submitted = params.blankAnswers ?? {};
+    const normalize = (v: string) => v.trim().replace(/\s+/g, ' ');
+    const expectedBlanks: Record<string, string> = {};
+    let allRight = true;
+    for (const blank of question.blanks) {
+      expectedBlanks[blank.id] = blank.acceptedAnswers[0] ?? '';
+      const userVal = normalize(submitted[blank.id] ?? '');
+      const matched = blank.acceptedAnswers.some(
+        (ans) => normalize(ans) === userVal
+      );
+      if (!matched) allRight = false;
+    }
+    correct = allRight;
+    feedback.correct = correct;
+    feedback.expectedBlanks = expectedBlanks;
+  } else if (question.type === 'order-the-execution') {
+    const submitted = params.orderedIndices ?? [];
+    correct =
+      submitted.length === question.correctOrder.length &&
+      submitted.every((val, idx) => val === question.correctOrder[idx]);
+    feedback.correct = correct;
+    feedback.correctOrder = question.correctOrder;
   } else {
-    // Code & code-fix questions execute safely in client Web Worker sandbox (never inside Node main thread);
-    // server records verified outcome and unlocks protected explanation post-check.
+    // Code & code-fix questions execute safely in client Web Worker sandbox;
+    // server records verified outcome and unlocks worked solution post-check.
     correct = Boolean(params.workerPassed);
     feedback.correct = correct;
   }
@@ -247,6 +307,8 @@ export async function completeServerPracticeSession(params: {
   const nextQuestionHistory: Record<string, PracticeQuestionAttempt> = {
     ...progress.questionHistory,
   };
+  const nextQuestionReviewQueue = { ...(progress.questionReviewQueue ?? {}) };
+  let nextMistakesLog = [...(progress.mistakesLog ?? [])];
 
   for (const qId of session.questionIds) {
     const q = bundle.questions.find((item) => item.id === qId);
@@ -263,9 +325,59 @@ export async function completeServerPracticeSession(params: {
 
     if (isCorrect) {
       score += 1;
+      delete nextQuestionReviewQueue[q.id];
+      nextMistakesLog = nextMistakesLog.map((m) =>
+        m.questionId === q.id && !m.resolvedAt
+          ? { ...m, resolvedAt: completedAt }
+          : m
+      );
     } else {
       missedQuestionIds.push(q.id);
       weakConceptSet.add(q.conceptTag);
+      const prevMiss = nextQuestionReviewQueue[q.id];
+      const nextMissCount = (prevMiss?.missCount ?? 0) + 1;
+      const delayDays = nextMissCount >= 2 ? 1 : 2;
+      const nextReviewDate = new Date(
+        now.getTime() + delayDays * 24 * 60 * 60 * 1000
+      ).toISOString();
+      nextQuestionReviewQueue[q.id] = {
+        questionId: q.id,
+        topicId: session.topicId,
+        conceptTag: q.conceptTag,
+        missCount: nextMissCount,
+        lastMissedAt: completedAt,
+        nextReviewAt: nextReviewDate,
+      };
+
+      const alreadyLogged = nextMistakesLog.some(
+        (m) => m.questionId === q.id && !m.resolvedAt
+      );
+      if (!alreadyLogged) {
+        nextMistakesLog = [
+          {
+            id: `mk_${crypto.randomBytes(5).toString('hex')}`,
+            topicId: session.topicId,
+            questionId: q.id,
+            conceptTag: q.conceptTag,
+            summary: q.prompt.slice(0, 180),
+            note: '',
+            createdAt: completedAt,
+            resolvedAt: null,
+          },
+          ...nextMistakesLog,
+        ].slice(0, 100);
+      }
+      const optionPayload =
+        q.type === 'mcq' ||
+        q.type === 'scenario' ||
+        q.type === 'predict-output' ||
+        (q.type === 'find-bug' && q.mode === 'diagnosis')
+          ? {
+              correctOptionIndex: q.correctOptionIndex,
+              options: q.options,
+              optionExplanations: q.optionExplanations,
+            }
+          : {};
       missedDetails.push({
         questionId: q.id,
         prompt: q.prompt,
@@ -274,24 +386,23 @@ export async function completeServerPracticeSession(params: {
         difficulty: q.difficulty,
         codeSnippet: q.codeSnippet,
         userOptionIndex: checked?.selectedOptionIndex,
-        correctOptionIndex:
-          'correctOptionIndex' in q ? q.correctOptionIndex : undefined,
-        options: 'options' in q ? q.options : undefined,
+        ...optionPayload,
         explanation: q.explanation,
-        optionExplanations:
-          'optionExplanations' in q ? q.optionExplanations : undefined,
+        lessonSectionHint: q.lessonSectionHint,
+        referenceSolution: q.referenceSolution,
+        solutionWalkthrough: q.solutionWalkthrough,
       });
     }
 
-    const prevEntry = nextQuestionHistory[q.id];
+    const prevAttempt = nextQuestionHistory[q.id];
     nextQuestionHistory[q.id] = {
       questionId: q.id,
-      topicId: q.topicId,
+      topicId: session.topicId,
       conceptTag: q.conceptTag,
       type: q.type,
       difficulty: q.difficulty,
-      attempts: (prevEntry?.attempts ?? 0) + 1,
-      correctCount: (prevEntry?.correctCount ?? 0) + (isCorrect ? 1 : 0),
+      attempts: (prevAttempt?.attempts ?? 0) + 1,
+      correctCount: (prevAttempt?.correctCount ?? 0) + (isCorrect ? 1 : 0),
       lastCorrect: isCorrect,
       lastAttemptedAt: completedAt,
     };
@@ -301,7 +412,7 @@ export async function completeServerPracticeSession(params: {
   const percentage = Math.round((score / totalQuestions) * 100);
   const weakConcepts = Array.from(weakConceptSet);
 
-  const summaryRecord: PracticeSessionSummary = {
+  const summary: PracticeSessionSummary = {
     sessionId: session.sessionId,
     topicId: session.topicId,
     completedAt,
@@ -315,72 +426,87 @@ export async function completeServerPracticeSession(params: {
     accuracyByType,
   };
 
-  if (!session.completed) {
-    const existingTopic = progress.topicProgress[session.topicId] ?? {
-      topicId: session.topicId,
-      status: 'not_started' as const,
-      bookmarked: false,
-      needsRevision: false,
-      exploredAt: null,
-      understoodAt: null,
-      lastVisitedAt: null,
-      lastReviewedAt: null,
-      revisionCount: 0,
-    };
+  const today = toLocalDateKey(now);
+  const nextActiveDays = progress.activeDays.includes(today)
+    ? progress.activeDays
+    : [...progress.activeDays, today];
 
-    const todayKey = toLocalDateKey(now);
-    const activeDays = progress.activeDays.includes(todayKey)
-      ? progress.activeDays
-      : [...progress.activeDays, todayKey];
+  const prevTopicRecord = progress.topicProgress[session.topicId] ?? {
+    topicId: session.topicId,
+    status: 'explored' as const,
+    bookmarked: false,
+    needsRevision: false,
+    exploredAt: completedAt,
+    understoodAt: null,
+    lastVisitedAt: completedAt,
+    lastReviewedAt: null,
+    revisionCount: 0,
+  };
 
-    await fileProgressRepository.saveProgress(params.ownerId, {
-      ...progress,
-      topicProgress: {
-        ...progress.topicProgress,
-        [session.topicId]: {
-          ...existingTopic,
-          status:
-            existingTopic.status === 'not_started'
-              ? 'explored'
-              : existingTopic.status,
-          exploredAt: existingTopic.exploredAt ?? completedAt,
-          lastVisitedAt: completedAt,
-        },
+  const prevSchedule = progress.revisionSchedule[session.topicId];
+  const nextSchedule = computeNextSpacedSchedule(
+    session.topicId,
+    prevSchedule,
+    percentage,
+    weakConcepts,
+    now
+  );
+
+  const shouldFlagRevision = percentage < 80;
+  const nextStatus =
+    percentage >= 80
+      ? ('understood' as const)
+      : prevTopicRecord.status === 'understood'
+        ? ('understood' as const)
+        : ('practised' as const);
+
+  const updatedProgress = {
+    ...progress,
+    activeDays: nextActiveDays,
+    practiceSessions: [summary, ...progress.practiceSessions].slice(0, 100),
+    questionHistory: nextQuestionHistory,
+    mistakesLog: nextMistakesLog,
+    questionReviewQueue: nextQuestionReviewQueue,
+    topicProgress: {
+      ...progress.topicProgress,
+      [session.topicId]: {
+        ...prevTopicRecord,
+        status: nextStatus,
+        exploredAt: prevTopicRecord.exploredAt ?? completedAt,
+        understoodAt:
+          nextStatus === 'understood'
+            ? prevTopicRecord.understoodAt ?? completedAt
+            : prevTopicRecord.understoodAt,
+        lastVisitedAt: completedAt,
+        lastReviewedAt: completedAt,
+        needsRevision: shouldFlagRevision
+          ? true
+          : prevTopicRecord.needsRevision && percentage >= 80
+            ? false
+            : prevTopicRecord.needsRevision,
       },
-      practiceSessions: [summaryRecord, ...progress.practiceSessions].slice(
-        0,
-        150
-      ),
-      questionHistory: nextQuestionHistory,
-      revisionSchedule: {
-        ...progress.revisionSchedule,
-        [session.topicId]: computeNextSpacedSchedule(
-          session.topicId,
-          progress.revisionSchedule[session.topicId],
-          percentage,
-          weakConcepts,
-          now
-        ),
-      },
-      activeDays,
-    });
+    },
+    revisionSchedule: {
+      ...progress.revisionSchedule,
+      [session.topicId]: nextSchedule,
+    },
+  };
 
-    session.completed = true;
-    await fileProgressRepository.savePracticeSession(session);
-  }
+  session.completed = true;
+  await Promise.all([
+    fileProgressRepository.savePracticeSession(session),
+    fileProgressRepository.saveProgress(params.ownerId, updatedProgress),
+  ]);
 
-  const recommendedTopics =
-    percentage < 80
-      ? bundle.guide.relatedTopicIds
-          .slice(0, 3)
-          .map((id) => getTopicById(id))
-          .filter((t): t is NonNullable<typeof t> => Boolean(t))
-          .map((t) => ({
-            id: t.id,
-            title: t.title,
-            href: getTopicHref(t),
-          }))
-      : [];
+  const relatedTopics = bundle.guide.relatedTopicIds
+    .map((id) => getTopicById(id))
+    .filter((t): t is NonNullable<typeof t> => Boolean(t))
+    .slice(0, 3)
+    .map((t) => ({
+      id: t.id,
+      title: t.title,
+      href: getTopicHref(t),
+    }));
 
   return {
     ok: true,
@@ -391,10 +517,10 @@ export async function completeServerPracticeSession(params: {
       totalQuestions: session.questionIds.length,
       percentage,
       durationSeconds,
-      accuracyByType,
       weakConcepts,
+      accuracyByType,
       missedDetails,
-      recommendedTopics,
+      recommendedTopics: percentage < 80 ? relatedTopics : [],
     },
   };
 }

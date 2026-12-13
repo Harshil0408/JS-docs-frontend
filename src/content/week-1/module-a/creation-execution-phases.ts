@@ -10,6 +10,37 @@ export const creationExecutionPhasesBundle: TopicContentBundle = {
       fitTitle: 'Smart Habits With Execution Order',
       avoidTitle: 'Patterns That Cause Confusing Bugs',
     },
+    officialDefinition: {
+      definition:
+        'Each Execution Context progresses through two sequential specification stages: **Instantiation / Creation Phase** (scanning identifiers and initializing `function` objects, setting `var` to `undefined`, and leaving `let`/`const` uninitialized) followed by the **Execution Phase** evaluating assignments and statements top to bottom.',
+      simpleExplanation:
+        'JavaScript never surprises itself mid-function: it first walks your scope gathering all variable and function names into memory boxes (Creation Phase), THEN runs code line by line filling values in (Execution Phase).',
+      specOrigin: 'ecmascript',
+    },
+    keyTerms: [
+      {
+        term: 'Creation Phase (Hoisting Setup)',
+        explanation:
+          'Sets `function fn() {}` -> ready callable object, `var x` -> `undefined`, and `let`/`const y` -> `<uninitialized>` (TDZ).',
+      },
+      {
+        term: 'Execution Phase',
+        explanation:
+          'Steps line by line computing expressions, running `=` assignments, evaluating conditionals, and pushing nested function calls.',
+      },
+    ],
+    basicSyntax: {
+      title: 'Inspecting Creation Defaults Before Line 1 Executes',
+      code: `console.log(legacyVar); // undefined (created early!)
+console.log(addOne(4)); // 5 (function hoisted!)
+var legacyVar = 10;
+function addOne(n) { return n + 1; }`,
+      output: 'undefined\n5',
+      parts: [
+        { token: 'var legacyVar = 10', meaning: 'Only name registration (`undefined`) moves to Creation Phase; `= 10` waits for line 3.' },
+        { token: 'function addOne', meaning: 'Full declaration initializes immediately before line 1 executes.' },
+      ],
+    },
     problemSolved:
       'Have you noticed you can call a `function` written at the bottom of your file, while reading a `var` too early gives `undefined` and reading `let` crashes? JavaScript splits each block into two fast passes so functions know where variables live before any code executes.',
     understanding: [
@@ -94,14 +125,14 @@ console.log(price);`,
     },
     realWorldUseCases: [
       {
-        title: 'Organizing React utilities cleanly in a module',
+        title: 'Organizing helper functions cleanly below a file’s main entry point',
         scenario:
-          'In React components or utility modules, developers often keep the main exported component at the top of the file and helper `function buildQueryParams()` declarations below it so anyone opening the file sees the main entry point immediately.',
+          'In ES modules and browser scripts, developers often keep the main exported orchestrator function at the top of the file and helper `function buildQueryParams()` declarations below it so anyone reading the file sees the top-level workflow immediately.',
       },
       {
-        title: 'Avoiding circular module initialization surprises',
+        title: 'Catching circular module initialization surprises',
         scenario:
-          'When two modules import each other, `const` exports stay `<uninitialized>` until that module’s execution phase evaluates their line—throwing clearer errors than `var`’s silent `undefined`.',
+          'When two ES modules import each other, `const` exports stay `<uninitialized>` until that module’s execution phase evaluates their line—throwing clear errors rather than silent `undefined`.',
       },
     ],
     commonMistakes: [
@@ -139,6 +170,14 @@ console.log(applyDiscount(100));`,
           'Open the Execution Context simulator on `Memory Creation vs Execution Phase` and look at Step 1 without clicking Step Forward.',
         whatToWatch:
           'Compare the initial values of `count` (`undefined`), `mode` (`<uninitialized>`), and `double` (`ƒ double()`).',
+      },
+    ],
+    documentationLinks: [
+      {
+        label: 'MDN: Execution Model & Hoisting Glossary',
+        url: 'https://developer.mozilla.org/en-US/docs/Glossary/Hoisting',
+        source: 'MDN',
+        note: 'How Creation Phase instantiates functions, var, and lexical let/const declarations.',
       },
     ],
     relatedTopicIds: [

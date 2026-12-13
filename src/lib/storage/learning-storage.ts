@@ -35,6 +35,9 @@ export function createDefaultLearningState(): LearningState {
     questionHistory: {},
     revisionSchedule: {},
     realWorldProgress: {},
+    mistakesLog: [],
+    savedSnippets: [],
+    questionReviewQueue: {},
   };
 }
 

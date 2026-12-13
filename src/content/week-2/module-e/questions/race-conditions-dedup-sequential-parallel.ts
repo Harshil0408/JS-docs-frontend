@@ -165,7 +165,7 @@ export const raceConditionsDedupQuestions: PracticeQuestion[] = [
     conceptTag: 'abort-plus-latest-id',
     learningObjective: 'Choose cancellation plus freshness checks for instant search autocomplete',
     prompt:
-      'A user types `"re"`, pauses 20ms, then types `"react"` in a live search box. You want to stop wasted server work AND guarantee `"re"` results can never overwrite `"react"` results. What is the cleanest combination?',
+      'A user types `"ja"`, pauses 20ms, then types `"javascript"` in a live search box. You want to stop wasted server work AND guarantee `"ja"` results can never overwrite `"javascript"` results. What is the cleanest combination?',
     explanation:
       'Keep a `controller` variable (abort the previous controller whenever a new search starts) AND check `if (signal.aborted)` or a `requestId` guard before committing UI state. Aborting saves bandwidth, and the guard protects against timing edges cleanly.',
     hints: ['Cancelling old work saves bandwidth; checking freshness protects UI state.'],
@@ -178,7 +178,7 @@ export const raceConditionsDedupQuestions: PracticeQuestion[] = [
     correctOptionIndex: 0,
     optionExplanations: [
       'Correct: cancelling stops in-flight work early, and checking freshness guarantees stale data never renders.',
-      '`Promise.any` could pick `"re"` if `"re"` resolves first, leaving `"react"` ignored!',
+      '`Promise.any` could pick `"ja"` if `"ja"` resolves first, leaving `"javascript"` ignored!',
       'Waiting for all old searches slows down the latest query.',
       'A `while` loop would spin infinitely or spam the server.',
     ],
@@ -459,7 +459,8 @@ run();`,
     id: 'w2-pat-q15',
     topicId: 'week-2/race-conditions-dedup-sequential-parallel',
     type: 'code',
-    difficulty: 'beginner',
+    difficulty: 'intermediate',
+    skillTier: 'intermediate',
     conceptTag: 'dedup-inflight-helper',
     learningObjective: 'Implement createDedupRunner(fn) sharing one in-flight Promise per key',
     prompt:

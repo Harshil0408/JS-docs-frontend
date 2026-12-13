@@ -10,6 +10,39 @@ export const gettersSettersThisBundle: TopicContentBundle = {
       fitTitle: 'Best Uses for Getters, Setters & Arrow Callbacks',
       avoidTitle: 'Common `this` & Accessor Traps to Skip',
     },
+    officialDefinition: {
+      definition:
+        'Dynamic **`this`** in regular functions is resolved at invocation time from the call-site receiver (e.g., `obj` in `obj.fn()`, `undefined` in strict standalone `fn()`, or the new instance in `new Fn()`), whereas arrow functions resolve `this` lexically from their enclosing scope; accessor properties (`get` / `set`) execute computed read/write handlers transparently behind property dot syntax.',
+      simpleExplanation:
+        'Regular functions look at WHO calls them right before the dot (`cart.submit()` -> `this = cart`), whereas detached callbacks (`const fn = cart.submit; fn()`) lose `this` unless wrapped in an arrow or bound.',
+      specOrigin: 'ecmascript',
+    },
+    keyTerms: [
+      {
+        term: 'Call-Site Receiver Binding (`obj.fn()`)',
+        explanation:
+          'The object immediately left of `.` becomes `this` for regular functions; stripping the dot cleanly turns `this` into `undefined` in strict mode.',
+      },
+      {
+        term: 'Getters & Setters (`get` / `set`)',
+        explanation:
+          'Backing state stays in `_field` or `#field` while exposing clean property access (`cart.total`) or validation (`set qty(v)`) without recursion.',
+      },
+    ],
+    basicSyntax: {
+      title: 'Comparing Call-Site `this` vs Detached Callback `this`',
+      code: `const box = {
+  value: 10,
+  read() { return this?.value; },
+};
+const detached = box.read;
+console.log(box.read(), detached()); // 10 undefined`,
+      output: '10 undefined',
+      parts: [
+        { token: 'box.read()', meaning: '`box` sits left of dot -> `this === box` -> `10`.' },
+        { token: 'detached()', meaning: 'No receiver left of call -> `this === undefined` in strict code.' },
+      ],
+    },
     problemSolved:
       'Sometimes an object needs a property that always stays calculated automatically (like `fullName` or `cart.total`), or checks inputs before saving (`price >= 0`). At the same time, writing reusable object methods requires knowing which object `this` points to—especially when callbacks get passed to buttons or timers.',
     understanding: [
@@ -95,9 +128,9 @@ f()                   ───▶  this = undefined  (no receiver left of dot!)
     },
     realWorldUseCases: [
       {
-        title: 'Passing callbacks to DOM buttons, timers, or React event props',
+        title: 'Passing object methods safely to DOM buttons or `setTimeout`',
         scenario:
-          'Passing `<button onClick={form.reset}>` detaches `reset` from `form`! Wrapping it in an arrow `() => form.reset()` or calling `.bind(form)` preserves `this` when clicked.',
+          'Passing `saveBtn.addEventListener("click", form.reset)` or `setTimeout(form.reset, 100)` detaches `reset` from `form`! Wrapping it in an arrow `() => form.reset()` or calling `.bind(form)` preserves `this` when clicked.',
       },
       {
         title: 'Computed getters for summary data',
@@ -148,6 +181,14 @@ f()                   ───▶  this = undefined  (no receiver left of dot!)
           'Compare `user.greet()` against detached `fn()` in the lab, then adjust price and quantity.',
         whatToWatch:
           'Notice `cart.total` updates instantly without calling a function, and quantity never drops below 1.',
+      },
+    ],
+    documentationLinks: [
+      {
+        label: 'MDN: The `this` Keyword & Getters/Setters',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/this',
+        source: 'MDN',
+        note: 'Call-site receiver rules, strict mode undefined receiver, arrow lexical this, and accessors.',
       },
     ],
     relatedTopicIds: [

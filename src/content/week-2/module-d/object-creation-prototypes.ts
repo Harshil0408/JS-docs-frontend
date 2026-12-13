@@ -10,6 +10,37 @@ export const objectCreationPrototypesBundle: TopicContentBundle = {
       fitTitle: 'When Prototype Links Save Memory and Code',
       avoidTitle: 'When Shared Prototypes Cause Trouble',
     },
+    officialDefinition: {
+      definition:
+        'Every ECMAScript object maintains an internal `[[Prototype]]` link pointing to another prototype object (or `null`); property lookups walk this chain (`Object.getPrototypeOf(obj)`) upward until finding a match or terminating at `null`, while property writes store own properties directly on the receiver (`shadowing`).',
+      simpleExplanation:
+        'Prototypes let 1,000 instances share one helper function (`Array.prototype.map`, `userBase.describe`) via a parent fallback link instead of allocating duplicate copies of every method on every object.',
+      specOrigin: 'ecmascript',
+    },
+    keyTerms: [
+      {
+        term: '`[[Prototype]]` vs Function `.prototype`',
+        explanation:
+          'Every object has an internal `[[Prototype]]` link (`Object.getPrototypeOf(obj)`). Constructor functions/classes hold a `.prototype` blueprint object assigned as each new instance’s `[[Prototype]]`.',
+      },
+      {
+        term: 'Property Shadowing & `Object.create(null)`',
+        explanation:
+          'Writing `obj.x = 2` creates an own property on `obj` that hides parent prototype properties without altering the prototype. Passing `null` creates a pure dictionary free of `Object.prototype` keys.',
+      },
+    ],
+    basicSyntax: {
+      title: 'Linking via Object.create() & Reading Parent Chain',
+      code: `const animal = { speak() { return this.sound; } };
+const cat = Object.create(animal);
+cat.sound = "Meow";
+console.log(cat.speak(), Object.hasOwn(cat, "speak"), Object.getPrototypeOf(cat) === animal);`,
+      output: 'Meow false true',
+      parts: [
+        { token: 'Object.create(animal)', meaning: 'Creates `cat` with `[[Prototype]]` pointing to `animal`.' },
+        { token: 'Object.hasOwn(cat, "speak")', meaning: '`false` because `speak` is inherited from `animal`, not copied onto `cat`.' },
+      ],
+    },
     problemSolved:
       'Imagine your app creates 1,000 product cards or user objects. If every single object carried its own duplicate copy of helper methods like `.formatPrice()` or `.render()`, memory use would grow fast and updating a method everywhere would be hard. Prototypes exist so many objects can share one common set of tools through a simple link.',
     understanding: [
@@ -155,6 +186,14 @@ for (const key in cfg) console.log(key); // Logs "port" AND "helper"`,
           'Click `.eat` and `.toString`, then click `Run: rex.legs = 2` to shadow the prototype value.',
         whatToWatch:
           'Notice how `Object.hasOwn` changes to true on `rex` only after assigning `rex.legs = 2` directly.',
+      },
+    ],
+    documentationLinks: [
+      {
+        label: 'MDN: Inheritance and the Prototype Chain',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Inheritance_and_the_prototype_chain',
+        source: 'MDN',
+        note: 'Internal [[Prototype]] delegation, shadowing, and Object.create(null) dictionaries.',
       },
     ],
     relatedTopicIds: [

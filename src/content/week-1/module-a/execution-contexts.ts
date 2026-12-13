@@ -10,6 +10,39 @@ export const executionContextsBundle: TopicContentBundle = {
       fitTitle: 'When Local Context State Works Well',
       avoidTitle: 'When Local Variables Fall Short',
     },
+    officialDefinition: {
+      definition:
+        'An **Execution Context** is ECMAScript’s runtime specification device tracking evaluation state for executing code, comprising a **LexicalEnvironment** (`let`/`const`/nested fns), a **VariableEnvironment** (`var`), and the current `this` binding.',
+      simpleExplanation:
+        'Think of an Execution Context as a fresh private room allocated whenever a script begins (Global) or a function runs (Function Context), holding its local parameters and variables separate from other calls.',
+      specOrigin: 'ecmascript',
+    },
+    keyTerms: [
+      {
+        term: 'Global Execution Context (GEC)',
+        explanation:
+          'Created once before your top-level script starts running; holds top-level bindings and exits only when the program/page finishes.',
+      },
+      {
+        term: 'Function Execution Context (FEC)',
+        explanation:
+          'Created freshly at EVERY function call (`fn()`), holding its own parameters, local variables, and return address until `return` finishes.',
+      },
+    ],
+    basicSyntax: {
+      title: 'Two Calls Create Two Isolated Local Contexts',
+      code: `const taxRate = 0.1;
+function addTax(price) {
+  const tax = price * taxRate; // isolated per invocation!
+  return price + tax;
+}
+console.log(addTax(100), addTax(200));`,
+      output: '110 220',
+      parts: [
+        { token: 'addTax(100)', meaning: 'Creates Frame #1 with `price = 100`, `tax = 10`, then discards on return.' },
+        { token: 'addTax(200)', meaning: 'Creates Frame #2 with fresh `price = 200`, `tax = 20`.' },
+      ],
+    },
     problemSolved:
       'Think about a real app with many functions running. Two helpers might both use simple names like `total`, `item`, or `result`. Execution contexts exist so one function call never overwrites another call’s variables.',
     understanding: [
@@ -101,18 +134,18 @@ const receipt = format(250);`,
     },
     realWorldUseCases: [
       {
-        title: "React component re-renders",
+        title: "Repeated UI event handlers running independently",
         scenario:
-          "Every time a React component re-renders, React invokes your component function again—creating a brand-new Function Execution Context. That is why regular `let count = 0` inside a component resets on every render unless stored in `useState` or `useRef`.",
-        exampleCode: `function CounterButton() {
-  let clicks = 0; // Recreated fresh on every render execution context!
-  return clicks;
+          "Every time a user submits a form or triggers a DOM event listener, JavaScript invokes your handler creating a brand-new Function Execution Context—keeping temporary calculations fresh on every click unless explicitly saved in a closure or module variable.",
+        exampleCode: `function handleClick(clicks = 0) {
+  let localCount = clicks + 1; // Fresh context on every click!
+  return localCount;
 }`,
       },
       {
-        title: "Next.js Route Handlers handling concurrent requests",
+        title: "Server endpoints handling concurrent requests",
         scenario:
-          "Each incoming request to a Route Handler executes inside its own function context, keeping per-request `userId` and parsed JSON isolated from other requests—whereas module-level `let` variables live at module/global level and leak across requests.",
+          "Each incoming HTTP request handler executes inside its own function context, keeping per-request `userId` and parsed JSON isolated from concurrent requests—whereas module-level `let` variables live longer and leak across requests.",
       },
     ],
     commonMistakes: [
@@ -126,7 +159,7 @@ const receipt = format(250);`,
 console.log(trackRetry(), trackRetry()); // 1, 1 (never 2)`,
         explanation:
           "Because every call constructs a brand-new Function Execution Context, `attempts` starts at `0` each time.",
-        fix: "Hold persistent state in an outer closure, module state, or React `useRef`/`useState` rather than a local binding inside the function.",
+        fix: "Hold persistent state in an outer closure or enclosing module/object state rather than inside the inner function.",
       },
       {
         title:
@@ -144,7 +177,7 @@ console.log(trackRetry(), trackRetry()); // 1, 1 (never 2)`,
       "Use clean local variables whenever a value is only needed until the function returns.",
     ],
     whenToAvoid: [
-      "Do not store values that must survive after the function ends (like a click counter, retry count, or cache) inside normal local variables—use a closure, object, or React state instead.",
+      "Do not store values that must survive after the function ends (like a click counter, retry count, or cache) inside normal local variables—use a closure or enclosing object state instead.",
     ],
     thingsWorthRemembering: [
       "Every script gets one Global context, plus one fresh Function context for every call.",
@@ -165,6 +198,14 @@ console.log(trackRetry(), trackRetry()); // 1, 1 (never 2)`,
           "Add a third helper function called from inside `formatPrice` and step forward.",
         whatToWatch:
           "Watch three frames coexist on the Call Stack at once until the innermost function returns.",
+      },
+    ],
+    documentationLinks: [
+      {
+        label: "ECMA-262: Execution Contexts Specification Overview",
+        url: "https://tc39.es/ecma262/#sec-execution-contexts",
+        source: "ECMA-262",
+        note: "Formal specification of LexicalEnvironment, VariableEnvironment, and active context stacks.",
       },
     ],
     relatedTopicIds: [

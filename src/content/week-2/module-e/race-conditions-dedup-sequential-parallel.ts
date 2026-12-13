@@ -10,10 +10,44 @@ export const raceConditionsDedupBundle: TopicContentBundle = {
       fitTitle: 'When Guards, Deduplication, and Parallelism Shine',
       avoidTitle: 'When Parallelism or Deduplication Gets You in Trouble',
     },
+    officialDefinition: {
+      definition:
+        'Async coordination patterns eliminate three common concurrency bugs in JS apps: **monotonic request-ID checks** (`myId === latestId`) drop out-of-order stale replies, **in-flight `Map` deduplication** shares one pending Promise per key with `.finally()` cleanup, and overlapping independent `Promise.all` calls avoids sequential `await` waterfalls.',
+      simpleExplanation:
+        'Even without multiple CPU threads, async network replies return out of order. Tracking `latestId`, cancelling with `AbortController`, sharing duplicate reads, and starting unrelated awaits concurrently keeps UI state fast and consistent.',
+      specOrigin: 'engineering',
+    },
+    keyTerms: [
+      {
+        term: 'Monotonic `latestId` Guard',
+        explanation:
+          'Captures `const myId = ++latestId` before awaiting and checks `if (myId !== latestId) return;` afterward so slower earlier responses never overwrite newer results.',
+      },
+      {
+        term: 'In-Flight Promise Deduplication (`.finally()`)',
+        explanation:
+          'Caches the active `Promise` under a lookup key in a `Map` across simultaneous callers, removing the key unconditionally inside `.finally(() => pending.delete(key))`.',
+      },
+    ],
+    basicSyntax: {
+      title: 'Guarding Async Commits With Monotonic latestId',
+      code: `let latestId = 0;
+async function loadQuery(q, fetchMock) {
+  const myId = ++latestId;
+  const data = await fetchMock(q);
+  return myId === latestId ? data : "stale-dropped:" + q;
+}
+console.log("Latest-ID guard pattern ready");`,
+      output: 'Latest-ID guard pattern ready',
+      parts: [
+        { token: 'const myId = ++latestId', meaning: 'Snapshots sequence number before suspending at `await`.' },
+        { token: 'myId === latestId', meaning: 'Verifies no newer trigger incremented `latestId` while awaiting.' },
+      ],
+    },
     problemSolved:
       'Users click fast, networks wobble, and different UI widgets often ask for the exact same data at once. Without safeguards, a slow older search response can overwrite a newer search, duplicate components can spam your backend with 5 copies of `/api/user`, and `await` inside loops can turn a 200ms page load into a 2-second waterfall.',
     understanding: [
-      '**Race conditions & stale responses:** Network replies arrive out of order. If Search #1 ("re") takes 500ms and Search #2 ("react") takes 80ms, Search #1 arrives *last* and overwrites `"react"` results on screen unless you guard or cancel older work.',
+      '**Race conditions & stale responses:** Network replies arrive out of order. If Search #1 ("ja") takes 500ms and Search #2 ("javascript") takes 80ms, Search #1 arrives *last* and overwrites `"javascript"` results on screen unless you guard or cancel older work.',
       '**Request deduplication:** If 4 dashboard cards all call `getCurrentUser()` at page startup, storing the single active pending `Promise` in a `Map` lets all 4 cards share one network trip.',
       '**Sequential vs parallel:** Only wait one-by-one (`await a(); await b();`) when Step B genuinely needs Step A’s output. When two calls are independent, launch them together with `Promise.all([a(), b()])` so you wait only as long as the slowest one.',
     ],
@@ -154,6 +188,14 @@ Parallel:    [User 200ms] ┐
           'In the Async Patterns Lab, pick `Unsafe Race` and fire Search #1 (`500ms`) followed quickly by Search #2 (`80ms`).',
         whatToWatch:
           'Watch Search #2 show up first, then get overwritten by stale Search #1—then toggle `Latest-ID Guard` or `Dedup Cache` and run it again!',
+      },
+    ],
+    documentationLinks: [
+      {
+        label: 'MDN: Asynchronous JavaScript & Concurrency Patterns',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all',
+        source: 'MDN',
+        note: 'Avoiding sequential async waterfalls and coordinating concurrent fetches.',
       },
     ],
     relatedTopicIds: [

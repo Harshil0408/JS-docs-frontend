@@ -10,6 +10,36 @@ export const hoistingTdzBundle: TopicContentBundle = {
       fitTitle: 'How TDZ Keeps Your App Safer',
       avoidTitle: 'Coding Habits That Trigger TDZ Errors',
     },
+    officialDefinition: {
+      definition:
+        'Hoisting describes how ECMAScript registers declarations in their enclosing Lexical/Variable Environment during scope entry before statements run; `let` and `const` bindings are hoisted **uninitialized** and reside in the **Temporal Dead Zone (TDZ)** until their declaration line evaluates, throwing `ReferenceError` on early access.',
+      simpleExplanation:
+        'JavaScript notices `let` and `const` names at the start of every block—so an inner `let x` blocks reading an outer `x`—but freezes them inside the TDZ until execution actually reaches their initializer line.',
+      specOrigin: 'ecmascript',
+    },
+    keyTerms: [
+      {
+        term: 'Temporal Dead Zone (TDZ)',
+        explanation:
+          'The runtime window from entering `{ ... }` until executing `let x = ...` where touching `x` throws `ReferenceError` (even `typeof x`).',
+      },
+      {
+        term: 'Time-Based, Not Line-Based',
+        explanation:
+          'A function declared above `let cfg` CAN read `cfg` as long as you CALL that function AFTER `let cfg = ...` runs!',
+      },
+    ],
+    basicSyntax: {
+      title: 'Temporal Order vs Line Order in TDZ',
+      code: `const readNow = () => title; // Written ABOVE let title — safe if called AFTER!
+let title = "JS Lab";
+console.log(readNow());      // Executes AFTER title initializes -> "JS Lab"`,
+      output: 'JS Lab',
+      parts: [
+        { token: '() => title', meaning: 'Declaring the callback above does NOT evaluate `title` yet.' },
+        { token: 'readNow()', meaning: 'Called AFTER `let title` leaves TDZ, so reading succeeds cleanly.' },
+      ],
+    },
     problemSolved:
       'Many bugs happen when code tries to read a variable before it has a real value. Old `var` quietly gave `undefined`, letting bugs spread far before anything broke. JavaScript created the Temporal Dead Zone (TDZ) for `let` and `const` so early reads fail immediately with a loud, clear error.',
     understanding: [
@@ -93,15 +123,15 @@ greet();`,
     },
     realWorldUseCases: [
       {
-        title: 'Catching circular imports and initialization order bugs in React/Next.js',
+        title: 'Catching circular module imports and initialization order bugs',
         scenario:
-          'When two TypeScript modules import constants from each other or when a hook references a callback initialized below it inside the same render body, TDZ throws an immediate `ReferenceError` at runtime instead of silently passing `undefined` into UI components.',
+          'When two JavaScript ES modules import constants from each other or when a helper reads a module `const` initialized later in the evaluation sequence, TDZ throws an immediate `ReferenceError` at runtime instead of silently forwarding `undefined`.',
       },
     ],
     commonMistakes: [
       {
-        title: 'Calling a `useCallback` or helper `const` before its declaration in a component',
-        brokenCode: `function Dashboard() {
+        title: 'Calling a `const` helper arrow before its declaration line',
+        brokenCode: `function buildDashboard() {
   const initialData = loadInitial(); // ReferenceError!
   const loadInitial = () => ({ items: [] });
   return initialData;
@@ -138,6 +168,14 @@ let value = 42;`,
           'In the `Temporal Dead Zone` preset, change `let theme = "dark";` on line 9 to `var theme = "dark";` and run again.',
         whatToWatch:
           'Watch the `try/catch` skip the error and log `undefined` instead.',
+      },
+    ],
+    documentationLinks: [
+      {
+        label: 'MDN: let & Temporal Dead Zone (TDZ)',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/let#temporal_dead_zone_tdz',
+        source: 'MDN',
+        note: 'Formal TDZ timing rules, shadowing behavior, and typeof interaction.',
       },
     ],
     relatedTopicIds: [

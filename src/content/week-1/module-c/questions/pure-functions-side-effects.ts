@@ -136,25 +136,25 @@ export const pureFunctionsSideEffectsQuestions: PracticeQuestion[] = [
     topicId: 'week-1/pure-functions-side-effects',
     type: 'scenario',
     difficulty: 'intermediate',
-    conceptTag: 'react-strict-mode-double-call',
-    learningObjective: 'Explain why React StrictMode double-invokes components/reducers in dev to catch impure side effects',
+    conceptTag: 'double-invoke-idempotency-check',
+    learningObjective: 'Explain why double-invoking pure render/reducer functions catches hidden external mutations',
     prompt:
-      'A developer enables React `<StrictMode>` in development and notices a component pushes `"Header"` twice onto an external module array `let breadcrumbs = [];` during render, rendering `"Header -> Header"`. Why did React double-calling expose a real bug?',
+      'A test harness runs a UI template/reducer function `buildBreadcrumbs(page)` twice in strict dev verification and discovers it pushes `"Header"` twice onto an outer array `let breadcrumbs = [];`, returning `"Header -> Header"`. Why did calling the helper twice expose a real bug?',
     explanation:
-      'Rendering functions and reducers should be pure (running twice with identical props must produce identical JSX/state without pushing into external mutable arrays). Impure render mutations break UI consistency and concurrent re-renders!',
-    hints: ['What happens if a component function mutates an external array directly during render?'],
+      'Template formatters and reducers should be pure (running twice with identical inputs must produce identical outputs without pushing into external mutable arrays). Impure mutations corrupt repeated evaluations!',
+    hints: ['What happens if a helper function mutates an outer shared array directly during evaluation?'],
     options: [
-      'Render pushed onto an external shared array (a side effect), violating purity; React StrictMode intentionally calls pure render/reducers twice to expose hidden mutations',
-      'React StrictMode doubles every string inside JSX manually',
-      '`let` arrays always duplicate items in development builds',
-      'Browsers click buttons twice automatically in dev mode',
+      'The function pushed onto an external shared array (a side effect), violating purity; calling pure transformers twice in dev verification exposes hidden shared mutations',
+      'Strict verification automatically duplicates every string value inside arrays',
+      '`let` arrays always duplicate items when returned twice',
+      'Calling a function twice clears `const` declarations',
     ],
     correctOptionIndex: 0,
     optionExplanations: [
-      'Correct: compute `[...baseBreadcrumbs, "Header"]` purely as derived output instead of mutating outer `breadcrumbs.push()` during render.',
-      'React simply invokes render/reducer twice without modifying string data.',
-      '`let` arrays don’t self-duplicate; the component body ran `.push()` twice!',
-      'Render runs during component evaluation, before clicks.',
+      'Correct: compute `[...baseBreadcrumbs, "Header"]` purely as derived output instead of mutating outer `breadcrumbs.push()` inside a pure helper.',
+      'Verification simply runs the pure function twice without changing string values.',
+      '`let` arrays don’t self-duplicate; the function body ran `.push()` twice!',
+      'Pure re-invocation runs normally without clearing outer constants.',
     ],
   },
   {
@@ -507,7 +507,7 @@ function checkoutSummary(cart, taxRate) {
   // Implement pure state transitions for ADD and CLEAR
 }`,
     explanation:
-      'Pure reducers make state predictable, replayable, and completely safe under React StrictMode double-invocations.',
+      'Pure reducers make state predictable, replayable, and completely safe across repeated idempotent test invocations.',
     hints: [
       'Check `const exists = state.items.some((i) => i.id === action.id);` then `.map(...)` or `[...state.items, { id: action.id, qty: 1 }]`.',
     ],

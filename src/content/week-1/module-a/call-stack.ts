@@ -10,6 +10,36 @@ export const callStackBundle: TopicContentBundle = {
       fitTitle: 'Where the Call Stack Helps You',
       avoidTitle: 'When Too Many Frames Break Things',
     },
+    officialDefinition: {
+      definition:
+        'The **Execution Context Stack (Call Stack)** is a single-threaded Last-In, First-Out (LIFO) stack managed by the JavaScript engine tracking active Execution Context frames; only the topmost frame runs at any instant until it returns and pops.',
+      simpleExplanation:
+        'Because JavaScript runs on one main execution thread, when `outer()` calls `inner()`, `inner()` sits on top of the stack while `outer()` waits paused underneath until `inner()` finishes.',
+      specOrigin: 'ecmascript',
+    },
+    keyTerms: [
+      {
+        term: 'Stack Frame & LIFO Order',
+        explanation:
+          'Each pushed call holds local parameters and the return resume spot. Last function pushed is always the very first function popped.',
+      },
+      {
+        term: 'Stack Overflow (`RangeError`)',
+        explanation:
+          'Exceeding the engine’s bounded call depth (typically ~10k frames due to unguarded recursion) aborts cleanly with `Maximum call stack size exceeded`.',
+      },
+    ],
+    basicSyntax: {
+      title: 'Watching LIFO Push & Pop Unwinding',
+      code: `function second() { return "done"; }
+function first() { return second(); }
+console.log(first()); // Stack: Global -> first -> second -> pops back down`,
+      output: 'done',
+      parts: [
+        { token: 'first()', meaning: 'Pushes `first` frame above `Global`.' },
+        { token: 'second()', meaning: 'Pushes `second` on top of `first`; pops immediately on `return "done"`.' },
+      ],
+    },
     problemSolved:
       'JavaScript can only run one line of code at a time. When function A calls function B, and B calls C, JavaScript needs an organized way to pause A and B and jump right back to each one when the next function finishes.',
     understanding: [
@@ -91,7 +121,7 @@ const res = a();`,
       {
         title: 'Reading production error stack traces',
         scenario:
-          'When Sentry or Next.js prints a stack trace, the top line is the innermost failing frame that was on top of the Call Stack when the error was thrown; reading downward traces the chain of callers that led there.',
+          'When Node.js, browser DevTools, or Sentry prints a stack trace, the top line is the innermost failing frame that was on top of the Call Stack when the error was thrown; reading downward traces the chain of callers that led there.',
       },
       {
         title: 'Traversing nested UI trees (menus, comments, folder trees)',
@@ -139,6 +169,14 @@ const res = a();`,
           'Edit line 8 in the Call Stack simulator and step through the recursion.',
         whatToWatch:
           'Observe maximum Call Stack depth grow by one frame and watch each `n` binding stay distinct per frame.',
+      },
+    ],
+    documentationLinks: [
+      {
+        label: 'MDN: Call Stack Glossary',
+        url: 'https://developer.mozilla.org/en-US/docs/Glossary/Call_stack',
+        source: 'MDN',
+        note: 'LIFO execution frames, stack traces, and stack overflow errors.',
       },
     ],
     relatedTopicIds: [

@@ -147,7 +147,7 @@ export const garbageCollectionQuestions: PracticeQuestion[] = [
       '`window` (a GC root) kept holding `handleResize` closures, retaining every unmounted chart dataset until `removeEventListener` runs on cleanup',
       'Charts forgot to run `delete chart.data` on properties',
       'Circular `parent/child` objects inside the chart defeated V8 Mark-and-Sweep',
-      '`const` arrays inside React components never collect',
+      '`const` arrays inside chart factories never collect',
     ],
     correctOptionIndex: 0,
     optionExplanations: [
@@ -458,7 +458,8 @@ console.log(bus.size());`,
     id: 'gc-q15',
     topicId: 'week-1/garbage-collection',
     type: 'code',
-    difficulty: 'beginner',
+    difficulty: 'intermediate',
+    skillTier: 'engineering',
     conceptTag: 'mark-and-sweep-sim',
     learningObjective: 'Implement Mark-and-Sweep reachability tracing from root IDs',
     prompt:

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Hammer, Layers, ShieldCheck, Sparkles } from 'lucide-react';
-import { WorkspaceShell } from '@/components/layout/WorkspaceShell';
+import { WorkspaceMetaSync } from '@/components/layout/WorkspaceMetaSync';
 import { Badge } from '@/components/ui/badge';
 import {
   ProjectCardSolvedIcon,
@@ -36,10 +36,10 @@ export function RealWorldProjectServerView({
   const { project: activeProject, relatedTopicLinks } = detail;
 
   return (
-    <WorkspaceShell
-      staticShell
-      breadcrumb={`Workspace › Build It in Real Life${projectId ? ` › ${activeProject.title}` : ''}`}
-    >
+    <>
+      <WorkspaceMetaSync
+        breadcrumb={`Workspace › Build It in Real Life${projectId ? ` › ${activeProject.title}` : ''}`}
+      />
       <div className="space-y-5">
         <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
           <div className="space-y-1">
@@ -230,6 +230,6 @@ export function RealWorldProjectServerView({
           </div>
         </div>
       </div>
-    </WorkspaceShell>
+    </>
   );
 }

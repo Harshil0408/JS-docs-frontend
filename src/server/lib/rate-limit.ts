@@ -1,10 +1,6 @@
 import 'server-only';
 
-interface BucketEntry {
-  timestamps: number[];
-}
-
-const buckets = new Map<string, BucketEntry>();
+import { getDatabase } from '@/server/db/sqlite';
 
 export interface RateLimitResult {
   allowed: boolean;
@@ -12,43 +8,45 @@ export interface RateLimitResult {
 }
 
 /**
- * Simple sliding-window in-memory rate limiter for auth and privacy endpoints.
- * Note: Per-process memory; production multi-node clusters should back this with Redis.
+ * Persistent SQLite-backed sliding-window rate limiter for auth, contact, and privacy endpoints.
  */
 export function checkSlidingRateLimit(
   key: string,
   maxRequests: number,
   windowMs: number
 ): RateLimitResult {
+  const db = getDatabase();
   const now = Date.now();
   const cutoff = now - windowMs;
-  const entry = buckets.get(key) ?? { timestamps: [] };
-  const recent = entry.timestamps.filter((t) => t > cutoff);
 
-  if (recent.length >= maxRequests) {
-    const oldest = recent[0] ?? now;
+  // Prune expired entries for this bucket
+  db.prepare(
+    'DELETE FROM rate_limit_hits WHERE bucket_key = ? AND hit_at <= ?'
+  ).run(key, cutoff);
+
+  const rows = db
+    .prepare(
+      'SELECT hit_at FROM rate_limit_hits WHERE bucket_key = ? ORDER BY hit_at ASC'
+    )
+    .all(key) as Array<{ hit_at: number }>;
+
+  if (rows.length >= maxRequests) {
+    const oldest = rows[0]?.hit_at ?? now;
     const retryAfterSeconds = Math.max(
       1,
       Math.ceil((oldest + windowMs - now) / 1000)
     );
-    buckets.set(key, { timestamps: recent });
     return { allowed: false, retryAfterSeconds };
   }
 
-  recent.push(now);
-  buckets.set(key, { timestamps: recent });
-
-  if (buckets.size > 2000) {
-    for (const [k, v] of buckets.entries()) {
-      if (v.timestamps.every((t) => t <= cutoff)) {
-        buckets.delete(k);
-      }
-    }
-  }
+  db.prepare(
+    'INSERT INTO rate_limit_hits (bucket_key, hit_at) VALUES (?, ?)'
+  ).run(key, now);
 
   return { allowed: true, retryAfterSeconds: 0 };
 }
 
 export function clearRateLimitBucketsForTest(): void {
-  buckets.clear();
+  const db = getDatabase();
+  db.prepare('DELETE FROM rate_limit_hits').run();
 }

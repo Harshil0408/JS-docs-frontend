@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Layers } from 'lucide-react';
 import { LEGAL_CONFIG } from '@/config/legal';
+import { FooterAccountLinksClient } from '@/features/marketing/components/LandingAuthCtaClient';
 
 export function PublicFooter() {
   return (
@@ -35,8 +36,8 @@ export function PublicFooter() {
                 </Link>
               </li>
               <li>
-                <Link href="/#roadmap" className="hover:text-foreground hover:underline">
-                  Learning Roadmap
+                <Link href="/#journey" className="hover:text-foreground hover:underline">
+                  Curriculum Milestones
                 </Link>
               </li>
               <li>
@@ -60,16 +61,7 @@ export function PublicFooter() {
           <div className="space-y-2.5 text-xs">
             <h2 className="font-semibold text-foreground">Account &amp; Support</h2>
             <ul className="space-y-1.5 text-muted-foreground">
-              <li>
-                <Link href="/register" className="hover:text-foreground hover:underline">
-                  Create Account
-                </Link>
-              </li>
-              <li>
-                <Link href="/login" className="hover:text-foreground hover:underline">
-                  Sign In
-                </Link>
-              </li>
+              <FooterAccountLinksClient />
               <li>
                 <Link href="/contact" className="hover:text-foreground hover:underline">
                   Contact &amp; Grievance Intake

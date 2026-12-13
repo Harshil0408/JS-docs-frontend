@@ -10,6 +10,37 @@ export const callApplyBindBundle: TopicContentBundle = {
       fitTitle: 'Best Uses for Explicit Binding',
       avoidTitle: 'When Simpler Alternatives Work Better',
     },
+    officialDefinition: {
+      definition:
+        '`Function.prototype.call(thisArg, ...args)` and `apply(thisArg, argsArray)` execute a non-arrow function synchronously with `this` explicitly bound to `thisArg`, whereas `bind(thisArg, ...presetArgs)` allocates a new bound function preserving `[[BoundThis]]` and pre-filled arguments for deferred invocation.',
+      simpleExplanation:
+        'Don’t leave `this` to chance: `.call()` and `.apply()` invoke a function RIGHT NOW targeting your chosen object, while `.bind()` locks `this` permanently into a reusable function you can pass safely to buttons or timers.',
+      specOrigin: 'ecmascript',
+    },
+    keyTerms: [
+      {
+        term: '`.call(ctx, a, b)` vs `.apply(ctx, [a, b])`',
+        explanation:
+          'Both invoke immediately: `call` accepts **c**omma-separated args while `apply` accepts an **a**rray of args.',
+      },
+      {
+        term: 'Hard-Bound `.bind(ctx, ...args)`',
+        explanation:
+          'Returns a new bound wrapper function (`fn.bind(user)`) whose `this` cannot be overridden by `.call()`/`.apply()` (except when called with `new`).',
+      },
+    ],
+    basicSyntax: {
+      title: 'Immediate Invocation vs Reusable Bound Callback',
+      code: `function greet(prefix) { return prefix + ", " + this.name; }
+const dev = { name: "Kavi" };
+const locked = greet.bind(dev, "Welcome");
+console.log(greet.call(dev, "Hi"), "|", locked());`,
+      output: 'Hi, Kavi | Welcome, Kavi',
+      parts: [
+        { token: 'greet.call(dev, "Hi")', meaning: 'Runs immediately with `this = dev`.' },
+        { token: 'greet.bind(dev, "Welcome")', meaning: 'Returns bound helper remembering `this = dev` and `prefix = "Welcome"`.' },
+      ],
+    },
     problemSolved:
       'Sometimes a helpful method sits on one object and you want to run it on another object—or pass an object method to a button click without losing `this`. `call()`, `apply()`, and `bind()` exist so you can explicitly choose WHICH object `this` points to instead of hoping the call site gets it right.',
     understanding: [
@@ -129,6 +160,14 @@ setTimeout(box.show.call(box), 500); // Runs NOW and passes undefined to setTime
           'Switch between `Asha` and `Dev`, click `.call()`, `.apply()`, `.bind()`, and `.detached()`, and press Run.',
         whatToWatch:
           'Notice `.bind()` creates a reusable saved function instead of only running once on the spot.',
+      },
+    ],
+    documentationLinks: [
+      {
+        label: 'MDN: Function.prototype.call(), apply() & bind()',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function/bind',
+        source: 'MDN',
+        note: 'Bound function creation, partial argument binding, and arrow function immunity.',
       },
     ],
     relatedTopicIds: [

@@ -1,5 +1,6 @@
 'use server';
 
+import crypto from 'node:crypto';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { getTopicById, getTopicHref } from '@/config/curriculum';
@@ -124,7 +125,7 @@ export async function visitTopicAction(
 
 export async function toggleUnderstoodAction(
   rawInput: unknown
-): Promise<{ ok: boolean; state?: LearningState }> {
+): Promise<{ ok: boolean; state?: LearningState; error?: string }> {
   const parsed = TopicIdSchema.safeParse(rawInput);
   if (!parsed.success) return { ok: false };
   const topic = getTopicById(parsed.data.topicId);
@@ -137,13 +138,29 @@ export async function toggleUnderstoodAction(
   const existing = getOrCreateTopicRecord(state.topicProgress, topic.id);
   const marking = existing.status !== 'understood';
 
+  if (marking) {
+    const passedPractice = state.practiceSessions.some(
+      (s) => s.topicId === topic.id && s.percentage >= 80
+    );
+    const solvedChallenge = Object.values(state.challengeAttempts).some(
+      (c) => c.topicId === topic.id && c.solved
+    );
+    if (!passedPractice && !solvedChallenge) {
+      return {
+        ok: false,
+        error:
+          'Complete the lesson quiz (80%+) or pass a practice challenge to mark this lesson Understood.',
+      };
+    }
+  }
+
   const nextState: LearningState = {
     ...state,
     topicProgress: {
       ...state.topicProgress,
       [topic.id]: {
         ...existing,
-        status: marking ? 'understood' : 'explored',
+        status: marking ? 'understood' : 'practised',
         exploredAt: existing.exploredAt ?? nowIso,
         understoodAt: marking ? nowIso : null,
         needsRevision: marking ? false : existing.needsRevision,
@@ -318,11 +335,26 @@ export async function recordChallengeAttemptAction(
       ...state.topicProgress,
       [parsed.data.topicId]: {
         ...existingTopic,
-        status:
-          existingTopic.status === 'not_started'
+        status: parsed.data.solved
+          ? existingTopic.status === 'understood'
+            ? 'understood'
+            : state.practiceSessions.some(
+                  (s) => s.topicId === parsed.data.topicId && s.percentage >= 80
+                )
+              ? 'understood'
+              : 'practised'
+          : existingTopic.status === 'not_started'
             ? 'explored'
             : existingTopic.status,
         exploredAt: existingTopic.exploredAt ?? nowIso,
+        understoodAt:
+          parsed.data.solved &&
+          existingTopic.status !== 'understood' &&
+          state.practiceSessions.some(
+            (s) => s.topicId === parsed.data.topicId && s.percentage >= 80
+          )
+            ? nowIso
+            : existingTopic.understoodAt,
         lastVisitedAt: nowIso,
       },
     },
@@ -485,4 +517,124 @@ export async function resetProgressAction(): Promise<{
   const fresh = await fileProgressRepository.resetProgress(ownerId);
   revalidatePath('/', 'layout');
   return { ok: true, state: fresh };
+}
+
+const SaveSnippetSchema = z.object({
+  id: z.string().max(80).optional(),
+  title: z.string().min(1).max(120),
+  topicId: z.string().max(120).nullable().optional(),
+  code: z.string().min(1).max(40000),
+});
+
+export async function saveCodeSnippetAction(
+  rawInput: unknown
+): Promise<{ ok: boolean; state?: LearningState }> {
+  const parsed = SaveSnippetSchema.safeParse(rawInput);
+  if (!parsed.success) return { ok: false };
+
+  const { ownerId } = await ensureWritableServerSession();
+  const state = await fileProgressRepository.loadProgress(ownerId);
+  const nowIso = new Date().toISOString();
+  const existing = state.savedSnippets ?? [];
+
+  const targetId =
+    parsed.data.id ?? `snip_${crypto.randomBytes(5).toString('hex')}`;
+  const found = existing.find((s) => s.id === targetId);
+  const nextSnippets = found
+    ? existing.map((s) =>
+        s.id === targetId
+          ? {
+              ...s,
+              title: parsed.data.title.trim(),
+              code: parsed.data.code,
+              updatedAt: nowIso,
+            }
+          : s
+      )
+    : [
+        {
+          id: targetId,
+          title: parsed.data.title.trim(),
+          topicId: parsed.data.topicId ?? null,
+          code: parsed.data.code,
+          createdAt: nowIso,
+          updatedAt: nowIso,
+        },
+        ...existing,
+      ].slice(0, 60);
+
+  const nextState: LearningState = {
+    ...state,
+    savedSnippets: nextSnippets,
+  };
+  await fileProgressRepository.saveProgress(ownerId, nextState);
+  revalidatePath('/dashboard');
+  revalidatePath('/playground');
+  return { ok: true, state: nextState };
+}
+
+export async function deleteCodeSnippetAction(
+  rawInput: unknown
+): Promise<{ ok: boolean; state?: LearningState }> {
+  const parsed = z.object({ id: z.string().min(1).max(80) }).safeParse(rawInput);
+  if (!parsed.success) return { ok: false };
+
+  const { ownerId } = await ensureWritableServerSession();
+  const state = await fileProgressRepository.loadProgress(ownerId);
+  const nextState: LearningState = {
+    ...state,
+    savedSnippets: (state.savedSnippets ?? []).filter(
+      (s) => s.id !== parsed.data.id
+    ),
+  };
+  await fileProgressRepository.saveProgress(ownerId, nextState);
+  revalidatePath('/dashboard');
+  revalidatePath('/playground');
+  return { ok: true, state: nextState };
+}
+
+export async function updateMistakeNoteAction(
+  rawInput: unknown
+): Promise<{ ok: boolean; state?: LearningState }> {
+  const parsed = z
+    .object({
+      id: z.string().min(1).max(80),
+      note: z.string().max(1000),
+    })
+    .safeParse(rawInput);
+  if (!parsed.success) return { ok: false };
+
+  const { ownerId } = await ensureWritableServerSession();
+  const state = await fileProgressRepository.loadProgress(ownerId);
+  const nextState: LearningState = {
+    ...state,
+    mistakesLog: (state.mistakesLog ?? []).map((m) =>
+      m.id === parsed.data.id ? { ...m, note: parsed.data.note.trim() } : m
+    ),
+  };
+  await fileProgressRepository.saveProgress(ownerId, nextState);
+  revalidatePath('/revision');
+  return { ok: true, state: nextState };
+}
+
+export async function resolveMistakeEntryAction(
+  rawInput: unknown
+): Promise<{ ok: boolean; state?: LearningState }> {
+  const parsed = z.object({ id: z.string().min(1).max(80) }).safeParse(rawInput);
+  if (!parsed.success) return { ok: false };
+
+  const { ownerId } = await ensureWritableServerSession();
+  const state = await fileProgressRepository.loadProgress(ownerId);
+  const nowIso = new Date().toISOString();
+  const nextState: LearningState = {
+    ...state,
+    mistakesLog: (state.mistakesLog ?? []).map((m) =>
+      m.id === parsed.data.id
+        ? { ...m, resolvedAt: m.resolvedAt ? null : nowIso }
+        : m
+    ),
+  };
+  await fileProgressRepository.saveProgress(ownerId, nextState);
+  revalidatePath('/revision');
+  return { ok: true, state: nextState };
 }

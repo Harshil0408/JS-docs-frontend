@@ -136,22 +136,23 @@ export const primitiveVsReferenceQuestions: PracticeQuestion[] = [
     topicId: 'week-1/primitive-vs-reference',
     type: 'scenario',
     difficulty: 'intermediate',
-    conceptTag: 'react-memo-object-identity',
-    learningObjective: 'Explain why fresh object literals fail shallow equality checks in UI components',
+    skillTier: 'intermediate',
+    conceptTag: 'memo-object-identity',
+    learningObjective: 'Explain why fresh object literals fail shallow reference checks in memoized helpers',
     prompt:
-      'A developer stores `filters = { page: 1 }` in parent state, passes a helper `filters` comparison `prevFilters === nextFilters` to skip re-renders, then updates state with `setFilters({ page: 1 })`. Why does the child component still re-render every click?',
+      'A developer stores `filters = { page: 1 }` in app state, compares `prevFilters === nextFilters` to skip recalculating expensive metrics, then updates state with `commitFilters({ page: 1 })`. Why does recalculation still trigger every click?',
     explanation:
       '`{ page: 1 }` creates a brand-new heap reference on each click, so `prevFilters === nextFilters` is `false` even though every property inside matches.',
     hints: ['Does `===` compare object keys or object identity?'],
     options: [
       'Each `{ page: 1 }` allocates a new heap object address, so `prevFilters === nextFilters` evaluates to `false`',
-      'React ignores `===` comparisons when `page` equals `1`',
+      'JavaScript ignores `===` comparisons when `page` equals `1`',
       'Numbers inside objects convert to strings during state updates',
       '`===` returns `true` only for arrays, not objects',
     ],
     correctOptionIndex: 0,
     optionExplanations: [
-      'Correct: UI frameworks and `React.memo` rely on reference identity (`Object.is`/`===`) to detect updates cheaply.',
+      'Correct: shallow equality (`Object.is`/`===`) checks pointer identity rather than deep key contents.',
       'Numeric value `1` triggers normal reference comparison.',
       'Numbers stay numeric inside objects.',
       'Arrays follow the exact same reference-identity rule as plain objects.',
@@ -483,7 +484,7 @@ console.log(a === b, Object.is(a, b), typeof null);`,
   // Distinguish reference identity vs shallow structural match
 }`,
     explanation:
-      'Separating pointer equality (`===` / `Object.is`) from structural equality is foundational for memoization and Redux/React selectors.',
+      'Separating pointer equality (`===` / `Object.is`) from structural equality is foundational for memoization caches and state selectors.',
     hints: [
       'Check `Object.is(a, b)` first; then confirm both are non-null objects and check `Object.keys` matching.',
     ],

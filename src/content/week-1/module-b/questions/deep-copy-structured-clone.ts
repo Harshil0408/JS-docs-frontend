@@ -447,7 +447,8 @@ if (clone.perms.has("edit")) { /* TypeError: clone.perms.has is not a function *
     id: 'dc-q15',
     topicId: 'week-1/deep-copy-structured-clone',
     type: 'code',
-    difficulty: 'beginner',
+    difficulty: 'intermediate',
+    skillTier: 'intermediate',
     conceptTag: 'structured-snapshot-helper',
     learningObjective: 'Compare safe deep snapshot creation using `structuredClone` fallback handling',
     prompt:

@@ -7,6 +7,9 @@ const StartSessionBodySchema = z.object({
   topicId: z.string().min(1).max(120),
   excludeIds: z.array(z.string()).optional(),
   preferredQuestionIds: z.array(z.string()).optional(),
+  targetDifficulty: z
+    .enum(['auto', 'balanced', 'beginner', 'intermediate', 'advanced'])
+    .optional(),
 });
 
 export async function POST(request: Request) {
@@ -26,6 +29,7 @@ export async function POST(request: Request) {
       topicId: parsed.data.topicId,
       excludeIds: parsed.data.excludeIds,
       preferredQuestionIds: parsed.data.preferredQuestionIds,
+      targetDifficulty: parsed.data.targetDifficulty,
     });
 
     if (!created) {

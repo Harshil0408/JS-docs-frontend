@@ -388,7 +388,7 @@ console.log(counts.ui, counts.api, counts.db);`,
     codeSnippet: `function scheduleDelayedCalls(tasks, runner) {
   const results = [];
   for (const task of tasks) {
-    results.push(runner(console.log ? task.toUpperCase() : task));
+    results.push(runner(task.toUpperCase()));
   }
   return results;
 }`,

@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -8,12 +8,15 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronRight,
+  Code2,
   Compass,
+  FlaskConical,
   Hammer,
   Layers,
   RefreshCw,
   Search,
   Settings,
+  X,
 } from 'lucide-react';
 import { useLearningStore } from '@/stores/useLearningStore';
 import { useLabSessionStore } from '@/stores/useLabSessionStore';
@@ -30,16 +33,48 @@ interface LeftSidebarProps {
 
 export function LeftSidebar({ nav, onNavigate }: LeftSidebarProps) {
   const pathname = usePathname();
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const topicProgress = useLearningStore((s) => s.topicProgress);
   const setSearchDialogOpen = useLabSessionStore((s) => s.setSearchDialogOpen);
+
   const [filter, setFilter] = useState<SidebarFilter>('all');
-  const [expandedModules, setExpandedModules] = useState<Record<string, boolean>>({
-    'module-a': true,
-    'module-b': true,
-    'module-c': true,
-    'module-d': true,
-    'module-e': true,
-  });
+  const [quickQuery, setQuickQuery] = useState('');
+
+  // Persist user-toggled group expansions cleanly across navigations
+  const [collapsedModules, setCollapsedModules] = useState<Record<string, boolean>>(
+    () => {
+      // Keep first 3 stages (Foundations, Variables/Types, Operators/Loops) open by default;
+      // collapse deeper stages initially so the docs tree stays scannable, while always
+      // auto-opening whichever group contains the currently active route.
+      const initial: Record<string, boolean> = {};
+      for (const week of nav.weeks) {
+        if (week.number > 3) {
+          for (const mod of week.modules) {
+            initial[mod.id] = true;
+          }
+        }
+      }
+      return initial;
+    }
+  );
+
+  // Gently scroll active link into view ONLY if it is outside the visible sidebar viewport.
+  // Clicking any already-visible topic never jumps or resets scroll position!
+  useEffect(() => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+    const activeEl = container.querySelector<HTMLElement>(
+      '[data-active-topic="true"]'
+    );
+    if (!activeEl) return;
+
+    const cRect = container.getBoundingClientRect();
+    const aRect = activeEl.getBoundingClientRect();
+    const isOutOfView = aRect.top < cRect.top + 16 || aRect.bottom > cRect.bottom - 16;
+    if (isOutOfView) {
+      activeEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+  }, [pathname]);
 
   const allTopics = useMemo(
     () => nav.modules.flatMap((m) => m.topics),
@@ -59,8 +94,10 @@ export function LeftSidebar({ nav, onNavigate }: LeftSidebarProps) {
     return { total: allTopics.length, completed, bookmarked, revisionCount };
   }, [allTopics, topicProgress]);
 
+  const normalizedQuery = quickQuery.trim().toLowerCase();
+
   const toggleModule = (moduleId: string) => {
-    setExpandedModules((prev) => ({
+    setCollapsedModules((prev) => ({
       ...prev,
       [moduleId]: !prev[moduleId],
     }));
@@ -83,98 +120,116 @@ export function LeftSidebar({ nav, onNavigate }: LeftSidebarProps) {
               Frontend Mastery Lab
             </span>
             <span className="block text-[10px] font-mono text-muted-foreground">
-              Interactive Engineering
+              JavaScript Docs &amp; Labs
             </span>
           </div>
         </Link>
-      </div>
-
-      {/* Search trigger & primary routes */}
-      <div className="space-y-2 border-b border-border p-2.5">
         <button
           type="button"
           onClick={() => setSearchDialogOpen(true)}
-          className="flex h-8 w-full items-center justify-between rounded-md border border-border bg-surface-subtle/70 px-2.5 text-xs text-muted-foreground transition-colors hover:border-foreground/20 hover:text-foreground cursor-pointer"
+          title="Full Search (Ctrl+K)"
+          className="rounded-sm border border-border bg-surface-subtle/60 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground transition-colors hover:text-foreground cursor-pointer"
         >
-          <span className="flex items-center gap-2">
-            <Search className="h-3.5 w-3.5" />
-            <span>Search topics…</span>
-          </span>
-          <kbd className="rounded-sm border border-border bg-surface px-1 py-0.5 font-mono text-[10px] text-muted-foreground">
-            Ctrl K
-          </kbd>
+          ⌘K
         </button>
+      </div>
 
-        <nav aria-label="Workspace navigation" className="space-y-0.5">
+      {/* Inline docs quick-filter + primary workspace links */}
+      <div className="shrink-0 space-y-2 border-b border-border p-2.5">
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+          <input
+            type="text"
+            value={quickQuery}
+            onChange={(e) => setQuickQuery(e.target.value)}
+            placeholder="Filter docs (e.g. loop, promise)..."
+            aria-label="Filter sidebar topics"
+            className="w-full rounded-sm border border-border bg-background py-1.5 pl-8 pr-7 text-xs text-foreground placeholder:text-muted-foreground/80 focus:border-accent focus:outline-none"
+          />
+          {quickQuery ? (
+            <button
+              type="button"
+              onClick={() => setQuickQuery('')}
+              aria-label="Clear filter"
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+            >
+              <X className="h-3 w-3" />
+            </button>
+          ) : null}
+        </div>
+
+        <nav aria-label="Workspace routes" className="grid grid-cols-2 gap-1">
           <Link
             href="/dashboard"
             onClick={onNavigate}
             className={cn(
-              'flex items-center justify-between rounded-sm px-2 py-1.5 text-xs font-medium transition-colors',
+              'flex items-center justify-center gap-1 rounded-sm px-1.5 py-1.5 text-[11px] font-medium transition-colors',
               pathname === '/dashboard'
-                ? 'bg-surface-subtle text-foreground'
-                : 'text-muted-foreground hover:bg-surface-subtle/60 hover:text-foreground'
+                ? 'bg-accent/12 text-accent border border-accent/30'
+                : 'border border-transparent text-muted-foreground hover:bg-surface-subtle hover:text-foreground'
             )}
           >
-            <span className="flex items-center gap-2">
-              <Compass className="h-3.5 w-3.5 text-accent" />
-              <span>Learning Overview</span>
-            </span>
-            <span className="font-mono text-[10px] text-muted-foreground">
-              {stats.completed}/{stats.total}
-            </span>
+            <Compass className="h-3 w-3 shrink-0" />
+            <span>Overview</span>
           </Link>
 
           <Link
-            href="/revision"
+            href="/playground"
             onClick={onNavigate}
             className={cn(
-              'flex items-center justify-between rounded-sm px-2 py-1.5 text-xs font-medium transition-colors',
-              pathname === '/revision'
-                ? 'bg-surface-subtle text-foreground'
-                : 'text-muted-foreground hover:bg-surface-subtle/60 hover:text-foreground'
+              'flex items-center justify-center gap-1 rounded-sm px-1.5 py-1.5 text-[11px] font-medium transition-colors',
+              pathname === '/playground'
+                ? 'bg-accent/12 text-accent border border-accent/30'
+                : 'border border-transparent text-muted-foreground hover:bg-surface-subtle hover:text-foreground'
             )}
           >
-            <span className="flex items-center gap-2">
-              <RefreshCw className="h-3.5 w-3.5 text-amber-500" />
-              <span>Revision Queue</span>
-            </span>
-            {stats.revisionCount > 0 ? (
-              <span className="rounded-sm bg-amber-500/15 px-1.5 py-0.5 font-mono text-[10px] text-amber-700 dark:text-amber-400">
-                {stats.revisionCount}
-              </span>
-            ) : null}
+            <Code2 className="h-3 w-3 shrink-0" />
+            <span>Playground</span>
           </Link>
 
           <Link
             href="/projects"
             onClick={onNavigate}
             className={cn(
-              'flex items-center justify-between rounded-sm px-2 py-1.5 text-xs font-medium transition-colors',
-              pathname === '/projects' || pathname.startsWith('/projects/')
-                ? 'bg-surface-subtle text-foreground'
-                : 'text-muted-foreground hover:bg-surface-subtle/60 hover:text-foreground'
+              'flex items-center justify-center gap-1 rounded-sm px-1.5 py-1.5 text-[11px] font-medium transition-colors',
+              pathname.startsWith('/projects')
+                ? 'bg-accent/12 text-accent border border-accent/30'
+                : 'border border-transparent text-muted-foreground hover:bg-surface-subtle hover:text-foreground'
             )}
           >
-            <span className="flex items-center gap-2">
-              <Hammer className="h-3.5 w-3.5 text-accent" />
-              <span>Build It in Real Life</span>
-            </span>
-            <span className="font-mono text-[10px] text-muted-foreground">
-              {nav.totalProjects} builds
-            </span>
+            <Hammer className="h-3 w-3 shrink-0" />
+            <span>Builds</span>
+          </Link>
+
+          <Link
+            href="/revision"
+            onClick={onNavigate}
+            className={cn(
+              'flex items-center justify-center gap-1 rounded-sm px-1.5 py-1.5 text-[11px] font-medium transition-colors',
+              pathname === '/revision'
+                ? 'bg-accent/12 text-accent border border-accent/30'
+                : 'border border-transparent text-muted-foreground hover:bg-surface-subtle hover:text-foreground'
+            )}
+          >
+            <RefreshCw className="h-3 w-3 shrink-0" />
+            <span>Revise</span>
+            {stats.revisionCount > 0 ? (
+              <span className="rounded-full bg-amber-500/15 px-1 font-mono text-[9px] text-amber-600 dark:text-amber-400">
+                {stats.revisionCount}
+              </span>
+            ) : null}
           </Link>
         </nav>
 
-        {/* Filter pills */}
+        {/* Status Filter Tabs */}
         <div
-          role="group"
+          role="tablist"
           aria-label="Filter roadmap topics"
-          className="grid grid-cols-3 gap-1 pt-1"
+          className="grid grid-cols-3 gap-1"
         >
           {(
             [
-              { id: 'all', label: 'All' },
+              { id: 'all', label: `All (${stats.total})` },
               { id: 'completed', label: `Done (${stats.completed})` },
               { id: 'bookmarked', label: `Saved (${stats.bookmarked})` },
             ] as const
@@ -182,12 +237,14 @@ export function LeftSidebar({ nav, onNavigate }: LeftSidebarProps) {
             <button
               key={tab.id}
               type="button"
+              role="tab"
+              aria-selected={filter === tab.id}
               onClick={() => setFilter(tab.id)}
               className={cn(
-                'rounded-sm px-1.5 py-1 text-[11px] font-medium transition-colors cursor-pointer truncate',
+                'rounded-sm px-1.5 py-1 text-[10px] font-medium transition-colors cursor-pointer truncate',
                 filter === tab.id
-                  ? 'bg-accent/12 text-accent border border-accent/30'
-                  : 'border border-transparent text-muted-foreground hover:bg-surface-subtle hover:text-foreground'
+                  ? 'bg-surface-subtle text-foreground border border-border'
+                  : 'border border-transparent text-muted-foreground hover:bg-surface-subtle/60 hover:text-foreground'
               )}
             >
               {tab.label}
@@ -196,114 +253,201 @@ export function LeftSidebar({ nav, onNavigate }: LeftSidebarProps) {
         </div>
       </div>
 
-      {/* Curriculum Tree */}
-      <div className="flex-1 overflow-y-auto px-2 py-2.5">
-        <div className="space-y-4">
-          {nav.weeks.map((week) => (
-            <div key={week.id} className="space-y-2">
-              <div className="px-1.5">
-                <div className="flex items-center justify-between">
+      {/* MDN-Style Documentation Tree (Scroll position preserved permanently) */}
+      <div
+        ref={scrollContainerRef}
+        className="flex-1 overflow-y-auto px-2.5 py-3"
+      >
+        <div className="space-y-5">
+          {nav.weeks.map((week) => {
+            const visibleModules = week.modules
+              .map((mod) => {
+                const filteredTopics = mod.topics.filter((topic) => {
+                  const rec = topicProgress[topic.id];
+                  if (filter === 'completed' && rec?.status !== 'understood') {
+                    return false;
+                  }
+                  if (filter === 'bookmarked' && !rec?.bookmarked) {
+                    return false;
+                  }
+                  if (normalizedQuery) {
+                    const label = (topic.sidebarLabel ?? topic.title).toLowerCase();
+                    const fullTitle = topic.title.toLowerCase();
+                    const modMatch = mod.title.toLowerCase().includes(normalizedQuery);
+                    const conceptMatch = topic.concepts.some((c) =>
+                      c.toLowerCase().includes(normalizedQuery)
+                    );
+                    return (
+                      label.includes(normalizedQuery) ||
+                      fullTitle.includes(normalizedQuery) ||
+                      modMatch ||
+                      conceptMatch
+                    );
+                  }
+                  return true;
+                });
+
+                return { mod, filteredTopics };
+              })
+              .filter(({ filteredTopics }) => filteredTopics.length > 0);
+
+            if (visibleModules.length === 0) return null;
+
+            const cleanStageTitle = week.title.replace(
+              /^(?:Week|Stage)\s+\d+:\s*/i,
+              ''
+            );
+
+            return (
+              <section
+                key={week.id}
+                aria-label={week.title}
+                className="space-y-1.5"
+              >
+                {/* Clean MDN-style Stage Divider */}
+                <div className="flex items-center justify-between px-1.5 pb-0.5">
                   <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-accent">
-                    Week {week.number}
-                  </span>
-                  <span className="font-mono text-[10px] text-muted-foreground">
-                    Roadmap
+                    {week.stageLabel ?? `Stage ${week.number}`} ·{' '}
+                    <span className="font-sans font-semibold normal-case tracking-normal text-muted-foreground">
+                      {cleanStageTitle}
+                    </span>
                   </span>
                 </div>
-                <p className="mt-0.5 text-xs font-semibold text-foreground leading-snug">
-                  {week.title.replace(/^Week \d+:\s*/i, '')}
-                </p>
-              </div>
 
-              <div className="space-y-2">
-                {week.modules.map((mod) => {
-                  const filteredTopics = mod.topics.filter((topic) => {
-                    const rec = topicProgress[topic.id];
-                    if (filter === 'completed') return rec?.status === 'understood';
-                    if (filter === 'bookmarked') return Boolean(rec?.bookmarked);
-                    return true;
-                  });
+                {/* Concept Groups directly visible like MDN doc categories */}
+                <div className="space-y-1">
+                  {visibleModules.map(({ mod, filteredTopics }) => {
+                    const modHasActive = filteredTopics.some(
+                      (t) => pathname === t.href
+                    );
+                    const isExpanded =
+                      Boolean(normalizedQuery) ||
+                      filter !== 'all' ||
+                      modHasActive ||
+                      !collapsedModules[mod.id];
 
-                  if (filter !== 'all' && filteredTopics.length === 0) {
-                    return null;
-                  }
+                    const doneInMod = mod.topics.filter(
+                      (t) => topicProgress[t.id]?.status === 'understood'
+                    ).length;
 
-                  const isExpanded = expandedModules[mod.id] ?? true;
+                    return (
+                      <div key={mod.id} className="space-y-0.5">
+                        <button
+                          type="button"
+                          onClick={() => toggleModule(mod.id)}
+                          aria-expanded={isExpanded}
+                          className={cn(
+                            'flex w-full items-center justify-between gap-2 rounded-sm px-2 py-1.5 text-left text-xs font-semibold transition-colors cursor-pointer',
+                            modHasActive
+                              ? 'bg-accent/8 text-foreground'
+                              : 'text-foreground/90 hover:bg-surface-subtle'
+                          )}
+                        >
+                          <span className="flex min-w-0 items-center gap-1.5">
+                            {isExpanded ? (
+                              <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                            ) : (
+                              <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                            )}
+                            <span className="leading-snug">{mod.title}</span>
+                          </span>
+                          <span className="shrink-0 font-mono text-[10px] font-normal text-muted-foreground">
+                            {doneInMod > 0
+                              ? `${doneInMod}/${mod.topics.length}`
+                              : mod.topics.length}
+                          </span>
+                        </button>
 
-                  return (
-                    <div key={mod.id} className="space-y-0.5">
-                      <button
-                        type="button"
-                        onClick={() => toggleModule(mod.id)}
-                        className="flex w-full items-center justify-between rounded-sm px-1.5 py-1 text-left text-[11px] font-semibold text-muted-foreground hover:bg-surface-subtle hover:text-foreground cursor-pointer"
-                        aria-expanded={isExpanded}
-                      >
-                        <span className="truncate">
-                          {mod.code}: {mod.title}
-                        </span>
                         {isExpanded ? (
-                          <ChevronDown className="h-3.5 w-3.5 shrink-0" />
-                        ) : (
-                          <ChevronRight className="h-3.5 w-3.5 shrink-0" />
-                        )}
-                      </button>
+                          <ul className="ml-3.5 space-y-0.5 border-l border-border/80 pl-2.5 py-0.5">
+                            {filteredTopics.map((topic) => {
+                              const isActive = pathname === topic.href;
+                              const rec = topicProgress[topic.id];
+                              const isDone = rec?.status === 'understood';
+                              const isExplored = rec?.status === 'explored';
+                              const displayLabel =
+                                topic.sidebarLabel ?? topic.title;
 
-                      {isExpanded ? (
-                        <ul className="space-y-0.5 pl-1">
-                          {filteredTopics.map((topic) => {
-                            const isActive = pathname === topic.href;
-                            const rec = topicProgress[topic.id];
-                            const isDone = rec?.status === 'understood';
-                            const isExplored = rec?.status === 'explored';
+                              return (
+                                <li key={topic.id}>
+                                  <Link
+                                    href={topic.href}
+                                    scroll={false}
+                                    onClick={onNavigate}
+                                    title={topic.title}
+                                    data-active-topic={isActive ? 'true' : undefined}
+                                    className={cn(
+                                      'group relative flex items-center justify-between gap-2 rounded-sm px-2 py-1.5 text-[12px] leading-snug transition-colors',
+                                      isActive
+                                        ? 'bg-accent/12 font-semibold text-accent before:absolute before:-left-[11px] before:top-1 before:bottom-1 before:w-[2px] before:rounded-full before:bg-accent'
+                                        : 'text-muted-foreground hover:bg-surface-subtle/70 hover:text-foreground'
+                                    )}
+                                  >
+                                    <span className="min-w-0 break-words">
+                                      {displayLabel}
+                                    </span>
 
-                            return (
-                              <li key={topic.id}>
-                                <Link
-                                  href={topic.href}
-                                  onClick={onNavigate}
-                                  className={cn(
-                                    'group flex items-center justify-between gap-2 rounded-sm border-l-2 px-2 py-1.5 text-xs transition-colors',
-                                    isActive
-                                      ? 'border-accent bg-surface-subtle font-medium text-foreground'
-                                      : 'border-transparent text-muted-foreground hover:bg-surface-subtle/60 hover:text-foreground'
-                                  )}
-                                >
-                                  <span className="truncate">{topic.title}</span>
-                                  <span className="flex shrink-0 items-center gap-1">
-                                    {rec?.bookmarked ? (
-                                      <Bookmark className="h-3 w-3 fill-amber-500 text-amber-500" />
-                                    ) : null}
-                                    {isDone ? (
-                                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
-                                    ) : isExplored ? (
-                                      <span
-                                        className="h-1.5 w-1.5 rounded-full bg-accent"
-                                        title="Explored"
-                                      />
-                                    ) : null}
-                                  </span>
-                                </Link>
-                              </li>
-                            );
-                          })}
-                        </ul>
-                      ) : null}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
+                                    <span className="flex shrink-0 items-center gap-1">
+                                      {topic.labKind ? (
+                                        <span
+                                          title="Interactive Visualizer Lab"
+                                          className="text-accent/70"
+                                        >
+                                          <FlaskConical className="h-3 w-3" />
+                                        </span>
+                                      ) : null}
+                                      {rec?.bookmarked ? (
+                                        <Bookmark className="h-3 w-3 fill-amber-500 text-amber-500" />
+                                      ) : null}
+                                      {isDone ? (
+                                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+                                      ) : isExplored ? (
+                                        <span
+                                          className="h-1.5 w-1.5 rounded-full bg-accent"
+                                          title="Explored"
+                                        />
+                                      ) : null}
+                                    </span>
+                                  </Link>
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        ) : null}
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            );
+          })}
 
-          {filter !== 'all' &&
-          allTopics.every((t) => {
-            const rec = topicProgress[t.id];
-            return filter === 'completed'
-              ? rec?.status !== 'understood'
-              : !rec?.bookmarked;
-          }) ? (
+          {(filter !== 'all' || normalizedQuery) &&
+          nav.modules.every((mod) =>
+            mod.topics.every((topic) => {
+              const rec = topicProgress[topic.id];
+              if (filter === 'completed' && rec?.status !== 'understood') {
+                return true;
+              }
+              if (filter === 'bookmarked' && !rec?.bookmarked) {
+                return true;
+              }
+              if (normalizedQuery) {
+                const label = (topic.sidebarLabel ?? topic.title).toLowerCase();
+                return (
+                  !label.includes(normalizedQuery) &&
+                  !topic.title.toLowerCase().includes(normalizedQuery) &&
+                  !mod.title.toLowerCase().includes(normalizedQuery) &&
+                  !topic.concepts.some((c) =>
+                    c.toLowerCase().includes(normalizedQuery)
+                  )
+                );
+              }
+              return false;
+            })
+          ) ? (
             <p className="px-2 py-4 text-center text-[11px] text-muted-foreground">
-              No {filter} topics yet.
+              No matching topics found.
             </p>
           ) : null}
         </div>
@@ -328,13 +472,25 @@ export function LeftSidebar({ nav, onNavigate }: LeftSidebarProps) {
           </span>
         </Link>
         <div className="flex items-center justify-between px-2 pt-0.5 text-[10px] text-muted-foreground">
-          <Link href="/privacy-policy" onClick={onNavigate} className="hover:text-foreground hover:underline">
+          <Link
+            href="/privacy-policy"
+            onClick={onNavigate}
+            className="hover:text-foreground hover:underline"
+          >
             Privacy
           </Link>
-          <Link href="/privacy-rights" onClick={onNavigate} className="hover:text-foreground hover:underline">
+          <Link
+            href="/privacy-rights"
+            onClick={onNavigate}
+            className="hover:text-foreground hover:underline"
+          >
             Your Rights
           </Link>
-          <Link href="/terms" onClick={onNavigate} className="hover:text-foreground hover:underline">
+          <Link
+            href="/terms"
+            onClick={onNavigate}
+            className="hover:text-foreground hover:underline"
+          >
             Terms
           </Link>
         </div>

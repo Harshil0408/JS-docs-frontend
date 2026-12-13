@@ -15,18 +15,21 @@ const NEW_STEPS = [
   },
   {
     title: '2. Link its prototype',
-    code: 'Object.setPrototypeOf(instance, User.prototype);',
-    detail: 'Connects instance.__proto__ so it shares class methods cleanly.',
+    code: 'Object.setPrototypeOf(instance, AdminAccount.prototype);',
+    detail:
+      'Connects instance.__proto__ → AdminAccount.prototype → Account.prototype so methods are shared.',
   },
   {
     title: '3. Run constructor with `this` = instance',
-    code: 'User.call(instance, "Asha", "admin");',
-    detail: 'Sets own fields (`this.name = "Asha"`, `this.role = "admin"`).',
+    code: 'AdminAccount.call(instance, "Asha", 2);',
+    detail:
+      'Calls `super(name)` (setting `this.name = "Asha"`) and then `this.level = 2`.',
   },
   {
     title: '4. Return the new object',
     code: 'return instance;',
-    detail: 'Unless constructor explicitly returns a different object, `new` returns `instance`.',
+    detail:
+      'Unless the constructor explicitly returns another object, `new` returns `instance`.',
   },
 ];
 

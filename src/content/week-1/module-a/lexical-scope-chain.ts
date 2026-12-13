@@ -10,6 +10,40 @@ export const lexicalScopeChainBundle: TopicContentBundle = {
       fitTitle: 'Clean Ways to Use Outer Scope',
       avoidTitle: 'When Nested Scope Gets Messy',
     },
+    officialDefinition: {
+      definition:
+        'JavaScript uses **lexical (static) scoping**: every function retains an internal `[[Environment]]` reference to the outer Lexical Environment where it was **defined in source text**, and identifier lookup walks that fixed parent chain outward until resolving or throwing `ReferenceError`.',
+      simpleExplanation:
+        'Where you WRITE a function decides which outer variables it can see — not who calls it later! When an inner function doesn’t have variable `x`, JavaScript walks step-by-step up enclosing blocks toward Global.',
+      specOrigin: 'ecmascript',
+    },
+    keyTerms: [
+      {
+        term: 'Lexical (Static) Scope Chain',
+        explanation:
+          'Parent links determined strictly at author/parse time (`inner -> outer -> Global`), completely independent of the dynamic Call Stack caller.',
+      },
+      {
+        term: 'Variable Shadowing',
+        explanation:
+          'Declaring an inner binding with the same name as an outer variable hides the outer binding everywhere inside that inner scope.',
+      },
+    ],
+    basicSyntax: {
+      title: 'Lexical Definition Beats Call-Site Scope',
+      code: `const mode = "global";
+function readMode() { return mode; } // defined inside Global!
+function callerScope() {
+  const mode = "local";
+  return readMode(); // STILL reads "global" (where written)!
+}
+console.log(callerScope());`,
+      output: 'global',
+      parts: [
+        { token: 'readMode()', meaning: 'Defined at top level, so its outer `[[Environment]]` points to Global—not `callerScope`!' },
+        { token: 'const mode = "local"', meaning: 'Local variable inside `callerScope` is invisible to `readMode()`.' },
+      ],
+    },
     problemSolved:
       'Small helper functions often need a setting, currency sign, or outer variable without taking ten arguments on every call. JavaScript uses lexical scope so every function reliably knows which outer blocks it can read, based only on where you wrote it.',
     understanding: [
@@ -114,14 +148,14 @@ outer();`,
     },
     realWorldUseCases: [
       {
-        title: 'Event handlers reading component props and state in React',
+        title: 'DOM event listeners reading enclosing settings',
         scenario:
-          'An `onClick` handler written inside `<CheckoutButton price={500} />` sees `price` even though React’s DOM event system invokes that handler from deep inside React’s internal scheduler—because the handler’s lexical scope is your component render context.',
+          'A click callback created inside `setupCheckout(price)` reads `price` cleanly when the user clicks much later inside the browser event loop—because its lexical `[[Environment]]` still points to `setupCheckout`’s scope.',
       },
       {
-        title: 'Helper callbacks sharing configuration inside a custom hook or API service',
+        title: 'API client factories sharing configuration',
         scenario:
-          'A `fetchWithAuth(baseUrl)` factory defines inner `get()` and `post()` helpers that read `baseUrl` via lexical scope without passing `baseUrl` to every call.',
+          'A `createClient(baseUrl)` factory defines inner `get()` and `post()` helpers that read `baseUrl` via lexical scope without passing `baseUrl` to every call.',
       },
     ],
     commonMistakes: [
@@ -157,6 +191,14 @@ console.log(saveProfile({ id: 99 }));`,
           'Step to `console.log(name)` in the default `outer -> inner` preset and expand the Scope Chain view.',
         whatToWatch:
           'Watch the lookup edge highlight from `inner()` directly to `outer()`, resolving `"John"`.',
+      },
+    ],
+    documentationLinks: [
+      {
+        label: 'MDN: Closures & Lexical Scoping Mechanics',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Closures#lexical_scoping',
+        source: 'MDN',
+        note: 'Static scope resolution rules and inner-to-outer environment chains.',
       },
     ],
     relatedTopicIds: [

@@ -23,6 +23,9 @@ export interface ServerPracticeCompletionReport {
     options?: [string, string, string, string];
     explanation: string;
     optionExplanations?: [string, string, string, string];
+    lessonSectionHint?: string;
+    referenceSolution?: string;
+    solutionWalkthrough?: string[];
   }>;
   recommendedTopics: Array<{ id: string; title: string; href: string }>;
 }

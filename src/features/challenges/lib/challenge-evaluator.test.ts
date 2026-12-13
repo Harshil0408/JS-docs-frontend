@@ -160,9 +160,10 @@ describe('Challenge Evaluator & Week 1 Challenge Suites', () => {
 
   it('passes all test cases when given reference implementations', () => {
     for (const challenge of codeChallenges) {
-      const solution = REFERENCE_SOLUTIONS[challenge.id];
+      const solution =
+        REFERENCE_SOLUTIONS[challenge.id] ?? challenge.referenceSolution;
       expect(solution).toBeDefined();
-      const script = buildChallengeWorkerScript(solution, challenge);
+      const script = buildChallengeWorkerScript(solution!, challenge);
       const outcome = runHarnessInNodeVm(script);
       expect(outcome.allPassed).toBe(true);
       expect(outcome.results.every((r) => r.passed)).toBe(true);

@@ -333,12 +333,21 @@ itemQuote(${quantity}) // => ₹${stageBreakdown.curriedFinal.finalTotal}`}</cod
         </div>
 
         {(() => {
-          const cleanName = convFnName.trim() || 'transform';
-          const params = convParamsRaw
+          const validIdent = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
+          const rawName = convFnName.trim() || 'transform';
+          const isValidName = validIdent.test(rawName);
+          const cleanName = isValidName ? rawName : 'transform';
+
+          const rawParams = convParamsRaw
             .split(',')
             .map((p) => p.trim())
             .filter(Boolean);
-          const safeParams = params.length > 0 ? params : ['a', 'b'];
+          const invalidParams = rawParams.filter((p) => !validIdent.test(p));
+          const safeParams =
+            rawParams.length > 0 && invalidParams.length === 0
+              ? rawParams
+              : ['a', 'b'];
+
           const sampleArgs = convSampleArgsRaw
             .split(',')
             .map((a) => a.trim())
@@ -352,13 +361,20 @@ itemQuote(${quantity}) // => ₹${stageBreakdown.curriedFinal.finalTotal}`}</cod
           const curriedCode = `const ${cleanName}Curried = ${curriedHeader}\n  \`${bodyExpr}\`;\n${cleanName}Curried${curriedCalls};\n// => ${JSON.stringify(safeParams.map((p, i) => sampleArgs[i] ?? p).join(' | '))}`;
 
           return (
-            <div className="grid gap-3 md:grid-cols-2">
-              <pre className="overflow-x-auto rounded-sm border border-border bg-surface-subtle p-2.5 font-mono text-[11px] text-foreground">
-                <code>{normalCode}</code>
-              </pre>
-              <pre className="overflow-x-auto rounded-sm border border-accent/35 bg-accent/5 p-2.5 font-mono text-[11px] text-foreground">
-                <code>{curriedCode}</code>
-              </pre>
+            <div className="space-y-2.5">
+              {!isValidName || invalidParams.length > 0 ? (
+                <p className="rounded-sm border border-amber-500/40 bg-amber-500/10 px-2.5 py-1.5 text-[11px] text-amber-700 dark:text-amber-300">
+                  Identifier notice: Use valid JS identifier characters (letters, digits, `_`, `$`, never starting with a digit). Showing safe preview defaults for invalid entries.
+                </p>
+              ) : null}
+              <div className="grid gap-3 md:grid-cols-2">
+                <pre className="overflow-x-auto rounded-sm border border-border bg-surface-subtle p-2.5 font-mono text-[11px] text-foreground">
+                  <code>{normalCode}</code>
+                </pre>
+                <pre className="overflow-x-auto rounded-sm border border-accent/35 bg-accent/5 p-2.5 font-mono text-[11px] text-foreground">
+                  <code>{curriedCode}</code>
+                </pre>
+              </div>
             </div>
           );
         })()}

@@ -3,16 +3,20 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import {
+  deleteCodeSnippetAction,
   importProgressAction,
   recordChallengeAttemptAction,
   recordRealWorldAttemptAction,
   recordRevisionPassAction,
   resetProgressAction,
+  resolveMistakeEntryAction,
   revealHintAction,
+  saveCodeSnippetAction,
   toggleBookmarkAction,
   toggleNeedsRevisionAction,
   toggleRealWorldExtensionAction,
   toggleUnderstoodAction,
+  updateMistakeNoteAction,
   updatePreferencesAction,
   visitTopicAction,
 } from '@/app/actions/progress.actions';
@@ -76,6 +80,26 @@ export function LearningSyncBridge() {
       },
       updatePreferences: async (partial) => {
         const res = await updatePreferencesAction(partial);
+        if (res.ok) router.refresh();
+        return res;
+      },
+      saveCodeSnippet: async (params) => {
+        const res = await saveCodeSnippetAction(params);
+        if (res.ok) router.refresh();
+        return res;
+      },
+      deleteCodeSnippet: async (id) => {
+        const res = await deleteCodeSnippetAction({ id });
+        if (res.ok) router.refresh();
+        return res;
+      },
+      updateMistakeNote: async (id, note) => {
+        const res = await updateMistakeNoteAction({ id, note });
+        if (res.ok) router.refresh();
+        return res;
+      },
+      resolveMistakeEntry: async (id) => {
+        const res = await resolveMistakeEntryAction({ id });
         if (res.ok) router.refresh();
         return res;
       },

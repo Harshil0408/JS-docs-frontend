@@ -6,16 +6,49 @@ export const eventLoopQueuesBundle: TopicContentBundle = {
   guide: {
     sectionHeadings: {
       intro: 'How One Thread Keeps Apps Smooth Without Freezing',
-      internals: 'Inside Call Stack, Microtasks, and Macrotasks',
+      internals: 'ECMAScript Jobs (Microtasks) vs Host Web API Task Queues',
       fitTitle: 'Smart Habits With Async Scheduling',
       avoidTitle: 'Patterns That Freeze Screens or Starve Clicks',
     },
+    officialDefinition: {
+      definition:
+        'JavaScript executes synchronously on a single Call Stack; once that stack empties, the host **Event Loop** (WHATWG HTML / Node libuv) drains EVERY pending **ECMAScript Job** (Microtask Queue: Promise reactions and `queueMicrotask`) before advancing one **Host Task** (`setTimeout`, DOM click, I/O) and repainting the viewport.',
+      simpleExplanation:
+        'ECMAScript itself only runs synchronous frames plus Microtask Jobs; browsers and Node.js add Host Web APIs (`setTimeout`, `fetch`, DOM events) and the Event Loop scheduler so slow waiting happens in the background without freezing clicks or scrolling.',
+      specOrigin: 'host-comparison',
+      specNote:
+        'Microtask Jobs are specified by ECMAScript (Hosts drain the queue); timers (`setTimeout`), DOM events, and `fetch` come from browser WHATWG / Node Host APIs.',
+    },
+    keyTerms: [
+      {
+        term: 'ECMAScript Microtask Queue (Jobs)',
+        explanation:
+          'Populated by `queueMicrotask(fn)`, `.then()`/`.catch()`/`.finally()`, and `await` continuations. Drains to ZERO items after every stack completion before any browser timer or paint.',
+      },
+      {
+        term: 'Host Macrotask Queue & Web APIs',
+        explanation:
+          'Provided by browser/Node (`setTimeout`, user clicks, network I/O). Event Loop takes ONE task per turn, runs sync stack -> drains all microtasks -> repaints if scheduled.',
+      },
+    ],
+    basicSyntax: {
+      title: 'Sync Stack -> queueMicrotask (Microtask) -> setTimeout 0 (Host Task)',
+      code: `console.log("1: Sync");
+setTimeout(() => console.log("3: Host Timer"), 0);
+queueMicrotask(() => console.log("2: Microtask Job"));
+console.log("1b: Sync end");`,
+      output: '1: Sync\n1b: Sync end\n2: Microtask Job\n3: Host Timer',
+      parts: [
+        { token: 'queueMicrotask(...)', meaning: 'Queues directly into the VIP Microtask queue (no Promise syntax needed yet!).' },
+        { token: 'setTimeout(..., 0)', meaning: 'Hands off to Host Timer Web API; waits until ALL sync + microtasks drain.' },
+      ],
+    },
     problemSolved:
-      'JavaScript runs on a single thread—it only executes one task at a time. If fetching an API or waiting for a 2-second timer stopped that single thread, buttons would lock up and scrolling would freeze completely. The Event Loop exists so slow waiting happens in the background while JavaScript stays fast and responsive.',
+      'JavaScript runs on a single thread—it only executes one task at a time. If waiting on a 2-second timer or network reply froze that thread, buttons would lock up and scrolling would halt. Host Web APIs and the Event Loop exist so slow waiting happens outside the Call Stack while callbacks resume in strict priority order.',
     understanding: [
       'Synchronous code runs line by line on the **Call Stack** until it finishes. A slow `for` loop on the Call Stack blocks clicks and screen paints completely.',
-      'Asynchronous work—like timers (`setTimeout`), button clicks, and `fetch()` calls—hands the waiting part over to the browser’s background Web APIs so the Call Stack stays free.',
-      'When that waiting finishes, callbacks do NOT jump straight onto a busy Call Stack. Instead, they wait politely in queues until the Call Stack is empty. The **Event Loop** acts like a traffic controller moving waiting work onto the Call Stack in a strict priority order.',
+      'Asynchronous work—like timers (`setTimeout`), button clicks, and `fetch()` calls—hands the waiting part over to the **browser or Node host environment** so the Call Stack stays free.',
+      'When that waiting finishes, callbacks do NOT interrupt running code. They wait in prioritized queues until the Call Stack clears: first all **Microtask Jobs** (`queueMicrotask`, and later Promises/`await` covered in the next lessons), then one **Host Task** (`setTimeout`, DOM click) per turn.',
     ],
     howItWorks: [
       'Once the Call Stack becomes completely empty, the Event Loop checks TWO separate waiting lines:',
@@ -90,9 +123,9 @@ console.log("End");`,
     },
     realWorldUseCases: [
       {
-        title: 'Keeping React UI animations smooth during data work',
+        title: 'Keeping browser UI animations smooth at 60fps during data work',
         scenario:
-          'Processing 50,000 rows in one tight loop freezes the tab. Breaking heavy work into small chunks or running it in a Web Worker keeps the main thread free so clicks and spinners stay smooth.',
+          'Processing 50,000 rows in one tight loop freezes the tab. Breaking heavy work into small timer chunks or running it in a Web Worker keeps the main thread free so clicks and animations stay smooth.',
       },
       {
         title: 'Understanding why `setTimeout(..., 16)` can fire late',
@@ -143,9 +176,17 @@ console.log(ready); // Prints false!`,
           'Watch the Microtask Queue turn green and empty BEFORE the Macrotask Queue item moves onto the Call Stack.',
       },
     ],
+    documentationLinks: [
+      {
+        label: 'WHATWG HTML Spec / MDN: Microtasks & Event Loop',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/API/HTML_DOM_API/Microtask_guide',
+        source: 'MDN',
+        note: 'Exact queue ordering between ECMAScript Microtask Jobs and browser Task Queues.',
+      },
+    ],
     relatedTopicIds: [
       'week-2/callbacks-promises-async-await',
-      'week-2/promise-combinators',
+      'js-async/sync-vs-async-callbacks-hell',
       'week-1/call-stack',
     ],
   },

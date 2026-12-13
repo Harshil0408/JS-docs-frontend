@@ -167,10 +167,10 @@ export const shallowCopyQuestions: PracticeQuestion[] = [
     prompt:
       'A Kanban board stores 500 tasks across 5 columns. Moving task #12 marks one flag on it. Comparing `{ ...board, columns: board.columns.map(...) }` vs `structuredClone(board)` on every drag tick, why do state libraries prefer targeted shallow copies?',
     explanation:
-      'Targeted shallow copies reuse the 499 unchanged task objects by reference (`===`) while giving changed nodes fresh pointers, avoiding O(n) cloning overhead and letting `React.memo` skip re-rendering untouched items.',
-    hints: ['Think about both CPU cost across 500 items AND `prevItem === nextItem` memo checks.'],
+      'Targeted shallow copies reuse the 499 unchanged task objects by reference (`===`) while giving changed nodes fresh pointers, avoiding O(n) cloning overhead and letting reference-based memo caches skip untouched items.',
+    hints: ['Think about both CPU cost across 500 items AND `prevItem === nextItem` memo cache hits.'],
     options: [
-      'Targeted shallow copies avoid cloning 499 untouched items and keep their `===` references stable for `React.memo`',
+      'Targeted shallow copies avoid cloning 499 untouched items and keep their `===` references stable for fast memo checks',
       '`structuredClone` deletes numeric task IDs',
       'Targeted shallow copies freeze all arrays globally',
       'Drag events require reference equality on the root `board` object',

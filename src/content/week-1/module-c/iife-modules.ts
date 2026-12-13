@@ -10,6 +10,38 @@ export const iifeModulesBundle: TopicContentBundle = {
       fitTitle: 'Good Times to Use an IIFE',
       avoidTitle: 'When ES Modules Are Better',
     },
+    officialDefinition: {
+      definition:
+        'An **Immediately Invoked Function Expression (IIFE)** wraps a function inside an expression grouping (`(() => { ... })()` or `(function () { ... })()`) so JavaScript executes it immediately at declaration time with an isolated private scope.',
+      simpleExplanation:
+        'Historically used before native ES Modules (`import`/`export`) to hide internal helper state off global `window`; today still handy for instant isolated inline browser scripts (`<script>`) cleanly keeping temp variables private.',
+      specOrigin: 'ecmascript',
+    },
+    keyTerms: [
+      {
+        term: 'Function Expression Wrapper `(...)()`',
+        explanation:
+          'Grouping parentheses stop JavaScript from parsing `function` as a named declaration, letting trailing `()` execute it immediately.',
+      },
+      {
+        term: 'Module Pattern vs ES Modules',
+        explanation:
+          'Modern JS files using `export`/`import` already isolate top-level bindings automatically without needing IIFE wrappers.',
+      },
+    ],
+    basicSyntax: {
+      title: 'Modern Async & Inline Scope Isolation With an IIFE',
+      code: `const idGen = (() => {
+  let seq = 0; // strictly private!
+  return () => "ID-" + (++seq);
+})();
+console.log(idGen(), idGen()); // ID-1 ID-2`,
+      output: 'ID-1 ID-2',
+      parts: [
+        { token: '(() => { ... })()', meaning: 'Creates private `seq` once and executes immediately to return the generator function.' },
+        { token: 'let seq = 0', meaning: 'Inaccessible anywhere outside `idGen`.' },
+      ],
+    },
     problemSolved:
       'Before `import` and `export` existed in browsers, dropping two script files onto the same web page meant all top-level variables shared one giant global room—and overwrote each other. An IIFE was invented to give a block of code its own private scope right away.',
     understanding: [
@@ -84,14 +116,14 @@ console.log(mod.hit());`,
     },
     realWorldUseCases: [
       {
-        title: 'Inline `<script>` theme initialization in Next.js before hydration',
+        title: 'Inline `<script>` theme initialization before first paint',
         scenario:
-          'To prevent a dark-mode flash on page load, apps inject a tiny `<script>` inside `<head>` wrapped in an IIFE `(() => { const theme = localStorage.getItem(...); ... })()` so temporary variables never leak onto `window`.',
+          'To prevent a dark-mode flash before page load, HTML `<head>` scripts wrap setup in an IIFE `(() => { const theme = localStorage.getItem("theme"); ... })()` so temporary variables never pollute `window`.',
       },
       {
         title: 'One-off async initialization (`(async () => { ... })()`) in Node scripts',
         scenario:
-          'When running quick Node CLI scripts without top-level `await`, wrapping setup in an async IIFE runs immediately with clean local scope.',
+          'When running quick CommonJS or script blocks without top-level `await`, wrapping setup in an async IIFE runs immediately with clean local scope.',
       },
     ],
     commonMistakes: [
@@ -115,7 +147,7 @@ console.log(Store.total); // Still 0!`,
       'Use an IIFE when you need a quick inline script (like a small theme-loader script in HTML) that must stay private.',
     ],
     whenToAvoid: [
-      'In modern JS or Next.js projects, just use standard `import` / `export` files—every module file already keeps its variables private by default.',
+      'In modern ES module projects, just use standard `import` / `export` files—every module file already keeps its variables private by default.',
     ],
     thingsWorthRemembering: [
       'Parentheses `(function(){})()` tell JavaScript to run the function immediately instead of waiting for a name lookup.',
@@ -128,6 +160,14 @@ console.log(Store.total); // Still 0!`,
           'Click `CounterModule.increment()`, `Probe Private Vars`, and `External Overwrite: count = 999` side by side.',
         whatToWatch:
           'See how the global counter is corrupted instantly while the IIFE module keeps `privateCount` protected.',
+      },
+    ],
+    documentationLinks: [
+      {
+        label: 'MDN: IIFE Glossary',
+        url: 'https://developer.mozilla.org/en-US/docs/Glossary/IIFE',
+        source: 'MDN',
+        note: 'Classic expression syntax, module privacy history, and async IIFEs.',
       },
     ],
     relatedTopicIds: [

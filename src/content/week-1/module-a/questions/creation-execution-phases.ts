@@ -468,7 +468,8 @@ function applyTax(amount, extraRate = 0) {
     id: 'cep-q15',
     topicId: 'week-1/creation-execution-phases',
     type: 'code',
-    difficulty: 'beginner',
+    difficulty: 'intermediate',
+    skillTier: 'intermediate',
     conceptTag: 'phase-snapshot-model',
     learningObjective: 'Model Creation Phase binding defaults programmatically',
     prompt:

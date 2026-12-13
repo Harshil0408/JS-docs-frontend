@@ -462,7 +462,8 @@ function increment(amount) {
     id: 'lsc-q15',
     topicId: 'week-1/lexical-scope-chain',
     type: 'code',
-    difficulty: 'beginner',
+    difficulty: 'intermediate',
+    skillTier: 'intermediate',
     conceptTag: 'scope-chain-lookup-sim',
     learningObjective: 'Implement lexical scope chain lookup walking from innermost to outermost scope',
     prompt:

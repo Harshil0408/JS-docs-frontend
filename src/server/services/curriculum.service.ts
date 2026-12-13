@@ -5,13 +5,18 @@ import { getChallengeById } from '@/config/challenges';
 import {
   getAdjacentTopics,
   getAllTopics,
+  getModuleById,
   getModuleForTopic,
+  getPrerequisitesForTopic,
+  getStageForTopic,
   getTopicById,
+  getTopicBySlug,
   getTopicBySlugs,
   getTopicHref,
   getWeekBySlug,
   WEEKS,
 } from '@/config/curriculum';
+import { getSidebarLabelForTopic } from '@/config/curriculum/sidebar-labels';
 import { ALL_REAL_WORLD_PROJECTS, getRealWorldProjectsForTopic } from '@/content/projects';
 import type {
   PracticeQuestion,
@@ -39,12 +44,37 @@ export type {
 } from '@/types/nav';
 
 /**
- * Memoized per-request multi-week navigation tree containing ONLY lightweight serializable metadata.
- * Excludes all full topic prose, question banks, and challenge test suites.
+ * Strips server-protected challenge fields (`referenceSolution`, `solutionExplanation`,
+ * `complexityNote`, `hiddenTestCases`) before sending public payloads to the client.
+ */
+export function sanitizeChallengeForClient(
+  challenge: ChallengeDefinition
+): ChallengeDefinition {
+  const {
+    hiddenTestCases,
+    referenceSolution,
+    solutionExplanation: _solutionExplanation,
+    complexityNote: _complexityNote,
+    ...publicFields
+  } = challenge;
+  void _solutionExplanation;
+  void _complexityNote;
+
+  return {
+    ...publicFields,
+    hasReferenceSolution: Boolean(referenceSolution),
+    hiddenChecksCount: hiddenTestCases?.length ?? 0,
+  };
+}
+
+/**
+ * Memoized per-request navigation tree containing ONLY lightweight serializable metadata.
+ * Excludes full prose, question banks, hidden test suites, and challenge reference solutions.
  */
 export const getPublicSidebarNav = cache((): PublicSidebarNav => {
   const weeks: SidebarWeekNav[] = WEEKS.map((week) => ({
     id: week.id,
+    stageLabel: week.stageLabel,
     number: week.number,
     slug: week.slug,
     title: week.title,
@@ -54,15 +84,23 @@ export const getPublicSidebarNav = cache((): PublicSidebarNav => {
       code: mod.code,
       title: mod.title,
       description: mod.description,
-      topics: mod.topics.map((topic) => ({
-        id: topic.id,
-        slug: topic.slug,
-        weekSlug: topic.weekSlug,
-        title: topic.title,
-        href: getTopicHref(topic),
-        estimatedMinutes: topic.estimatedMinutes,
-        concepts: topic.concepts,
-      })),
+      status: mod.status ?? 'available',
+      topics: mod.topics
+        .filter((t) => t.publicationStatus !== 'planned')
+        .map((topic) => ({
+          id: topic.id,
+          slug: topic.slug,
+          weekSlug: topic.weekSlug,
+          title: topic.title,
+          sidebarLabel: getSidebarLabelForTopic(topic),
+          href: getTopicHref(topic),
+          estimatedMinutes: topic.estimatedMinutes,
+          concepts: topic.concepts,
+          difficulty: topic.difficulty,
+          skillTier: topic.skillTier,
+          labKind: topic.labKind ?? null,
+          hasChallenges: topic.challengeIds.length > 0,
+        })),
     })),
   }));
 
@@ -78,7 +116,7 @@ export const getPublicSidebarNav = cache((): PublicSidebarNav => {
 });
 
 /**
- * Memoized lookup used by both `generateMetadata` and `TopicPage` in the same request.
+ * Memoized lookup shared between `generateMetadata` and `TopicPage`.
  */
 export const getCachedTopicBySlugs = cache(
   (weekSlug: string, topicSlug: string): TopicDefinition | undefined => {
@@ -86,15 +124,53 @@ export const getCachedTopicBySlugs = cache(
   }
 );
 
+export const getCachedTopicBySlug = cache(
+  (topicSlug: string): TopicDefinition | undefined => {
+    return getTopicBySlug(topicSlug);
+  }
+);
+
+export function getTopicLastModified(topicId: string): string {
+  if (topicId === 'week-1/closures-lexical-env') {
+    return '2026-12-13';
+  }
+  if (topicId.startsWith('js-flow/')) {
+    return '2026-12-10';
+  }
+  return '2026-12-07';
+}
+
+export const getCachedModuleById = cache((moduleId: string) => {
+  return getModuleById(moduleId);
+});
+
+export const getPublicTopicPagePayloadBySlug = cache(
+  (topicSlug: string): PublicTopicPagePayload | null => {
+    const topic = getCachedTopicBySlug(topicSlug);
+    if (!topic) return null;
+    return getPublicTopicPagePayload(topic.weekSlug, topic.slug);
+  }
+);
+
+function mapTopicLink(t: TopicDefinition): ResolvedRelatedTopic {
+  return {
+    id: t.id,
+    slug: t.slug,
+    title: t.title,
+    href: getTopicHref(t),
+  };
+}
+
 /**
- * Returns complete public educational data for a topic WITHOUT leaking Practice question answer keys.
+ * Returns complete public educational data for a topic WITHOUT exposing
+ * practice answer keys, hidden challenge checks, or challenge solutions upfront.
  */
 export const getPublicTopicPagePayload = cache(
   (weekSlug: string, topicSlug: string): PublicTopicPagePayload | null => {
     const topic = getCachedTopicBySlugs(weekSlug, topicSlug);
     if (!topic) return null;
 
-    const week = getWeekBySlug(topic.weekSlug);
+    const stage = getStageForTopic(topic.id) ?? getWeekBySlug(topic.weekSlug);
     const mod = getModuleForTopic(topic.id);
     const bundle = getTopicContentBundle(topic.id);
     if (!bundle) return null;
@@ -104,16 +180,15 @@ export const getPublicTopicPagePayload = cache(
     const relatedTopics: ResolvedRelatedTopic[] = bundle.guide.relatedTopicIds
       .map((id) => getTopicById(id))
       .filter((t): t is TopicDefinition => Boolean(t))
-      .map((t) => ({
-        id: t.id,
-        slug: t.slug,
-        title: t.title,
-        href: getTopicHref(t),
-      }));
+      .map(mapTopicLink);
+
+    const prerequisiteTopics: ResolvedRelatedTopic[] =
+      getPrerequisitesForTopic(topic.id).map(mapTopicLink);
 
     const challenges = topic.challengeIds
       .map((id) => getChallengeById(id))
-      .filter((c): c is ChallengeDefinition => Boolean(c));
+      .filter((c): c is ChallengeDefinition => Boolean(c))
+      .map(sanitizeChallengeForClient);
 
     const connectedProjects = getRealWorldProjectsForTopic(topic.id).map(
       (p) => ({
@@ -126,28 +201,17 @@ export const getPublicTopicPagePayload = cache(
 
     return {
       topic,
-      weekNumber: week?.number ?? 1,
-      weekTitle: week?.title ?? 'Frontend Mastery Lab',
+      stageLabel: stage?.stageLabel,
+      weekNumber: stage?.number ?? 1,
+      weekTitle: stage?.title ?? 'Frontend Mastery Lab',
       moduleCode: mod?.code ?? '',
       moduleTitle: mod?.title ?? '',
+      specOrigin: topic.specOrigin ?? bundle.guide.officialDefinition?.specOrigin,
       guide: bundle.guide,
       relatedTopics,
-      previousTopic: previous
-        ? {
-            id: previous.id,
-            slug: previous.slug,
-            title: previous.title,
-            href: getTopicHref(previous),
-          }
-        : null,
-      nextTopic: next
-        ? {
-            id: next.id,
-            slug: next.slug,
-            title: next.title,
-            href: getTopicHref(next),
-          }
-        : null,
+      prerequisiteTopics,
+      previousTopic: previous ? mapTopicLink(previous) : null,
+      nextTopic: next ? mapTopicLink(next) : null,
       challenges,
       connectedProjects,
       practiceBankMeta: {
@@ -164,8 +228,7 @@ export const getPublicTopicPagePayload = cache(
 );
 
 /**
- * Server-only access to full question bank (contains answer keys and explanations).
- * Never pass the raw output directly into Client Components.
+ * Server-only access to full question bank (contains answer keys and solutions).
  */
 export const getServerTopicContentBundle = cache(
   (topicId: string): TopicContentBundle | undefined => {

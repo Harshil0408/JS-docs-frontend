@@ -10,6 +10,37 @@ export const promiseCombinatorsBundle: TopicContentBundle = {
       fitTitle: 'How to Pick the Right Combinator Fast',
       avoidTitle: 'Hidden Edge Cases to Watch Out For',
     },
+    officialDefinition: {
+      definition:
+        'ECMAScript static Promise combinators aggregate iterable Promises into a single aggregate Promise: `Promise.all` (all fulfill or fail fast), `Promise.allSettled` (reports every `{ status, value|reason }`), `Promise.race` (first settled wins), and `Promise.any` (first fulfilled wins, or `AggregateError` if all reject).',
+      simpleExplanation:
+        'Kick off independent async jobs concurrently and pick the exact settlement policy your app needs—all required, best-effort partial loading, fastest deadline, or fastest healthy fallback mirror.',
+      specOrigin: 'ecmascript',
+    },
+    keyTerms: [
+      {
+        term: '`Promise.all` vs `Promise.allSettled`',
+        explanation:
+          'Both preserve exact input array order regardless of completion speed; `all` fails fast on 1 error, whereas `allSettled` never rejects and reports every outcome.',
+      },
+      {
+        term: '`Promise.race` vs `Promise.any` (plus `[]` Edge!)',
+        explanation:
+          '`race` finishes on first settlement (even a rejection!); `any` skips errors waiting for first success (`Promise.race([])` hangs pending forever!).',
+      },
+    ],
+    basicSyntax: {
+      title: 'Parallel Batching With Promise.allSettled & Order Preservation',
+      code: `Promise.allSettled([
+  Promise.resolve("profile"),
+  Promise.reject(new Error("alerts offline")),
+]).then((rows) => console.log(rows.map((r) => r.status)));`,
+      output: '[ "fulfilled", "rejected" ]',
+      parts: [
+        { token: 'Promise.allSettled([...])', meaning: 'Waits cleanly for both items without letting one failure crash the other.' },
+        { token: 'r.status', meaning: 'Discriminated `"fulfilled"` (reads `.value`) vs `"rejected"` (reads `.reason`).' },
+      ],
+    },
     problemSolved:
       'Suppose a page needs to load user details, notifications, and settings at the same time. Waiting one after another wastes time, yet picking the wrong group helper can either crash the entire page when one optional card fails or lose track of partial results. JavaScript provides four combinators so you can match exact business rules.',
     understanding: [
@@ -86,9 +117,9 @@ Promise.any        ──▶ 1st fulfilled wins (fails only if ALL reject)`,
     },
     realWorldUseCases: [
       {
-        title: 'Parallel data loading in React Server Components or Route Handlers',
+        title: 'Parallel data loading in dashboards & route loaders',
         scenario:
-          'When rendering a page needing `[profile, notifications]` that do not depend on each other, `await Promise.all([getProfile(), getAlerts()])` cuts total wait time roughly in half.',
+          'When rendering a view needing `[profile, notifications]` that do not depend on each other, `await Promise.all([getProfile(), getAlerts()])` cuts total wait time roughly in half.',
       },
       {
         title: 'Adding a timeout deadline to an older non-cancellable Promise',
@@ -135,6 +166,14 @@ await Promise.race([mirrorA(), mirrorB()]);`,
           'Toggle Task B between `Will Reject` and `Will Fulfill`, then compare `Promise.all`, `allSettled`, `race`, and `any`.',
         whatToWatch:
           'Watch `Promise.race` vs `Promise.any` when Task A (100ms) is set to `Will Reject` and Task B (200ms) is `Will Fulfill`.',
+      },
+    ],
+    documentationLinks: [
+      {
+        label: 'MDN: Promise Combinators (`all`, `allSettled`, `race`, `any`)',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise#promise_concurrency',
+        source: 'MDN',
+        note: 'Detailed behavior, input ordering, and empty iterable edge cases.',
       },
     ],
     relatedTopicIds: [

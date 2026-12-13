@@ -10,6 +10,36 @@ export const shallowCopyBundle: TopicContentBundle = {
       fitTitle: 'Best Places for Shallow Copies',
       avoidTitle: 'When Shallow Copying Is Not Enough',
     },
+    officialDefinition: {
+      definition:
+        'A **shallow copy** (`{ ...obj }`, `Object.assign({}, obj)`, `[...arr]`, `arr.slice()`) allocates a fresh outer container and duplicates ONLY direct top-level properties; nested object or array values continue referencing the exact same Heap instances as the source.',
+      simpleExplanation:
+        'Shallow spread lets you swap top-level properties safely (`{ ...user, name: "Ava" }`) without editing the original object, yet any nested objects (`user.address`) remain shared unless explicitly spread layer-by-layer.',
+      specOrigin: 'ecmascript',
+    },
+    keyTerms: [
+      {
+        term: 'Top-Level Isolation',
+        explanation:
+          '`copy.name = "Ava"` changes only the newly allocated outer box—`original.name` stays intact.',
+      },
+      {
+        term: 'Shared Nested Pointers',
+        explanation:
+          '`copy.address === original.address` remains `true` after spread `{ ...original }`, so modifying `copy.address.city` leaks into `original`.',
+      },
+    ],
+    basicSyntax: {
+      title: 'One-Level Object Spread vs Layered Nested Copy',
+      code: `const original = { name: "John", address: { city: "Surat" } };
+const layered = { ...original, address: { ...original.address, city: "Pune" } };
+console.log(original.address.city, layered.address.city);`,
+      output: 'Surat Pune',
+      parts: [
+        { token: '...original', meaning: 'Copies outer keys (`name`, `address` reference).' },
+        { token: 'address: { ...original.address }', meaning: 'Clones the modified nested level too so `original` stays isolated.' },
+      ],
+    },
     problemSolved:
       'You often want to change one property on an object or add an item to an array without changing the original data. Spread (`{ ...obj }`, `[...arr]`) solves this cleanly for top-level fields, while leaving nested objects shared if you do not watch out.',
     understanding: [
@@ -99,9 +129,9 @@ b: @obj_3 { count: 2, meta: @obj_1 } ──┘`,
     },
     realWorldUseCases: [
       {
-        title: 'Immutable form & state updates in React (`setForm`)',
+        title: 'Immutable form & UI state updates (`updateForm`)',
         scenario:
-          'Updating `form.billing.zip` requires spreading both `form` and `form.billing`, whereas flat fields like `form.email` only need one spread `{ ...form, email }`.',
+          'Updating `form.billing.zip` immutably requires spreading both `form` and `form.billing`, whereas flat fields like `form.email` only need one spread `{ ...form, email }`.',
       },
       {
         title: 'Merging default options in reusable functions',
@@ -130,7 +160,7 @@ next[0].done = true; // Mutates tasks[0] too!`,
       },
     ],
     whenToUse: [
-      'Use spread (`{ ...obj }`, `[...arr]`) for quick flat edits and layered updates in React state (`{ ...state, user: { ...state.user, name: "Ava" } }`).',
+      'Use spread (`{ ...obj }`, `[...arr]`) for quick flat edits and layered updates in app state (`{ ...state, user: { ...state.user, name: "Ava" } }`).',
     ],
     whenToAvoid: [
       'Avoid plain one-level shallow copies when another part of your code will mutate deeply nested properties—use `structuredClone()` or copy each changed nested layer.',
@@ -138,7 +168,7 @@ next[0].done = true; // Mutates tasks[0] too!`,
     thingsWorthRemembering: [
       'Spread syntax and `Object.assign({}, src)` copy only ONE level deep.',
       'Any nested object or array inside stays shared between original and copy.',
-      'For safe nested updates in React, copy every parent level along the path you change.',
+      'For safe nested updates in application state, copy every parent level along the path you change.',
     ],
     furtherExperimentation: [
       {
@@ -147,6 +177,14 @@ next[0].done = true; // Mutates tasks[0] too!`,
           'Run `3. Shallow Copy with Spread` and `4. Shallow Copy with Object.assign()` in the Memory Visualizer.',
         whatToWatch:
           'Notice top-level boxes are separate (`1 ref` each), while the nested `address`/`flags` box displays `Shared (2 refs)`.',
+      },
+    ],
+    documentationLinks: [
+      {
+        label: 'MDN: Shallow Copy Glossary & Spread Syntax',
+        url: 'https://developer.mozilla.org/en-US/docs/Glossary/Shallow_copy',
+        source: 'MDN',
+        note: 'Exact structural difference between 1-level shallow copies and deep copies.',
       },
     ],
     relatedTopicIds: [

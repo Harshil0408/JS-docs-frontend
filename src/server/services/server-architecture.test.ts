@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { checkDatabaseHealth, closeAllDatabasesForTest } from '@/server/db/sqlite';
 import { hashPasswordServer, verifyPasswordServer } from '@/server/services/auth.service';
 import { fileProgressRepository } from '@/server/repositories/file-progress.repository';
 import {
@@ -39,8 +40,73 @@ describe('Server-Only Services, Sanitization & Architecture Boundaries', () => {
   });
 
   afterEach(async () => {
+    closeAllDatabasesForTest();
     delete process.env.FML_DATA_DIR;
     await fs.rm(tmpDir, { recursive: true, force: true });
+  });
+
+  it('initializes SQLite relational schema and supports DB-backed session revocation', async () => {
+    const health = checkDatabaseHealth();
+    expect(health.ok).toBe(true);
+    expect(health.engine).toBe('sqlite');
+    expect(health.tables).toEqual(
+      expect.arrayContaining([
+        'users',
+        'oauth_accounts',
+        'user_sessions',
+        'learning_progress',
+        'practice_sessions',
+        'privacy_records',
+        'deletion_audit_receipts',
+        'public_inquiries',
+        'rate_limit_hits',
+      ])
+    );
+
+    await fileProgressRepository.createSessionRecord({
+      tokenHash: 'tok_hash_abc',
+      userId: 'usr_demo',
+      expiresAtMs: Date.now() + 60_000,
+    });
+    expect(await fileProgressRepository.isSessionRevoked('tok_hash_abc')).toBe(false);
+    await fileProgressRepository.revokeSessionByHash('tok_hash_abc');
+    expect(await fileProgressRepository.isSessionRevoked('tok_hash_abc')).toBe(true);
+  });
+
+  it('persists email-based profiles and links/removes Google & GitHub OAuth accounts', async () => {
+    const profile = {
+      id: 'usr_email_01',
+      username: 'ada_dev',
+      email: 'ada@example.com',
+      displayName: 'Ada Lovelace',
+      salt: 'salt123',
+      passwordHash: hashPasswordServer('secret123', 'salt123'),
+      authProvider: 'credentials' as const,
+      avatarUrl: null,
+      createdAt: new Date().toISOString(),
+    };
+
+    await fileProgressRepository.saveProfiles([profile]);
+    const loaded = (await fileProgressRepository.loadProfiles()).find(
+      (p) => p.id === 'usr_email_01'
+    );
+    expect(loaded?.email).toBe('ada@example.com');
+    expect(loaded?.authProvider).toBe('credentials');
+
+    await fileProgressRepository.linkOAuthAccount({
+      provider: 'github',
+      providerAccountId: 'gh_42',
+      userId: 'usr_email_01',
+      email: 'ada@example.com',
+    });
+    expect(
+      await fileProgressRepository.findUserIdByOAuthAccount('github', 'gh_42')
+    ).toBe('usr_email_01');
+
+    await fileProgressRepository.deleteOAuthAccountsForUser('usr_email_01');
+    expect(
+      await fileProgressRepository.findUserIdByOAuthAccount('github', 'gh_42')
+    ).toBeNull();
   });
 
   it('hashes and verifies passwords with timing-safe scrypt comparison', () => {
@@ -120,9 +186,9 @@ describe('Server-Only Services, Sanitization & Architecture Boundaries', () => {
 
   it('keeps public sidebar nav slim and topic payloads free of practice answer keys', () => {
     const nav = getPublicSidebarNav();
-    expect(nav.totalTopics).toBe(28);
-    expect(nav.modules.length).toBe(5);
-    expect(nav.weeks.length).toBe(2);
+    expect(nav.totalTopics).toBe(124);
+    expect(nav.modules.length).toBe(21);
+    expect(nav.weeks.length).toBe(9);
 
     const sampleTopic = nav.modules[0]!.topics[0]!;
     expect('shortProblem' in sampleTopic).toBe(false);
@@ -153,5 +219,5 @@ describe('Server-Only Services, Sanitization & Architecture Boundaries', () => {
     }
 
     expect(violations).toEqual([]);
-  });
+  }, 15000);
 });

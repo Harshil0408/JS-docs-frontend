@@ -12,11 +12,11 @@ type WorkspaceTabValue = 'guide' | 'lab' | 'practice' | 'challenges';
 interface TopicTabsWorkspaceProps {
   topicId: string;
   topicTitle: string;
-  labKind: LabKind;
+  labKind?: LabKind | null;
   guideSlot: ReactNode;
-  labSlot: ReactNode;
-  practiceSlot: ReactNode;
-  challengesSlot: ReactNode;
+  labSlot?: ReactNode;
+  practiceSlot?: ReactNode;
+  challengesSlot?: ReactNode;
 }
 
 export function TopicTabsWorkspace({
@@ -40,6 +40,10 @@ export function TopicTabsWorkspace({
     visitTopic(topicId);
   }, [hydrated, topicId, visitTopic]);
 
+  const hasLab = Boolean(labKind && labSlot);
+  const hasPractice = Boolean(practiceSlot);
+  const hasChallenges = Boolean(challengesSlot);
+
   useEffect(() => {
     setTelemetry({
       topicId,
@@ -56,26 +60,29 @@ export function TopicTabsWorkspace({
       callStackDepth: 1,
       heapObjectCount: 0,
       reachableHeapCount: 0,
-      statusNote: `Interactive lab engine ready for ${topicTitle}.`,
+      statusNote: hasLab
+        ? `Interactive lab engine ready for ${topicTitle}.`
+        : `Concept guide ready for ${topicTitle}.`,
     });
     return () => setTelemetry(null);
-  }, [labKind, setTelemetry, topicId, topicTitle]);
+  }, [hasLab, labKind, setTelemetry, topicId, topicTitle]);
 
   useEffect(() => {
     const onSwitchTab = (event: Event) => {
       const detail = (event as CustomEvent<string>).detail;
-      if (
-        detail === 'guide' ||
-        detail === 'lab' ||
-        detail === 'practice' ||
-        detail === 'challenges'
-      ) {
-        setActiveTab(detail);
+      if (detail === 'guide') {
+        setActiveTab('guide');
+      } else if (detail === 'lab' && hasLab) {
+        setActiveTab('lab');
+      } else if (detail === 'practice' && hasPractice) {
+        setActiveTab('practice');
+      } else if (detail === 'challenges' && hasChallenges) {
+        setActiveTab('challenges');
       }
     };
     window.addEventListener('fml:switch-topic-tab', onSwitchTab);
     return () => window.removeEventListener('fml:switch-topic-tab', onSwitchTab);
-  }, []);
+  }, [hasChallenges, hasLab, hasPractice]);
 
   return (
     <Tabs
@@ -87,35 +94,47 @@ export function TopicTabsWorkspace({
           <BookOpen className="h-3.5 w-3.5" />
           <span>Concept Guide</span>
         </TabsTrigger>
-        <TabsTrigger value="lab" className="gap-1.5">
-          <Cpu className="h-3.5 w-3.5" />
-          <span>Interactive Lab</span>
-        </TabsTrigger>
-        <TabsTrigger value="practice" className="gap-1.5">
-          <Sparkles className="h-3.5 w-3.5" />
-          <span>Practice (5Q)</span>
-        </TabsTrigger>
-        <TabsTrigger value="challenges" className="gap-1.5">
-          <FlaskConical className="h-3.5 w-3.5" />
-          <span>Challenges</span>
-        </TabsTrigger>
+        {hasLab ? (
+          <TabsTrigger value="lab" className="gap-1.5">
+            <Cpu className="h-3.5 w-3.5" />
+            <span>Interactive Lab</span>
+          </TabsTrigger>
+        ) : null}
+        {hasPractice ? (
+          <TabsTrigger value="practice" className="gap-1.5">
+            <Sparkles className="h-3.5 w-3.5" />
+            <span>Practice (5Q)</span>
+          </TabsTrigger>
+        ) : null}
+        {hasChallenges ? (
+          <TabsTrigger value="challenges" className="gap-1.5">
+            <FlaskConical className="h-3.5 w-3.5" />
+            <span>Challenges</span>
+          </TabsTrigger>
+        ) : null}
       </TabsList>
 
       <TabsContent value="guide" className="mt-4">
         {guideSlot}
       </TabsContent>
 
-      <TabsContent value="lab" className="mt-4">
-        {labSlot}
-      </TabsContent>
+      {hasLab ? (
+        <TabsContent value="lab" className="mt-4">
+          {labSlot}
+        </TabsContent>
+      ) : null}
 
-      <TabsContent value="practice" className="mt-4">
-        {practiceSlot}
-      </TabsContent>
+      {hasPractice ? (
+        <TabsContent value="practice" className="mt-4">
+          {practiceSlot}
+        </TabsContent>
+      ) : null}
 
-      <TabsContent value="challenges" className="mt-4">
-        {challengesSlot}
-      </TabsContent>
+      {hasChallenges ? (
+        <TabsContent value="challenges" className="mt-4">
+          {challengesSlot}
+        </TabsContent>
+      ) : null}
     </Tabs>
   );
 }

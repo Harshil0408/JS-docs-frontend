@@ -10,6 +10,36 @@ export const varLetConstBundle: TopicContentBundle = {
       fitTitle: 'Choosing Between const and let',
       avoidTitle: 'Why You Should Skip var',
     },
+    officialDefinition: {
+      definition:
+        '`let` and `const` create block-scoped lexical bindings (confined to `{}` blocks and individual `for`-loop iterations), whereas legacy `var` creates function-scoped bindings shared across the entire enclosing function or global context.',
+      simpleExplanation:
+        'Here we bring together `let`, `const`, and `var` side by side inside loops and nested blocks—where their real runtime scoping differences produce visible bugs or clean isolation.',
+      specOrigin: 'ecmascript',
+    },
+    keyTerms: [
+      {
+        term: 'Per-Iteration Loop Binding',
+        explanation:
+          'When `for (let i = 0; ...)` runs, ECMAScript creates a fresh block Lexical Environment for EACH turn of the loop so callbacks remember their own turn.',
+      },
+      {
+        term: 'Shared Binding Rebinding',
+        explanation:
+          'With `for (var i = 0; ...)`, every loop turn overwrites ONE shared `i` variable—causing delayed callbacks to read the final end value (`3`).',
+      },
+    ],
+    basicSyntax: {
+      title: 'Block Scope & Loop Comparison Syntax',
+      code: `for (let i = 0; i < 3; i = i + 1) {
+  // Each turn receives its own fresh \`i\` binding!
+}
+// console.log(i); // ReferenceError outside loop!`,
+      parts: [
+        { token: 'let i = 0', meaning: 'Visible ONLY inside the `for` loop head and body.' },
+        { token: 'const obj = {}', meaning: 'Locks the binding arrow, while properties inside `obj` remain editable.' },
+      ],
+    },
     problemSolved:
       'In early JavaScript, `var` ignored `{}` blocks like `if` statements and `for` loops. A variable inside a tiny `if` check could leak out and overwrite an important variable elsewhere. `let` and `const` were added to lock variables safely inside blocks and stop accidental reassignments.',
     understanding: [
@@ -108,9 +138,16 @@ if (true) {
   var count = 10; // Overwrites the outer count!
 }
 console.log(count); // 10`,
+        errorMessage: 'Silent overwrite: outer count silently changed from 5 to 10 without any warning!',
         explanation:
           'Unlike `let`, `var` allows silent redeclaration in the same function/global scope.',
         fix: 'Use `let` or `const` everywhere so accidental redeclarations fail immediately as syntax errors.',
+        fixedCode: `const count = 5;
+if (true) {
+  const innerCount = 10; // Isolated inside if-block!
+}
+console.log(count); // 5`,
+        whyFixWorks: 'Block scoping (`let`/`const`) isolates `innerCount` cleanly inside `{}` without overwriting the outer binding.',
       },
     ],
     whenToUse: [
@@ -133,6 +170,20 @@ console.log(count); // 10`,
           'Run the `var vs let Block Scope & Loop Closures` preset and watch how `Loop Iter` environments differ from Global `i`.',
         whatToWatch:
           'See `varFns` return `3, 3, 3` while `letFns` return `0, 1, 2`.',
+      },
+    ],
+    documentationLinks: [
+      {
+        label: 'MDN: Grammar & Types — Variable Scope',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Grammar_and_types#variable_scope',
+        source: 'MDN',
+        note: 'Detailed comparison of global, function, and block scope rules.',
+      },
+      {
+        label: 'MDN: Statements — `let` & `const`',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/let',
+        source: 'MDN',
+        note: 'Explains loop per-iteration binding behavior cleanly.',
       },
     ],
     relatedTopicIds: [

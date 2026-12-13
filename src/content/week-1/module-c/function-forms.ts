@@ -10,6 +10,38 @@ export const functionFormsBundle: TopicContentBundle = {
       fitTitle: 'Picking the Cleanest Style',
       avoidTitle: 'Where Arrow Functions Break Expectations',
     },
+    officialDefinition: {
+      definition:
+        'JavaScript supports three primary function definitions: hoisted `function` declarations (`function fn() {}`), assigned function expressions (`const fn = function() {}`), and ES2015 arrow functions (`const fn = () => ...`) that lack their own `this`, `arguments`, and constructor (`new`) binding.',
+      simpleExplanation:
+        'Function declarations hoist cleanly across their scope; expressions and arrows behave like normal variable values (ready only after execution reaches their line), and arrows borrow outer `this` automatically for callbacks.',
+      specOrigin: 'ecmascript',
+    },
+    keyTerms: [
+      {
+        term: 'Function Declaration vs Expression',
+        explanation:
+          'Declarations initialize completely before code runs (`hoisted`); expressions follow the `var` (`undefined`) or `let`/`const` (TDZ) rules of the binding holding them.',
+      },
+      {
+        term: 'Lexical `this` in Arrow Functions',
+        explanation:
+          'Arrow functions never create their own `this` — calling an arrow method directly as `obj.inc()` reads outer scope `this`, whereas callbacks `arr.map(() => this.factor)` keep enclosing method `this`!',
+      },
+    ],
+    basicSyntax: {
+      title: 'Three Forms Side by Side',
+      code: `function add(a, b) { return a + b; }          // Declaration (hoisted)
+const mul = function (a, b) { return a * b; }; // Function Expression
+const sq = (x) => x * x;                       // Arrow (implicit return)
+const makeItem = (id) => ({ id, ok: true });   // Parenthesized object return!`,
+      output: 'All three create callable Function objects on the Heap',
+      parts: [
+        { token: 'function add(a, b)', meaning: 'Hoisted declaration callable even before its line.' },
+        { token: 'const mul = function', meaning: 'Assigned value respecting `const` Temporal Dead Zone.' },
+        { token: '=> ({ id, ok: true })', meaning: 'Parentheses distinguish object literal return from `{ ... }` code block!' },
+      ],
+    },
     problemSolved:
       'JavaScript lets you create functions with `function` keywords, saved expressions, or short arrow syntax (`=>`). Knowing why each one exists helps you avoid early-call crashes and keeps `this` working properly inside objects and callbacks.',
     understanding: [
@@ -132,8 +164,8 @@ console.log(makeUser("Asha")); // undefined!`,
       },
     ],
     whenToUse: [
-      'Use `function` declarations for main React components, route handlers, and top-level helpers.',
-      'Use arrow functions for callbacks inside `.map()`, `.filter()`, timers, and event handlers.',
+      'Use `function` declarations for top-level reusable utilities, route handlers, and exported module helpers.',
+      'Use arrow functions for callbacks inside `.map()`, `.filter()`, timers, and DOM event listeners.',
     ],
     whenToAvoid: [
       'Avoid arrow functions as methods on objects that read `this`, or when using `new` to construct instances.',
@@ -150,6 +182,14 @@ console.log(makeUser("Asha")); // undefined!`,
           'Run `Declarations vs Expressions vs Arrows` and try changing `const arrowExpr` to `var arrowExpr`.',
         whatToWatch:
           'Watch the error change from `ReferenceError` (TDZ) to `TypeError: arrowExpr is not a function`.',
+      },
+    ],
+    documentationLinks: [
+      {
+        label: 'MDN: Arrow Function Expressions & Declarations',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Arrow_functions',
+        source: 'MDN',
+        note: 'Lexical this semantics, hoisting contrasts, and concise object returns.',
       },
     ],
     relatedTopicIds: [

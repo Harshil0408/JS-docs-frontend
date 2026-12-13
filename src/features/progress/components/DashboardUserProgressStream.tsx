@@ -3,8 +3,8 @@ import {
   ArrowRight,
   Bookmark,
   CheckCircle2,
+  Code2,
   Compass,
-  Flame,
   Hammer,
   Play,
   RefreshCw,
@@ -98,22 +98,21 @@ export async function DashboardUserProgressStream() {
           </p>
         </div>
 
-        <div className="rounded-md border border-border bg-surface p-3.5 space-y-1">
+        <Link
+          href="/playground"
+          className="rounded-md border border-border bg-surface p-3.5 space-y-1 transition-colors hover:border-accent/50"
+        >
           <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>Active Streak</span>
-            <Flame className="h-3.5 w-3.5 text-amber-500" />
+            <span>JS Playground</span>
+            <Code2 className="h-3.5 w-3.5 text-accent" />
           </div>
-          <p className="text-xl font-semibold text-foreground">
-            {summary.currentStreak}{' '}
-            <span className="text-xs font-normal text-muted-foreground">
-              {summary.currentStreak === 1 ? 'day' : 'days'}
-            </span>
+          <p className="text-base font-semibold text-foreground">
+            Sandbox &amp; Snippets
           </p>
           <p className="text-[11px] text-muted-foreground">
-            Longest streak: {summary.longestStreak}{' '}
-            {summary.longestStreak === 1 ? 'day' : 'days'}
+            Open isolated worker sandbox &amp; saved code
           </p>
-        </div>
+        </Link>
 
         <div className="rounded-md border border-border bg-surface p-3.5 space-y-1">
           <div className="flex items-center justify-between text-xs text-muted-foreground">

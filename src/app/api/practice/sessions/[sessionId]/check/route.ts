@@ -6,6 +6,8 @@ import { checkServerPracticeAnswer } from '@/server/services/practice.service';
 const CheckAnswerBodySchema = z.object({
   questionId: z.string().min(1).max(120),
   selectedOptionIndex: z.number().int().min(0).max(3).optional(),
+  blankAnswers: z.record(z.string(), z.string().max(200)).optional(),
+  orderedIndices: z.array(z.number().int().min(0).max(20)).max(20).optional(),
   userCode: z.string().max(60000).optional(),
   workerPassed: z.boolean().optional(),
 });
@@ -31,6 +33,8 @@ export async function POST(
       sessionId,
       questionId: parsed.data.questionId,
       selectedOptionIndex: parsed.data.selectedOptionIndex,
+      blankAnswers: parsed.data.blankAnswers,
+      orderedIndices: parsed.data.orderedIndices,
       userCode: parsed.data.userCode,
       workerPassed: parsed.data.workerPassed,
     });

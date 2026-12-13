@@ -10,6 +10,44 @@ export const constructorsClassesStaticBundle: TopicContentBundle = {
       fitTitle: 'Best Uses for Classes and Inheritance',
       avoidTitle: 'When Simple Functions or Plain Objects Win',
     },
+    officialDefinition: {
+      definition:
+        'ES2015 `class` syntax defines constructor blueprints on top of JavaScript’s prototype system: per-instance state is initialized in `constructor()` (or public/private `#field` class fields), shared methods attach to `ClassName.prototype`, `extends`/`super()` chain subclass prototypes cleanly, and `static` members attach directly onto the constructor function.',
+      simpleExplanation:
+        '`class` doesn’t introduce classic memory-copying classes from Java/C++—it is clean, strict-mode syntax over constructor functions + prototypes, complete with private `#fields` and `super()`.',
+      specOrigin: 'ecmascript',
+    },
+    keyTerms: [
+      {
+        term: '4 Steps of `new`',
+        explanation:
+          'Creates `{}` -> links `[[Prototype]]` to `Ctor.prototype` -> runs `Ctor` with `this` -> returns new object (unless constructor explicitly returns another non-null object).',
+      },
+      {
+        term: 'Private `#fields` & `static` Helpers',
+        explanation:
+          'Prefixing `#balance` enforces runtime engine privacy outside the class body; marking `static fromJson()` puts helpers directly on the Class constructor rather than instances.',
+      },
+    ],
+    basicSyntax: {
+      title: 'Class Fields, Private `#`, Prototype Methods & `static`',
+      code: `class Wallet {
+  #cents = 0; // true runtime private field!
+  constructor(owner, initialCents = 0) {
+    this.owner = owner;
+    this.#cents = initialCents;
+  }
+  get balance() { return this.#cents / 100; }
+  static isWallet(v) { return v instanceof Wallet; }
+}
+const w = new Wallet("Ira", 250);
+console.log(w.balance, Wallet.isWallet(w));`,
+      output: '2.5 true',
+      parts: [
+        { token: '#cents = 0', meaning: 'Private class field inaccessible outside `Wallet` (`w.#cents` is SyntaxError).' },
+        { token: 'static isWallet(v)', meaning: 'Called on `Wallet.isWallet(w)`, NOT on instance `w`.' },
+      ],
+    },
     problemSolved:
       'Setting up many similar objects (users, game enemies, UI widgets) with `Object.create()` by hand gets repetitive quickly. You also end up with missing fields when someone forgets a key. Constructor functions and ES6 classes exist to give you one clean blueprint that builds fields and connects shared methods automatically.',
     understanding: [
@@ -158,8 +196,8 @@ u.check("Asha"); // TypeError: u.check is not a function`,
       'Use `static` methods for class-level factory creators (`fromJson`) or helpers that do not need a specific instance.',
     ],
     whenToAvoid: [
-      'Avoid building deep 4–5 level class trees (`A -> B -> C -> D`)—keep inheritance shallow (1 level) or combine small plain helper functions instead.',
-      'For React components and simple API objects, plain functions and plain data objects `{ ... }` are much simpler and work seamlessly with `structuredClone()` and spread copies.',
+      'Avoid building deep 4–5 level class trees (`A -> B -> C -> D`)—keep inheritance shallow (1 level) or compose small plain helper functions instead.',
+      'For simple API payloads and immutable data records, plain functions and object literals `{ ... }` are much simpler and work seamlessly with `structuredClone()` and spread copies.',
     ],
     thingsWorthRemembering: [
       'ES6 `class` syntax sits on top of JavaScript prototypes and constructor functions.',
@@ -173,6 +211,14 @@ u.check("Asha"); // TypeError: u.check is not a function`,
           'Toggle `Modern class Syntax` vs `Under-the-Hood Function` and step through all 4 stages of `new`.',
         whatToWatch:
           'Notice how instance data, `Account.prototype.greet`, and `Account.isAccount` occupy three separate places.',
+      },
+    ],
+    documentationLinks: [
+      {
+        label: 'MDN: Classes, Extends, Private Fields & Static',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes',
+        source: 'MDN',
+        note: 'Class declarations, super() rules, static blocks/methods, and #private encapsulation.',
       },
     ],
     relatedTopicIds: [

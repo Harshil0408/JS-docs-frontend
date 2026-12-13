@@ -466,7 +466,8 @@ try {
     id: 'cs-q15',
     topicId: 'week-1/call-stack',
     type: 'code',
-    difficulty: 'beginner',
+    difficulty: 'intermediate',
+    skillTier: 'intermediate',
     conceptTag: 'stack-simulation',
     learningObjective: 'Simulate push/pop operations returning peak Call Stack depth',
     prompt:

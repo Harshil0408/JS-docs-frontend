@@ -10,6 +10,37 @@ export const abortTimeoutsConcurrencyRetriesBundle: TopicContentBundle = {
       fitTitle: 'When Cancellation & Retries Help Most',
       avoidTitle: 'When Retrying or Aborting Hurts',
     },
+    officialDefinition: {
+      definition:
+        '`AbortController` and `AbortSignal` (standard WHATWG DOM / Host APIs implemented in browsers and Node.js) provide cooperative cancellation (`controller.abort(reason)`, `signal.aborted`, `"abort"` events) paired cleanly with timer cleanup (`finally`), bounded concurrency worker pools, and jittered exponential backoff (`base * 2^attempt`).',
+      simpleExplanation:
+        'Resilient async code isn’t just `await fetch()` — it aborts stalled/abandoned calls via `AbortController`, caps concurrent workers so APIs don’t `429`, and retries temporary glitches cleanly with increasing backoff waits.',
+      specOrigin: 'whatwg-web',
+      specNote: 'AbortController/AbortSignal and setTimeout are WHATWG Host Web APIs (available in modern browsers and Node.js).',
+    },
+    keyTerms: [
+      {
+        term: 'Single-Use `AbortController`',
+        explanation:
+          'Once `.abort()` fires, `signal.aborted` stays `true` permanently—allocate a fresh `new AbortController()` for each new attempt.',
+      },
+      {
+        term: 'Jittered Exponential Backoff',
+        explanation:
+          'Doubling retry waits (`100ms -> 200ms -> 400ms`) plus small randomness prevents thousands of failing clients from slamming recovering servers simultaneously.',
+      },
+    ],
+    basicSyntax: {
+      title: 'Deadline Cancellation + Always Clearing Timer in finally',
+      code: `const ac = new AbortController();
+ac.signal.addEventListener("abort", () => console.log("Cancelled:", ac.signal.reason));
+ac.abort("User navigated away");`,
+      output: 'Cancelled: User navigated away',
+      parts: [
+        { token: 'ac.signal', meaning: 'Read-only cancellation token handed into `fetch` or timers.' },
+        { token: 'ac.abort(reason)', meaning: 'Flips `signal.aborted = true` and notifies listeners once.' },
+      ],
+    },
     problemSolved:
       'In real network code, three things go wrong often: users close pages before slow fetches finish, servers freeze if a script launches 500 requests at once, and retrying instantly on a temporary blip floods an overloaded API. Cancellation (`AbortController`), timeouts, concurrency caps, and exponential backoff protect both your user’s browser and your backend.',
     understanding: [
@@ -95,9 +126,9 @@ console.log(ac.signal.aborted);`,
     },
     realWorldUseCases: [
       {
-        title: 'Cancelling stale fetches in React `useEffect`',
+        title: 'Cancelling stale fetches on view navigation or search change',
         scenario:
-          'When switching profile tabs fast, returning `() => controller.abort()` in `useEffect` stops the outgoing tab’s slow HTTP request cleanly.',
+          'When switching profile tabs fast, calling `controller.abort()` inside your view teardown callback stops the outgoing tab’s slow HTTP request cleanly.',
       },
       {
         title: 'Batch image uploads with concurrency cap',
@@ -127,7 +158,7 @@ fetch("/api/users", { signal: ac.signal }); // Fails before even starting!`,
       },
     ],
     whenToUse: [
-      'Always wire `AbortController` into search inputs, React `useEffect` fetches, and request timeouts.',
+      'Always wire `AbortController` into search inputs, view cleanup listeners, and request timeouts.',
       'Use bounded worker pools (3–5 workers) for large batches, and exponential backoff + jitter for read-only temporary glitches (`503`, timeouts).',
     ],
     whenToAvoid: [
@@ -146,6 +177,14 @@ fetch("/api/users", { signal: ac.signal }); // Fails before even starting!`,
           'Set `Fail first N tries` to `5 failures`, click `Start Request`, and immediately click `controller.abort()` while waiting.',
         whatToWatch:
           'Watch the backoff sleep stop instantly instead of waiting out the remaining retries.',
+      },
+    ],
+    documentationLinks: [
+      {
+        label: 'MDN: AbortController & AbortSignal',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/API/AbortController',
+        source: 'MDN',
+        note: 'Official cancellation semantics, AbortSignal.timeout(), and event listeners.',
       },
     ],
     relatedTopicIds: [

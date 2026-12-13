@@ -291,6 +291,58 @@ console.log("backup still reachable:", backup.size);
 // Drop final reference: cache becomes unreachable
 backup = null;`,
   },
+
+  // Stage 2-4 Foundational Step Presets (Conditionals, Loops, Array Heap)
+  {
+    id: 'control-flow-branching',
+    module: 'module-a',
+    title: 'Conditionals: Tracing Branch Execution',
+    subtitle:
+      'Step through an if / else-if / else chain to see only the matching branch execute.',
+    code: `const score = 78;
+let grade = "C";
+
+if (score >= 90) {
+  grade = "A";
+} else if (score >= 75) {
+  grade = "B";
+} else {
+  grade = "Retry";
+}
+
+console.log("Score:", score, "Grade:", grade);`,
+  },
+  {
+    id: 'for-loop-accumulation',
+    module: 'module-a',
+    title: 'Loops: Tracing Counter & Accumulator',
+    subtitle:
+      'Inspect how a for-loop updates its counter i and accumulates total on every iteration.',
+    code: `const prices = [120, 80, 50];
+let total = 0;
+
+for (let i = 0; i < prices.length; i = i + 1) {
+  total = total + prices[i];
+  console.log("Step", i, "running total:", total);
+}
+
+console.log("Final total:", total);`,
+  },
+  {
+    id: 'array-heap-references',
+    module: 'module-b',
+    title: 'Arrays in Heap: Shared Alias vs Slice Copy',
+    subtitle:
+      'Compare aliasing two variables to one array versus creating a new top-level array copy with slice().',
+    code: `const cart = ["Book", "Pen"];
+const aliasCart = cart;
+const copiedCart = cart.slice();
+
+aliasCart.push("Notebook");
+copiedCart.push("Eraser");
+
+console.log("cart:", cart.length, "copied:", copiedCart.length);`,
+  },
 ];
 
 export function getPresetById(id: string): ExecutionPreset {

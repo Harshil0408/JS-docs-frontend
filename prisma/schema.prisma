@@ -1,0 +1,113 @@
+// PostgreSQL production schema blueprint mirroring the active SQLite schema
+// (`src/server/db/sqlite.ts`). Use this schema with Prisma when deploying to
+// hosted PostgreSQL (Neon, Supabase, RDS, or Docker Compose).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id
+  username     String   @unique
+  email        String?  @unique
+  displayName  String   @map("display_name")
+  salt         String
+  passwordHash String   @map("password_hash")
+  authProvider String   @default("credentials") @map("auth_provider")
+  avatarUrl    String?  @map("avatar_url")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  oauthAccounts    OAuthAccount[]
+  sessions         UserSession[]
+  learningProgress LearningProgress?
+  practiceSessions PracticeSession[]
+  privacyRecord    PrivacyRecord?
+
+  @@map("users")
+}
+
+model OAuthAccount {
+  provider          String
+  providerAccountId String   @map("provider_account_id")
+  userId            String   @map("user_id")
+  email             String?
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, providerAccountId])
+  @@index([userId])
+  @@map("oauth_accounts")
+}
+
+model UserSession {
+  tokenHash String    @id @map("token_hash")
+  userId    String    @map("user_id")
+  createdAt BigInt    @map("created_at")
+  expiresAt BigInt    @map("expires_at")
+  revokedAt BigInt?   @map("revoked_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("user_sessions")
+}
+
+model LearningProgress {
+  ownerId     String   @id @map("owner_id")
+  version     Int      @default(2)
+  payloadJson Json     @map("payload_json")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  user User? @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@map("learning_progress")
+}
+
+model PracticeSession {
+  sessionId   String  @id @map("session_id")
+  ownerId     String  @map("owner_id")
+  topicId     String  @map("topic_id")
+  createdAtMs BigInt  @map("created_at_ms")
+  completed   Boolean @default(false)
+  payloadJson Json    @map("payload_json")
+
+  user User? @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@index([ownerId])
+  @@map("practice_sessions")
+}
+
+model PrivacyRecord {
+  ownerId               String    @id @map("owner_id")
+  adultConfirmedAt      DateTime? @map("adult_confirmed_at")
+  noticeVersionAccepted String?   @map("notice_version_accepted")
+  payloadJson           Json      @map("payload_json")
+  updatedAt             DateTime  @updatedAt @map("updated_at")
+
+  user User? @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@map("privacy_records")
+}
+
+model DeletionAuditReceipt {
+  receiptId           String   @id @map("receipt_id")
+  ownerDigest         String   @map("owner_digest")
+  deletedAt           DateTime @map("deleted_at")
+  removedSessionCount Int      @map("removed_session_count")
+
+  @@map("deletion_audit_receipts")
+}
+
+model PublicInquiry {
+  id          String   @id
+  payloadJson Json     @map("payload_json")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@map("public_inquiries")
+}

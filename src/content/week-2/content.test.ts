@@ -79,14 +79,20 @@ describe('Week 2 deep guides & practice banks', () => {
       expect(g.understanding.length).toBeGreaterThanOrEqual(2);
       expect(g.howItWorks.length).toBeGreaterThanOrEqual(2);
       expect(g.practicalExamples.length).toBeGreaterThanOrEqual(2);
-      expect(g.stepByStepExecution.steps.length).toBeGreaterThanOrEqual(2);
-      expect(g.visualExplanation.diagram.length).toBeGreaterThan(10);
-      expect(g.realWorldUseCases.length).toBeGreaterThanOrEqual(2);
+      expect(g.stepByStepExecution).toBeDefined();
+      expect(g.stepByStepExecution!.steps.length).toBeGreaterThanOrEqual(2);
+      expect(g.visualExplanation).toBeDefined();
+      expect(g.visualExplanation!.diagram.length).toBeGreaterThan(10);
+      expect(g.realWorldUseCases).toBeDefined();
+      expect(g.realWorldUseCases!.length).toBeGreaterThanOrEqual(2);
       expect(g.commonMistakes.length).toBeGreaterThanOrEqual(2);
-      expect(g.whenToUse.length).toBeGreaterThanOrEqual(2);
-      expect(g.whenToAvoid.length).toBeGreaterThanOrEqual(2);
+      expect(g.whenToUse).toBeDefined();
+      expect(g.whenToUse!.length).toBeGreaterThanOrEqual(2);
+      expect(g.whenToAvoid).toBeDefined();
+      expect(g.whenToAvoid!.length).toBeGreaterThanOrEqual(2);
       expect(g.thingsWorthRemembering.length).toBeGreaterThanOrEqual(2);
-      expect(g.furtherExperimentation.length).toBeGreaterThanOrEqual(1);
+      expect(g.furtherExperimentation).toBeDefined();
+      expect(g.furtherExperimentation!.length).toBeGreaterThanOrEqual(1);
     }
   });
 
@@ -95,7 +101,11 @@ describe('Week 2 deep guides & practice banks', () => {
       for (const ex of bundle.guide.practicalExamples) {
         expect(parseSnippet(ex.code)).toBe(true);
       }
-      expect(parseSnippet(bundle.guide.stepByStepExecution.codeSnippet)).toBe(true);
+      if (bundle.guide.stepByStepExecution) {
+        expect(parseSnippet(bundle.guide.stepByStepExecution.codeSnippet)).toBe(
+          true
+        );
+      }
 
       for (const q of bundle.questions) {
         if ('codeSnippet' in q && typeof q.codeSnippet === 'string') {

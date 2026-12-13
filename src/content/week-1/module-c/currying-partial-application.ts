@@ -10,6 +10,36 @@ export const curryingPartialApplicationBundle: TopicContentBundle = {
       fitTitle: 'Best Uses for Currying & Partial Helpers',
       avoidTitle: 'When Regular Object Options Are Easier',
     },
+    officialDefinition: {
+      definition:
+        '**Currying** transforms an $n$-arity function `f(a, b, c)` into a nested chain of unary closures `f(a)(b)(c)`, while **partial application** pre-fixes a subset of arguments upfront (`fn.bind(...)` or wrapper) returning a specialized function accepting the remaining inputs.',
+      simpleExplanation:
+        'Lock shared settings like a base URL or currency multiplier in step 1 so callers elsewhere only pass the final changing value without repeating configuration arguments.',
+      specOrigin: 'ecmascript',
+    },
+    keyTerms: [
+      {
+        term: 'Currying (`f(a)(b)(c)`)',
+        explanation:
+          'Takes ONE argument per call, storing it inside a closure chain until the final parameter evaluates.',
+      },
+      {
+        term: 'Partial Application',
+        explanation:
+          'Fixes 1 or more initial arguments right away (`const gst18 = calcTax.bind(null, 0.18)` or wrapper closure) leaving fewer inputs for callers.',
+      },
+    ],
+    basicSyntax: {
+      title: 'Step-by-Step Curried Closure vs Direct Partial Helper',
+      code: `const applyTax = (rate) => (amount) => Number((amount * (1 + rate)).toFixed(2));
+const withGst18 = applyTax(0.18);
+console.log(withGst18(100), withGst18(250));`,
+      output: '118 295',
+      parts: [
+        { token: 'applyTax(0.18)', meaning: 'Binds `rate = 0.18` in a closure and returns `(amount) => ...`.' },
+        { token: 'withGst18(100)', meaning: 'Evaluates inner closure cleanly using saved `0.18`.' },
+      ],
+    },
     problemSolved:
       'You often call the same helper many times while the first one or two settings (like a tax rate, API path, or log label) stay the exact same every time. Repeating those settings on every call adds clutter and invites copy-paste bugs. Currying lets you lock settings in once and reuse a simpler function everywhere.',
     understanding: [
@@ -90,14 +120,14 @@ console.log(add10(5));`,
     },
     realWorldUseCases: [
       {
-        title: 'API client factories and permission guards',
+        title: 'API client factories and permission middleware',
         scenario:
-          '`const requireRole = (role) => (handler) => (req) => ...` lets Next.js API routes compose reusable authorization middleware cleanly.',
+          '`const requireRole = (role) => (handler) => (req) => ...` lets server HTTP routes compose reusable authorization checks cleanly.',
       },
       {
-        title: 'Parameterized React callbacks & form field updaters',
+        title: 'Parameterized DOM callbacks & form field updaters',
         scenario:
-          '`const updateField = (field) => (e) => setForm(prev => ({ ...prev, [field]: e.target.value }))` eliminates repetitive handler functions per form input.',
+          '`const updateField = (field) => (event) => updateState(field, event.target.value)` eliminates repetitive boilerplate handlers per form field.',
       },
     ],
     commonMistakes: [
@@ -128,6 +158,14 @@ console.log(multiply(3, 4)); // Logs [Function], NOT 12!`,
           'Change Tax %, Discount %, Base Price, and Quantity in the Currying Playground.',
         whatToWatch:
           'Inspect how Stage 1, Stage 2, and Stage 3 closure boxes accumulate arguments before Stage 4 computes the final price.',
+      },
+    ],
+    documentationLinks: [
+      {
+        label: 'MDN: Closures & Function.prototype.bind() Partial Application',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function/bind',
+        source: 'MDN',
+        note: 'Preset argument specialization via closures and bind.',
       },
     ],
     relatedTopicIds: [

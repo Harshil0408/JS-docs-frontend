@@ -63,6 +63,20 @@ export interface ServerLearningSyncAdapter {
   updatePreferences: (
     partial: Partial<EditorPreferences>
   ) => Promise<{ ok: boolean; state?: LearningState }>;
+  saveCodeSnippet?: (params: {
+    id?: string;
+    title: string;
+    topicId?: string | null;
+    code: string;
+  }) => Promise<{ ok: boolean; state?: LearningState }>;
+  deleteCodeSnippet?: (id: string) => Promise<{ ok: boolean; state?: LearningState }>;
+  updateMistakeNote?: (
+    id: string,
+    note: string
+  ) => Promise<{ ok: boolean; state?: LearningState }>;
+  resolveMistakeEntry?: (
+    id: string
+  ) => Promise<{ ok: boolean; state?: LearningState }>;
   importProgress: (
     rawJson: string
   ) => Promise<{ ok: boolean; state?: LearningState; error?: string }>;
@@ -123,6 +137,15 @@ export interface LearningStoreState extends LearningState {
   ) => void;
   toggleRealWorldExtension: (projectId: string, taskLabel: string) => void;
   updatePreferences: (partial: Partial<EditorPreferences>) => void;
+  saveCodeSnippet: (params: {
+    id?: string;
+    title: string;
+    topicId?: string | null;
+    code: string;
+  }) => void;
+  deleteCodeSnippet: (id: string) => void;
+  updateMistakeNote: (id: string, note: string) => void;
+  resolveMistakeEntry: (id: string) => void;
   importStateJson: (rawJson: string) => { ok: boolean; error?: string };
   resetProgress: () => Promise<void>;
 }
@@ -183,6 +206,9 @@ function persistLocalFallback(get: () => LearningStoreState): void {
     questionHistory: s.questionHistory,
     revisionSchedule: s.revisionSchedule,
     realWorldProgress: s.realWorldProgress,
+    mistakesLog: s.mistakesLog ?? [],
+    savedSnippets: s.savedSnippets ?? [],
+    questionReviewQueue: s.questionReviewQueue ?? {},
   };
   void saveLearningState(snapshot, s.activeProfileId);
 }
@@ -721,6 +747,88 @@ export const useLearningStore = create<LearningStoreState>((set, get) => ({
     }));
     persistLocalFallback(get);
     syncWithServerAction((a) => a.updatePreferences(partial), set);
+  },
+
+  saveCodeSnippet: (params) => {
+    const nowIso = new Date().toISOString();
+    const id = params.id ?? `snip_${Date.now().toString(36)}`;
+    set((state) => {
+      const existing = state.savedSnippets ?? [];
+      const found = existing.some((s) => s.id === id);
+      const nextSnippets = found
+        ? existing.map((s) =>
+            s.id === id
+              ? { ...s, title: params.title.trim(), code: params.code, updatedAt: nowIso }
+              : s
+          )
+        : [
+            {
+              id,
+              title: params.title.trim(),
+              topicId: params.topicId ?? null,
+              code: params.code,
+              createdAt: nowIso,
+              updatedAt: nowIso,
+            },
+            ...existing,
+          ].slice(0, 60);
+      return { savedSnippets: nextSnippets };
+    });
+    persistLocalFallback(get);
+    syncWithServerAction(
+      (a) =>
+        a.saveCodeSnippet
+          ? a.saveCodeSnippet({ ...params, id })
+          : Promise.resolve({ ok: false }),
+      set
+    );
+  },
+
+  deleteCodeSnippet: (id) => {
+    set((state) => ({
+      savedSnippets: (state.savedSnippets ?? []).filter((s) => s.id !== id),
+    }));
+    persistLocalFallback(get);
+    syncWithServerAction(
+      (a) =>
+        a.deleteCodeSnippet
+          ? a.deleteCodeSnippet(id)
+          : Promise.resolve({ ok: false }),
+      set
+    );
+  },
+
+  updateMistakeNote: (id, note) => {
+    set((state) => ({
+      mistakesLog: (state.mistakesLog ?? []).map((m) =>
+        m.id === id ? { ...m, note: note.trim() } : m
+      ),
+    }));
+    persistLocalFallback(get);
+    syncWithServerAction(
+      (a) =>
+        a.updateMistakeNote
+          ? a.updateMistakeNote(id, note)
+          : Promise.resolve({ ok: false }),
+      set
+    );
+  },
+
+  resolveMistakeEntry: (id) => {
+    const nowIso = new Date().toISOString();
+    set((state) => ({
+      mistakesLog: (state.mistakesLog ?? []).map((m) =>
+        m.id === id ? { ...m, resolvedAt: m.resolvedAt ? null : nowIso } : m
+      ),
+    }));
+    persistLocalFallback(get);
+    syncWithServerAction(
+      (a) =>
+        a.resolveMistakeEntry
+          ? a.resolveMistakeEntry(id)
+          : Promise.resolve({ ok: false }),
+      set
+    );
   },
 
   importStateJson: (rawJson) => {
