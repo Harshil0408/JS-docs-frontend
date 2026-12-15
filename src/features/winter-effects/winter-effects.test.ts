@@ -7,7 +7,8 @@ import {
 } from './config/winter-effects.config';
 
 describe('Winter Effects Configuration & Route Intensity', () => {
-  it('disables continuous snowfall on /playground routes', () => {
+  it('disables continuous snowfall on landing page and /playground routes', () => {
+    expect(getWinterModeForPath('/')).toBe('off');
     expect(getWinterModeForPath('/playground')).toBe('off');
     expect(getWinterModeForPath('/playground/embed')).toBe('off');
     expect(getActiveSnowParticles('off', false)).toHaveLength(0);
@@ -28,8 +29,7 @@ describe('Winter Effects Configuration & Route Intensity', () => {
     expect(getWinterModeForPath('/settings')).toBe('subtle');
   });
 
-  it('uses gentle intensity on homepage, dashboard, and auth pages', () => {
-    expect(getWinterModeForPath('/')).toBe('gentle');
+  it('uses gentle intensity on dashboard and auth pages', () => {
     expect(getWinterModeForPath('/dashboard')).toBe('gentle');
     expect(getWinterModeForPath('/login')).toBe('gentle');
     expect(getWinterModeForPath('/register')).toBe('gentle');

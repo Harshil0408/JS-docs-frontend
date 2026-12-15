@@ -7,6 +7,7 @@ import { Download, RotateCcw, Settings2, ShieldCheck, Snowflake, Upload } from '
 import { importProgressAction } from '@/app/actions/progress.actions';
 import { ThemeToggle } from '@/components/shared/ThemeToggle';
 import { Button } from '@/components/ui/button';
+import { AppTooltip } from '@/features/tooltips';
 import { useLearningStore } from '@/stores/useLearningStore';
 import type { EditorPreferences, LearningState } from '@/types/progress';
 
@@ -162,22 +163,31 @@ export function SettingsClientForm({
               for background tabs and OS reduced-motion preferences.
             </p>
           </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={preferences.winterEffects !== false}
-            aria-label="Toggle winter effects"
-            onClick={() =>
-              updatePreferences({
-                winterEffects: preferences.winterEffects === false,
-              })
-            }
-            className={`inline-flex h-8 items-center gap-2 rounded-md border px-3 text-xs font-medium transition-colors ${
+          <AppTooltip
+            content={
               preferences.winterEffects !== false
-                ? 'border-accent/40 bg-accent/10 text-foreground'
-                : 'border-border bg-surface text-muted-foreground hover:text-foreground'
-            }`}
+                ? 'Disable seasonal winter animations'
+                : 'Enable seasonal winter animations'
+            }
+            description="Automatically off on code playgrounds and when OS reduced-motion is enabled."
+            placement="left"
           >
+            <button
+              type="button"
+              role="switch"
+              aria-checked={preferences.winterEffects !== false}
+              aria-label="Toggle winter effects"
+              onClick={() =>
+                updatePreferences({
+                  winterEffects: preferences.winterEffects === false,
+                })
+              }
+              className={`inline-flex h-8 items-center gap-2 rounded-md border px-3 text-xs font-medium transition-colors cursor-pointer ${
+                preferences.winterEffects !== false
+                  ? 'border-accent/40 bg-accent/10 text-foreground'
+                  : 'border-border bg-surface text-muted-foreground hover:text-foreground'
+              }`}
+            >
             <span
               className={`h-2 w-2 rounded-full ${
                 preferences.winterEffects !== false
@@ -186,7 +196,8 @@ export function SettingsClientForm({
               }`}
             />
             {preferences.winterEffects !== false ? 'Enabled' : 'Disabled'}
-          </button>
+            </button>
+          </AppTooltip>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-3">

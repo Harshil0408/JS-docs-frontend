@@ -16,6 +16,7 @@ import { DomPlayground } from '@/components/shared/DomPlayground';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { runCodeSnippetInWorker } from '@/features/challenges/lib/challenge-evaluator';
+import { AppTooltip, TruncatedText } from '@/features/tooltips';
 import { explainJsErrorForBeginner } from '@/lib/errors/explain-js-error';
 import { useLearningStore } from '@/stores/useLearningStore';
 
@@ -185,16 +186,18 @@ export function PlaygroundWorkbenchClient({
             height="360px"
             label={`${title.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'sandbox'}.js`}
             headerActions={
-              <Button
-                type="button"
-                size="sm"
-                variant="ghost"
-                onClick={() => setResult(null)}
-                className="h-6 px-2 text-[11px]"
-              >
-                <RotateCcw className="h-3 w-3" />
-                <span>Clear Output</span>
-              </Button>
+              <AppTooltip content="Clear console output" placement="top">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => setResult(null)}
+                  className="h-6 px-2 text-[11px]"
+                >
+                  <RotateCcw className="h-3 w-3" />
+                  <span>Clear Output</span>
+                </Button>
+              </AppTooltip>
             }
           />
 
@@ -288,26 +291,32 @@ export function PlaygroundWorkbenchClient({
                     }}
                     className="min-w-0 flex-1 cursor-pointer text-left"
                   >
-                    <p className="truncate text-xs font-medium text-foreground hover:text-accent">
-                      {snip.title}
-                    </p>
+                    <TruncatedText
+                      text={snip.title}
+                      as="p"
+                      lines={1}
+                      placement="top-start"
+                      className="text-xs font-medium text-foreground hover:text-accent"
+                    />
                     <p className="font-mono text-[10px] text-muted-foreground">
                       {new Date(snip.updatedAt).toLocaleDateString()}
                     </p>
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      deleteCodeSnippet(snip.id);
-                      if (activeSnippetId === snip.id) {
-                        setActiveSnippetId(undefined);
-                      }
-                    }}
-                    aria-label={`Delete snippet ${snip.title}`}
-                    className="cursor-pointer rounded-xs p-1 text-muted-foreground hover:bg-surface hover:text-rose-500"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
+                  <AppTooltip content="Delete saved snippet" placement="left">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        deleteCodeSnippet(snip.id);
+                        if (activeSnippetId === snip.id) {
+                          setActiveSnippetId(undefined);
+                        }
+                      }}
+                      aria-label={`Delete snippet ${snip.title}`}
+                      className="cursor-pointer rounded-xs p-1 text-muted-foreground hover:bg-surface hover:text-rose-500"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </AppTooltip>
                 </li>
               ))}
             </ul>

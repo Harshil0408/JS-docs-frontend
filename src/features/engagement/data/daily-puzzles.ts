@@ -1,3 +1,5 @@
+import { shuffleMcqOptions } from '@/lib/utils/shuffle-options';
+
 export interface DailyJsPuzzle {
   id: string;
   number: number;
@@ -350,7 +352,17 @@ function dateKeyToDayNumber(dateKey: string): number {
 
 export function getDailyPuzzleForDate(dateKey: string): DailyJsPuzzle {
   const dayIndex = Math.abs(dateKeyToDayNumber(dateKey));
-  return DAILY_JS_PUZZLES[dayIndex % DAILY_JS_PUZZLES.length];
+  const base = DAILY_JS_PUZZLES[dayIndex % DAILY_JS_PUZZLES.length];
+  const shuffled = shuffleMcqOptions({
+    options: base.options,
+    correctOptionIndex: base.correctIndex,
+    seed: `${dateKey}:${base.id}`,
+  });
+  return {
+    ...base,
+    options: shuffled.options as [string, string, string, string],
+    correctIndex: shuffled.correctOptionIndex,
+  };
 }
 
 export function getRecentDailyDates(count = 7, now = new Date()): string[] {

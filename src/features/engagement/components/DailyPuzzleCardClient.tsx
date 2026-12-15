@@ -29,11 +29,22 @@ import { cn } from '@/lib/utils/cn';
 interface DailyPuzzleCardClientProps {
   dateKey?: string;
   variant?: 'embedded' | 'page';
+  initialSavedRecord?: {
+    dateKey: string;
+    puzzleId: string;
+    selectedIndex: number;
+    correct: boolean;
+    solvedAt: string;
+    timeSpentSec: number;
+  };
+  initialSolvedCount?: number;
 }
 
 export function DailyPuzzleCardClient({
   dateKey,
   variant = 'page',
+  initialSavedRecord,
+  initialSolvedCount = 0,
 }: DailyPuzzleCardClientProps) {
   const activeDateKey = dateKey ?? getTodayDateKey();
   const puzzle: DailyJsPuzzle = getDailyPuzzleForDate(activeDateKey);
@@ -42,7 +53,7 @@ export function DailyPuzzleCardClient({
     (s) => s.dailyPuzzleHistory ?? {}
   );
   const recordDailyPuzzle = useLearningStore((s) => s.recordDailyPuzzle);
-  const savedRecord = dailyPuzzleHistory[activeDateKey];
+  const savedRecord = dailyPuzzleHistory[activeDateKey] ?? initialSavedRecord;
 
   const [localSelection, setLocalSelection] = useState<number | null>(null);
   const [burstKey, setBurstKey] = useState(0);
@@ -72,9 +83,10 @@ export function DailyPuzzleCardClient({
     return () => window.clearInterval(timer);
   }, [activeDateKey, isAnswered]);
 
-  const solvedCount = Object.values(dailyPuzzleHistory).filter(
+  const storeSolvedCount = Object.values(dailyPuzzleHistory).filter(
     (r) => r.correct
   ).length;
+  const solvedCount = Math.max(storeSolvedCount, initialSolvedCount);
 
   const handleSelectOption = (index: number) => {
     if (isAnswered) return;
@@ -112,7 +124,7 @@ export function DailyPuzzleCardClient({
       ? ` in ${savedRecord.timeSpentSec}s`
       : '';
     const status = isCorrect ? '✅ Solved' : '💡 Learned';
-    const text = `Frontend Mastery Lab — Daily JS #${puzzle.number} (${puzzle.title})\n${status}${timeLabel}\nCan you predict the output?`;
+    const text = `Mastery Lab — Daily JS #${puzzle.number} (${puzzle.title})\n${status}${timeLabel}\nCan you predict the output?`;
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);

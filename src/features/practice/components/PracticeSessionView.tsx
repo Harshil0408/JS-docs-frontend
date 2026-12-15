@@ -25,6 +25,7 @@ import { CodePlayground } from '@/components/shared/CodePlayground';
 import { CopyCodeButton } from '@/components/shared/CopyCodeButton';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { AppTooltip } from '@/features/tooltips';
 import type {
   GradedPracticeQuestionFeedback,
   PracticeQuestionType,
@@ -402,7 +403,7 @@ export function PracticeSessionView({
 
     return (
       <section className="min-w-0 overflow-hidden rounded-md border border-border bg-surface p-4 sm:p-5 space-y-5">
-        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-4">
+        <div className="space-y-4 border-b border-border pb-4">
           <div className="min-w-0 space-y-1.5">
             <div className="flex items-center gap-2">
               <Sparkles className="h-4 w-4 shrink-0 text-accent" />
@@ -417,39 +418,57 @@ export function PracticeSessionView({
             </p>
           </div>
 
-          <div className="flex flex-col items-stretch sm:items-end gap-2">
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
             <div
               role="group"
               aria-label="Practice difficulty mode"
-              className="inline-flex flex-wrap rounded-sm border border-border bg-surface-subtle p-0.5 text-[11px]"
+              className="inline-flex w-fit max-w-full flex-wrap rounded-sm border border-border bg-surface-subtle p-0.5 text-[11px]"
             >
               {(
                 [
-                  { id: 'auto', label: 'Auto (Adaptive)' },
-                  { id: 'beginner', label: 'Beginner' },
-                  { id: 'intermediate', label: 'Intermediate' },
-                  { id: 'advanced', label: 'Advanced' },
+                  {
+                    id: 'auto',
+                    label: 'Auto (Adaptive)',
+                    tip: 'Mixes difficulties automatically based on your prior accuracy.',
+                  },
+                  {
+                    id: 'beginner',
+                    label: 'Beginner',
+                    tip: 'Focuses on core intuition, syntax, and foundational behavior.',
+                  },
+                  {
+                    id: 'intermediate',
+                    label: 'Intermediate',
+                    tip: 'Covers practical patterns, scoping details, and common bugs.',
+                  },
+                  {
+                    id: 'advanced',
+                    label: 'Advanced',
+                    tip: 'Tests subtle edge cases, internals, and production trade-offs.',
+                  },
                 ] as const
               ).map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setTargetDifficulty(opt.id)}
-                  className={cn(
-                    'cursor-pointer rounded-xs px-2 py-1 font-medium transition-colors',
-                    targetDifficulty === opt.id
-                      ? 'bg-accent text-accent-foreground'
-                      : 'text-muted-foreground hover:text-foreground'
-                  )}
-                >
-                  {opt.label}
-                </button>
+                <AppTooltip key={opt.id} content={opt.label} description={opt.tip} placement="top">
+                  <button
+                    type="button"
+                    onClick={() => setTargetDifficulty(opt.id)}
+                    className={cn(
+                      'cursor-pointer rounded-xs px-2.5 py-1.5 font-medium transition-colors',
+                      targetDifficulty === opt.id
+                        ? 'bg-accent text-accent-foreground'
+                        : 'text-muted-foreground hover:text-foreground'
+                    )}
+                  >
+                    {opt.label}
+                  </button>
+                </AppTooltip>
               ))}
             </div>
 
             <Button
               type="button"
               size="sm"
+              className="w-full sm:w-auto shrink-0"
               disabled={startingSession}
               onClick={() => void startNewSession()}
             >

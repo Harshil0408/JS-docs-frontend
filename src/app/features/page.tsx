@@ -22,7 +22,7 @@ import { getPublicSidebarNav } from '@/server/services/curriculum.service';
 export const metadata: Metadata = {
   title: 'Features & Engineering Workspace',
   description:
-    'Explore Frontend Mastery Lab tools: step-by-step execution visualizers, memory reference graphs, interactive async & closure labs, isolated Web Worker challenges, 5-question recall drills, and spaced revision.',
+    'Explore Mastery Lab tools: step-by-step execution visualizers, memory reference graphs, interactive async & closure labs, isolated Web Worker challenges, 5-question recall drills, and spaced revision.',
   alternates: {
     canonical: '/features',
   },
@@ -125,7 +125,7 @@ export default function FeaturesPage() {
             Built for Understanding How Frontend Code Runs
           </h1>
           <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-            Every feature inside Frontend Mastery Lab connects natural
+            Every feature inside Mastery Lab connects natural
             first-principles writing with interactive runtime tools—so you can
             inspect what happens, edit code, make predictions, and verify your
             mental model.

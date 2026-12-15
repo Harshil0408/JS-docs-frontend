@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Bookmark, CheckCircle2, Lock, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { AppTooltip } from '@/features/tooltips';
 import { LessonCompletionEffect } from '@/features/winter-effects';
 import { useLearningStore } from '@/stores/useLearningStore';
 import { cn } from '@/lib/utils/cn';
@@ -78,73 +79,103 @@ export function TopicProgressActions({
   return (
     <div className="flex flex-col items-end gap-1.5">
       <div className="flex flex-wrap items-center gap-1.5">
-        <span
-          className={cn(
-            'inline-flex h-7 items-center rounded-sm border px-2 font-mono text-[10px] font-medium',
-            statusMeta.className
-          )}
+        <AppTooltip
+          content={`Lesson status: ${statusMeta.label}`}
+          description="Progress moves from Untouched → Explored → Practised → Understood."
+          placement="bottom"
         >
-          {statusMeta.label}
-        </span>
+          <span
+            className={cn(
+              'inline-flex h-7 items-center rounded-sm border px-2 font-mono text-[10px] font-medium cursor-default',
+              statusMeta.className
+            )}
+          >
+            {statusMeta.label}
+          </span>
+        </AppTooltip>
 
         <div className="relative inline-flex">
           <LessonCompletionEffect triggerKey={completionBurstKey} />
-          <Button
-            type="button"
-            size="sm"
-            variant={isUnderstood ? 'secondary' : 'outline'}
-            onClick={handleUnderstoodClick}
-            className="fml-winter-hover"
-            title={
+          <AppTooltip
+            content={
               hasPassedPractice || isUnderstood
-                ? 'Toggle Understood state'
-                : 'Pass the quiz (80%+) or solve a practice challenge to earn Understood'
+                ? isUnderstood
+                  ? 'Unmark Understood'
+                  : 'Mark lesson as Understood'
+                : 'Complete practice to unlock'
             }
+            description={
+              hasPassedPractice || isUnderstood
+                ? 'Updates your mastery progress for this topic.'
+                : 'Pass the 5-question quiz (80%+) or solve a coding challenge first.'
+            }
+            placement="bottom"
           >
-            {isUnderstood ? (
-              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
-            ) : hasPassedPractice ? (
-              <CheckCircle2 className="h-3.5 w-3.5" />
-            ) : (
-              <Lock className="h-3 w-3 text-muted-foreground" />
-            )}
-            <span>{isUnderstood ? 'Understood' : 'Mark Understood'}</span>
-          </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant={isUnderstood ? 'secondary' : 'outline'}
+              onClick={handleUnderstoodClick}
+              className="fml-winter-hover"
+            >
+              {isUnderstood ? (
+                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+              ) : hasPassedPractice ? (
+                <CheckCircle2 className="h-3.5 w-3.5" />
+              ) : (
+                <Lock className="h-3 w-3 text-muted-foreground" />
+              )}
+              <span>{isUnderstood ? 'Understood' : 'Mark Understood'}</span>
+            </Button>
+          </AppTooltip>
         </div>
 
-        <Button
-          type="button"
-          size="icon-sm"
-          variant="outline"
-          onClick={() => toggleBookmark(topicId)}
-          aria-label={isBookmarked ? 'Remove bookmark' : 'Bookmark topic'}
-          title={isBookmarked ? 'Remove bookmark' : 'Bookmark topic'}
+        <AppTooltip
+          content={isBookmarked ? 'Remove bookmark' : 'Save this lesson for later'}
+          placement="bottom"
         >
-          <Bookmark
-            className={cn(
-              'h-3.5 w-3.5',
-              isBookmarked ? 'fill-amber-500 text-amber-500' : ''
-            )}
-          />
-        </Button>
+          <Button
+            type="button"
+            size="icon-sm"
+            variant="outline"
+            onClick={() => toggleBookmark(topicId)}
+            aria-label={isBookmarked ? 'Remove bookmark' : 'Bookmark topic'}
+          >
+            <Bookmark
+              className={cn(
+                'h-3.5 w-3.5',
+                isBookmarked ? 'fill-amber-500 text-amber-500' : ''
+              )}
+            />
+          </Button>
+        </AppTooltip>
 
-        <Button
-          type="button"
-          size="icon-sm"
-          variant="outline"
-          onClick={() => toggleNeedsRevision(topicId)}
-          aria-label={
-            needsRevision ? 'Remove from revision' : 'Flag for revision'
+        <AppTooltip
+          content={needsRevision ? 'Remove from revision queue' : 'Flag for revision'}
+          description={
+            needsRevision
+              ? 'This topic is currently scheduled in your revision queue.'
+              : 'Adds this topic to your Spaced Revision queue for later review.'
           }
-          title={needsRevision ? 'Remove from revision' : 'Flag for revision'}
+          placement="bottom-end"
         >
-          <RefreshCw
-            className={cn(
-              'h-3.5 w-3.5',
-              needsRevision ? 'text-amber-500' : ''
-            )}
-          />
-        </Button>
+          <Button
+            type="button"
+            size="icon-sm"
+            variant="outline"
+            onClick={() => toggleNeedsRevision(topicId)}
+            aria-label={
+              needsRevision ? 'Remove from revision' : 'Flag for revision'
+            }
+          >
+            <RefreshCw
+              className={cn(
+                'h-3.5 w-3.5',
+                needsRevision ? 'text-amber-500' : ''
+              )}
+            />
+          </Button>
+        </AppTooltip>
       </div>
 
       {gateHint && !hasPassedPractice && !isUnderstood ? (

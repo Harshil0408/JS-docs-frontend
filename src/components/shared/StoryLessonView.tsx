@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -24,6 +24,8 @@ import { InlineMarkdown } from '@/components/shared/InlineMarkdown';
 import { RunnableCodeBlock } from '@/components/shared/RunnableCodeBlock';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { AppTooltip } from '@/features/tooltips';
+import { useUrlParamState } from '@/hooks/useUrlTabState';
 import type {
   DeepTopicGuide,
   ReadingDepthTier,
@@ -60,7 +62,15 @@ export function StoryLessonView({
   nextTopic,
 }: StoryLessonViewProps) {
   const router = useRouter();
-  const [mode, setMode] = useState<ReadingDepthTier>('essentials');
+  const isValidDepth = useCallback(
+    (v: string): v is ReadingDepthTier => v === 'essentials' || v === 'deep-dive',
+    []
+  );
+  const [mode, setMode] = useUrlParamState<ReadingDepthTier>(
+    'depth',
+    'essentials',
+    isValidDepth
+  );
   const [activeSectionId, setActiveSectionId] = useState<string>('');
 
   const isDeepDive = mode === 'deep-dive';
@@ -197,35 +207,47 @@ export function StoryLessonView({
           aria-label="Lesson reading depth"
           className="inline-flex rounded-md border border-border bg-surface-subtle/60 p-0.5 text-xs"
         >
-          <button
-            type="button"
-            onClick={() => setMode('essentials')}
-            className={cn(
-              'cursor-pointer rounded-sm px-2.5 py-1 font-medium transition-colors',
-              !isDeepDive
-                ? 'bg-surface text-foreground shadow-2xs'
-                : 'text-muted-foreground hover:text-foreground'
-            )}
+          <AppTooltip
+            content="Essentials view"
+            description="Learn the core concept with simple explanations and practical examples."
+            placement="top"
           >
-            Essentials
-          </button>
-          <button
-            type="button"
-            onClick={() => setMode('deep-dive')}
-            className={cn(
-              'cursor-pointer rounded-sm px-2.5 py-1 font-medium transition-colors',
-              isDeepDive
-                ? 'bg-surface text-foreground shadow-2xs'
-                : 'text-muted-foreground hover:text-foreground'
-            )}
+            <button
+              type="button"
+              onClick={() => setMode('essentials')}
+              className={cn(
+                'cursor-pointer rounded-sm px-2.5 py-1 font-medium transition-colors',
+                !isDeepDive
+                  ? 'bg-surface text-foreground shadow-2xs'
+                  : 'text-muted-foreground hover:text-foreground'
+              )}
+            >
+              Essentials
+            </button>
+          </AppTooltip>
+          <AppTooltip
+            content="Deep Dive view"
+            description="Explore internal engine behavior, edge cases, comparisons, and interview Q&A."
+            placement="top"
           >
-            Deep Dive
-            {deepDiveHiddenCount > 0 && !isDeepDive ? (
-              <span className="ml-1 font-mono text-[10px] text-accent">
-                +{deepDiveHiddenCount}
-              </span>
-            ) : null}
-          </button>
+            <button
+              type="button"
+              onClick={() => setMode('deep-dive')}
+              className={cn(
+                'cursor-pointer rounded-sm px-2.5 py-1 font-medium transition-colors',
+                isDeepDive
+                  ? 'bg-surface text-foreground shadow-2xs'
+                  : 'text-muted-foreground hover:text-foreground'
+              )}
+            >
+              Deep Dive
+              {deepDiveHiddenCount > 0 && !isDeepDive ? (
+                <span className="ml-1 font-mono text-[10px] text-accent">
+                  +{deepDiveHiddenCount}
+                </span>
+              ) : null}
+            </button>
+          </AppTooltip>
         </div>
       </div>
 

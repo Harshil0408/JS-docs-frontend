@@ -9,6 +9,7 @@ import {
   SkipForward,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { AppTooltip } from '@/features/tooltips';
 import {
   Select,
   SelectContent,
@@ -78,80 +79,88 @@ export function ExecutionControlsBar({
 
       {/* Step & Playback Controls */}
       <div className="flex flex-wrap items-center gap-1.5">
-        <Button
-          type="button"
-          size="sm"
-          variant="default"
-          onClick={onRun}
-          disabled={totalSteps === 0}
-          title="Execute to final step"
-        >
-          <FastForward className="h-3.5 w-3.5" />
-          <span>Run</span>
-        </Button>
-
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          onClick={onTogglePlay}
-          disabled={totalSteps <= 1}
-          title={isPlaying ? 'Pause auto-play' : 'Auto-play step by step'}
-        >
-          {isPlaying ? (
-            <>
-              <Pause className="h-3.5 w-3.5 text-accent" />
-              <span>Pause</span>
-            </>
-          ) : (
-            <>
-              <Play className="h-3.5 w-3.5" />
-              <span>Auto Play</span>
-            </>
-          )}
-        </Button>
-
-        <div className="flex items-center rounded-md border border-border bg-surface-subtle/50 p-0.5">
+        <AppTooltip content="Run to final execution step" placement="top">
           <Button
             type="button"
-            size="icon-sm"
-            variant="ghost"
-            onClick={onStepBackward}
-            disabled={stepIndex <= 0}
-            aria-label="Step Backward"
-            title="Step Backward"
+            size="sm"
+            variant="default"
+            onClick={onRun}
+            disabled={totalSteps === 0}
           >
-            <SkipBack className="h-3.5 w-3.5" />
+            <FastForward className="h-3.5 w-3.5" />
+            <span>Run</span>
           </Button>
+        </AppTooltip>
+
+        <AppTooltip
+          content={isPlaying ? 'Pause automatic playback' : 'Play execution step by step'}
+          placement="top"
+        >
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={onTogglePlay}
+            disabled={totalSteps <= 1}
+          >
+            {isPlaying ? (
+              <>
+                <Pause className="h-3.5 w-3.5 text-accent" />
+                <span>Pause</span>
+              </>
+            ) : (
+              <>
+                <Play className="h-3.5 w-3.5" />
+                <span>Auto Play</span>
+              </>
+            )}
+          </Button>
+        </AppTooltip>
+
+        <div className="flex items-center rounded-md border border-border bg-surface-subtle/50 p-0.5">
+          <AppTooltip content="Step backward" placement="top">
+            <Button
+              type="button"
+              size="icon-sm"
+              variant="ghost"
+              onClick={onStepBackward}
+              disabled={stepIndex <= 0}
+              aria-label="Step Backward"
+            >
+              <SkipBack className="h-3.5 w-3.5" />
+            </Button>
+          </AppTooltip>
 
           <span className="px-2 font-mono text-[11px] text-foreground tabular-nums">
             {totalSteps > 0 ? `${stepIndex + 1}/${totalSteps}` : '0/0'}
           </span>
 
-          <Button
-            type="button"
-            size="icon-sm"
-            variant="ghost"
-            onClick={onStepForward}
-            disabled={stepIndex >= totalSteps - 1 || totalSteps === 0}
-            aria-label="Step Forward"
-            title="Step Forward"
-          >
-            <SkipForward className="h-3.5 w-3.5" />
-          </Button>
+          <AppTooltip content="Step forward" placement="top">
+            <Button
+              type="button"
+              size="icon-sm"
+              variant="ghost"
+              onClick={onStepForward}
+              disabled={stepIndex >= totalSteps - 1 || totalSteps === 0}
+              aria-label="Step Forward"
+            >
+              <SkipForward className="h-3.5 w-3.5" />
+            </Button>
+          </AppTooltip>
         </div>
 
-        <Button
-          type="button"
-          size="sm"
-          variant="ghost"
-          onClick={onReset}
-          disabled={stepIndex === 0 && !isPlaying}
-          title="Reset to Step 1"
-        >
-          <RotateCcw className="h-3.5 w-3.5" />
-          <span>Reset</span>
-        </Button>
+        <AppTooltip content="Reset execution to step 1" placement="top">
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            onClick={onReset}
+            disabled={stepIndex === 0 && !isPlaying}
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            <span>Reset</span>
+          </Button>
+        </AppTooltip>
 
         <Select
           value={String(speedMs)}

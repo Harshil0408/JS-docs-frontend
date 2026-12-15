@@ -4,6 +4,7 @@ import { ALL_CONTENT_BUNDLES } from '@/content';
 import { getTopicById, getTopicHref } from '@/config/curriculum';
 import type { PracticeQuestion } from '@/content/types';
 import type { FeedCardItem, FeedFilter } from '@/features/engagement/types';
+import { shuffleMcqOptions } from '@/lib/utils/shuffle-options';
 import type { LearningState } from '@/types/progress';
 
 type EligibleFeedQuestion = PracticeQuestion & {
@@ -83,6 +84,14 @@ export const feedService = {
           continue;
         }
 
+        const shuffled = shuffleMcqOptions({
+          options: q.options,
+          correctOptionIndex: q.correctOptionIndex,
+          optionExplanations:
+            'optionExplanations' in q ? q.optionExplanations : undefined,
+          seed: `${seed}:${q.id}`,
+        });
+
         allCards.push({
           id: q.id,
           topicId: bundle.topicId,
@@ -93,11 +102,10 @@ export const feedService = {
           difficulty: q.difficulty,
           prompt: q.prompt,
           codeSnippet: 'codeSnippet' in q ? q.codeSnippet : undefined,
-          options: q.options,
-          correctOptionIndex: q.correctOptionIndex,
+          options: shuffled.options,
+          correctOptionIndex: shuffled.correctOptionIndex,
           explanation: q.explanation,
-          optionExplanations:
-            'optionExplanations' in q ? q.optionExplanations : undefined,
+          optionExplanations: shuffled.optionExplanations,
           isWeakSpot,
         });
       }

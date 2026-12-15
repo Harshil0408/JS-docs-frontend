@@ -25,6 +25,7 @@ import {
 import { useLearningStore } from '@/stores/useLearningStore';
 import { useLabSessionStore } from '@/stores/useLabSessionStore';
 import { ProfileAccountDialog } from '@/components/auth/ProfileAccountDialog';
+import { AppTooltip, TruncatedText } from '@/features/tooltips';
 import type { PublicSidebarNav } from '@/types/nav';
 import { cn } from '@/lib/utils/cn';
 
@@ -121,21 +122,23 @@ export function LeftSidebar({ nav, onNavigate }: LeftSidebarProps) {
           </div>
           <div className="leading-none">
             <span className="block text-xs font-semibold tracking-tight">
-              Frontend Mastery Lab
+              Mastery Lab
             </span>
             <span className="block text-[10px] font-mono text-muted-foreground">
               JavaScript Docs &amp; Labs
             </span>
           </div>
         </Link>
-        <button
-          type="button"
-          onClick={() => setSearchDialogOpen(true)}
-          title="Full Search (Ctrl+K)"
-          className="rounded-sm border border-border bg-surface-subtle/60 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground transition-colors hover:text-foreground cursor-pointer"
-        >
-          ⌘K
-        </button>
+        <AppTooltip content="Search all lessons" shortcut="Ctrl+K" placement="bottom-end">
+          <button
+            type="button"
+            onClick={() => setSearchDialogOpen(true)}
+            aria-label="Open full search (Ctrl+K)"
+            className="rounded-sm border border-border bg-surface-subtle/60 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground transition-colors hover:text-foreground cursor-pointer"
+          >
+            ⌘K
+          </button>
+        </AppTooltip>
       </div>
 
       {/* Inline docs quick-filter + primary workspace links */}
@@ -151,134 +154,184 @@ export function LeftSidebar({ nav, onNavigate }: LeftSidebarProps) {
             className="w-full rounded-sm border border-border bg-background py-1.5 pl-8 pr-7 text-xs text-foreground placeholder:text-muted-foreground/80 focus:border-accent focus:outline-none"
           />
           {quickQuery ? (
-            <button
-              type="button"
-              onClick={() => setQuickQuery('')}
-              aria-label="Clear filter"
-              className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
-            >
-              <X className="h-3 w-3" />
-            </button>
+            <AppTooltip content="Clear topic filter" placement="top">
+              <button
+                type="button"
+                onClick={() => setQuickQuery('')}
+                aria-label="Clear filter"
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+              >
+                <X className="h-3 w-3" />
+              </button>
+            </AppTooltip>
           ) : null}
         </div>
 
         <nav aria-label="Workspace routes" className="grid grid-cols-2 gap-1">
-          <Link
-            href="/dashboard"
-            onClick={onNavigate}
-            className={cn(
-              'flex items-center justify-center gap-1 rounded-sm px-1.5 py-1.5 text-[11px] font-medium transition-colors',
-              pathname === '/dashboard'
-                ? 'bg-accent/12 text-accent border border-accent/30'
-                : 'border border-transparent text-muted-foreground hover:bg-surface-subtle hover:text-foreground'
-            )}
+          <AppTooltip
+            content="Learning Dashboard"
+            description="View your progress, daily puzzle, and next recommended lesson."
+            placement="right"
           >
-            <Compass className="h-3 w-3 shrink-0" />
-            <span>Overview</span>
-          </Link>
+            <Link
+              href="/dashboard"
+              onClick={onNavigate}
+              className={cn(
+                'flex items-center justify-center gap-1 rounded-sm px-1.5 py-1.5 text-[11px] font-medium transition-colors',
+                pathname === '/dashboard'
+                  ? 'bg-accent/12 text-accent border border-accent/30'
+                  : 'border border-transparent text-muted-foreground hover:bg-surface-subtle hover:text-foreground'
+              )}
+            >
+              <Compass className="h-3 w-3 shrink-0" />
+              <span>Overview</span>
+            </Link>
+          </AppTooltip>
 
-          <Link
-            href="/playground"
-            onClick={onNavigate}
-            className={cn(
-              'flex items-center justify-center gap-1 rounded-sm px-1.5 py-1.5 text-[11px] font-medium transition-colors',
-              pathname === '/playground'
-                ? 'bg-accent/12 text-accent border border-accent/30'
-                : 'border border-transparent text-muted-foreground hover:bg-surface-subtle hover:text-foreground'
-            )}
+          <AppTooltip
+            content="JS & DOM Playground"
+            description="Run JavaScript in an isolated worker or experiment with live HTML/CSS/JS."
+            placement="right"
           >
-            <Code2 className="h-3 w-3 shrink-0" />
-            <span>Playground</span>
-          </Link>
+            <Link
+              href="/playground"
+              onClick={onNavigate}
+              className={cn(
+                'flex items-center justify-center gap-1 rounded-sm px-1.5 py-1.5 text-[11px] font-medium transition-colors',
+                pathname === '/playground'
+                  ? 'bg-accent/12 text-accent border border-accent/30'
+                  : 'border border-transparent text-muted-foreground hover:bg-surface-subtle hover:text-foreground'
+              )}
+            >
+              <Code2 className="h-3 w-3 shrink-0" />
+              <span>Playground</span>
+            </Link>
+          </AppTooltip>
 
-          <Link
-            href="/projects"
-            onClick={onNavigate}
-            className={cn(
-              'flex items-center justify-center gap-1 rounded-sm px-1.5 py-1.5 text-[11px] font-medium transition-colors',
-              pathname.startsWith('/projects')
-                ? 'bg-accent/12 text-accent border border-accent/30'
-                : 'border border-transparent text-muted-foreground hover:bg-surface-subtle hover:text-foreground'
-            )}
+          <AppTooltip
+            content="Real-World Utility Builds"
+            description="Build production utilities like debounce, memoize, and rate limiters with tests."
+            placement="right"
           >
-            <Hammer className="h-3 w-3 shrink-0" />
-            <span>Builds</span>
-          </Link>
+            <Link
+              href="/projects"
+              onClick={onNavigate}
+              className={cn(
+                'flex items-center justify-center gap-1 rounded-sm px-1.5 py-1.5 text-[11px] font-medium transition-colors',
+                pathname.startsWith('/projects')
+                  ? 'bg-accent/12 text-accent border border-accent/30'
+                  : 'border border-transparent text-muted-foreground hover:bg-surface-subtle hover:text-foreground'
+              )}
+            >
+              <Hammer className="h-3 w-3 shrink-0" />
+              <span>Builds</span>
+            </Link>
+          </AppTooltip>
 
-          <Link
-            href="/revision"
-            onClick={onNavigate}
-            className={cn(
-              'flex items-center justify-center gap-1 rounded-sm px-1.5 py-1.5 text-[11px] font-medium transition-colors',
-              pathname === '/revision'
-                ? 'bg-accent/12 text-accent border border-accent/30'
-                : 'border border-transparent text-muted-foreground hover:bg-surface-subtle hover:text-foreground'
-            )}
+          <AppTooltip
+            content="Spaced Revision"
+            description="Review missed questions and topics due for recall."
+            placement="right"
           >
-            <RefreshCw className="h-3 w-3 shrink-0" />
-            <span>Revise</span>
-            {stats.revisionCount > 0 ? (
-              <span className="rounded-full bg-amber-500/15 px-1 font-mono text-[9px] text-amber-600 dark:text-amber-400">
-                {stats.revisionCount}
-              </span>
-            ) : null}
-          </Link>
+            <Link
+              href="/revision"
+              onClick={onNavigate}
+              className={cn(
+                'flex items-center justify-center gap-1 rounded-sm px-1.5 py-1.5 text-[11px] font-medium transition-colors',
+                pathname === '/revision'
+                  ? 'bg-accent/12 text-accent border border-accent/30'
+                  : 'border border-transparent text-muted-foreground hover:bg-surface-subtle hover:text-foreground'
+              )}
+            >
+              <RefreshCw className="h-3 w-3 shrink-0" />
+              <span>Revise</span>
+              {stats.revisionCount > 0 ? (
+                <span className="rounded-full bg-amber-500/15 px-1 font-mono text-[9px] text-amber-600 dark:text-amber-400">
+                  {stats.revisionCount}
+                </span>
+              ) : null}
+            </Link>
+          </AppTooltip>
 
-          <Link
-            href="/daily"
-            onClick={onNavigate}
-            className={cn(
-              'flex items-center justify-center gap-1 rounded-sm px-1.5 py-1.5 text-[11px] font-medium transition-colors',
-              pathname === '/daily'
-                ? 'bg-accent/12 text-accent border border-accent/30'
-                : 'border border-transparent text-muted-foreground hover:bg-surface-subtle hover:text-foreground'
-            )}
+          <AppTooltip
+            content="Daily 60-Second JS"
+            description="One fresh runtime brainteaser every day with live sandbox."
+            placement="right"
           >
-            <Flame className="h-3 w-3 shrink-0" />
-            <span>Daily JS</span>
-          </Link>
+            <Link
+              href="/daily"
+              onClick={onNavigate}
+              className={cn(
+                'flex items-center justify-center gap-1 rounded-sm px-1.5 py-1.5 text-[11px] font-medium transition-colors',
+                pathname === '/daily'
+                  ? 'bg-accent/12 text-accent border border-accent/30'
+                  : 'border border-transparent text-muted-foreground hover:bg-surface-subtle hover:text-foreground'
+              )}
+            >
+              <Flame className="h-3 w-3 shrink-0" />
+              <span>Daily JS</span>
+            </Link>
+          </AppTooltip>
 
-          <Link
-            href="/feed"
-            onClick={onNavigate}
-            className={cn(
-              'flex items-center justify-center gap-1 rounded-sm px-1.5 py-1.5 text-[11px] font-medium transition-colors',
-              pathname === '/feed'
-                ? 'bg-accent/12 text-accent border border-accent/30'
-                : 'border border-transparent text-muted-foreground hover:bg-surface-subtle hover:text-foreground'
-            )}
+          <AppTooltip
+            content="Quick-Fire Code Feed"
+            description="Swipe through bite-sized JS questions or try 60s Blitz mode."
+            placement="right"
           >
-            <Zap className="h-3 w-3 shrink-0" />
-            <span>Quick Feed</span>
-          </Link>
+            <Link
+              href="/feed"
+              onClick={onNavigate}
+              className={cn(
+                'flex items-center justify-center gap-1 rounded-sm px-1.5 py-1.5 text-[11px] font-medium transition-colors',
+                pathname === '/feed'
+                  ? 'bg-accent/12 text-accent border border-accent/30'
+                  : 'border border-transparent text-muted-foreground hover:bg-surface-subtle hover:text-foreground'
+              )}
+            >
+              <Zap className="h-3 w-3 shrink-0" />
+              <span>Quick Feed</span>
+            </Link>
+          </AppTooltip>
 
-          <Link
-            href="/bug-lab"
-            onClick={onNavigate}
-            className={cn(
-              'flex items-center justify-center gap-1 rounded-sm px-1.5 py-1.5 text-[11px] font-medium transition-colors',
-              pathname === '/bug-lab'
-                ? 'bg-accent/12 text-accent border border-accent/30'
-                : 'border border-transparent text-muted-foreground hover:bg-surface-subtle hover:text-foreground'
-            )}
+          <AppTooltip
+            content="Live Bug Lab"
+            description="Debug real broken frontend widgets and verify your fix live."
+            placement="right"
           >
-            <Bug className="h-3 w-3 shrink-0" />
-            <span>Bug Lab</span>
-          </Link>
+            <Link
+              href="/bug-lab"
+              onClick={onNavigate}
+              className={cn(
+                'flex items-center justify-center gap-1 rounded-sm px-1.5 py-1.5 text-[11px] font-medium transition-colors',
+                pathname === '/bug-lab'
+                  ? 'bg-accent/12 text-accent border border-accent/30'
+                  : 'border border-transparent text-muted-foreground hover:bg-surface-subtle hover:text-foreground'
+              )}
+            >
+              <Bug className="h-3 w-3 shrink-0" />
+              <span>Bug Lab</span>
+            </Link>
+          </AppTooltip>
 
-          <Link
-            href="/milestones"
-            onClick={onNavigate}
-            className={cn(
-              'flex items-center justify-center gap-1 rounded-sm px-1.5 py-1.5 text-[11px] font-medium transition-colors',
-              pathname === '/milestones'
-                ? 'bg-accent/12 text-accent border border-accent/30'
-                : 'border border-transparent text-muted-foreground hover:bg-surface-subtle hover:text-foreground'
-            )}
+          <AppTooltip
+            content="Mastery Milestones"
+            description="Track Stage 1–9 badges and download your shareable PNG skill card."
+            placement="right"
           >
-            <Award className="h-3 w-3 shrink-0" />
-            <span>Milestones</span>
-          </Link>
+            <Link
+              href="/milestones"
+              onClick={onNavigate}
+              className={cn(
+                'flex items-center justify-center gap-1 rounded-sm px-1.5 py-1.5 text-[11px] font-medium transition-colors',
+                pathname === '/milestones'
+                  ? 'bg-accent/12 text-accent border border-accent/30'
+                  : 'border border-transparent text-muted-foreground hover:bg-surface-subtle hover:text-foreground'
+              )}
+            >
+              <Award className="h-3 w-3 shrink-0" />
+              <span>Milestones</span>
+            </Link>
+          </AppTooltip>
         </nav>
 
         {/* Status Filter Tabs */}
@@ -289,26 +342,39 @@ export function LeftSidebar({ nav, onNavigate }: LeftSidebarProps) {
         >
           {(
             [
-              { id: 'all', label: `All (${stats.total})` },
-              { id: 'completed', label: `Done (${stats.completed})` },
-              { id: 'bookmarked', label: `Saved (${stats.bookmarked})` },
+              {
+                id: 'all',
+                label: `All (${stats.total})`,
+                tip: 'Show every lesson across all 9 stages.',
+              },
+              {
+                id: 'completed',
+                label: `Done (${stats.completed})`,
+                tip: 'Show only lessons you have marked as understood.',
+              },
+              {
+                id: 'bookmarked',
+                label: `Saved (${stats.bookmarked})`,
+                tip: 'Show only lessons you bookmarked for later.',
+              },
             ] as const
           ).map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={filter === tab.id}
-              onClick={() => setFilter(tab.id)}
-              className={cn(
-                'rounded-sm px-1.5 py-1 text-[10px] font-medium transition-colors cursor-pointer truncate',
-                filter === tab.id
-                  ? 'bg-surface-subtle text-foreground border border-border'
-                  : 'border border-transparent text-muted-foreground hover:bg-surface-subtle/60 hover:text-foreground'
-              )}
-            >
-              {tab.label}
-            </button>
+            <AppTooltip key={tab.id} content={tab.tip} placement="bottom">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={filter === tab.id}
+                onClick={() => setFilter(tab.id)}
+                className={cn(
+                  'rounded-sm px-1.5 py-1 text-[10px] font-medium transition-colors cursor-pointer truncate',
+                  filter === tab.id
+                    ? 'bg-surface-subtle text-foreground border border-border'
+                    : 'border border-transparent text-muted-foreground hover:bg-surface-subtle/60 hover:text-foreground'
+                )}
+              >
+                {tab.label}
+              </button>
+            </AppTooltip>
           ))}
         </div>
       </div>
@@ -434,7 +500,6 @@ export function LeftSidebar({ nav, onNavigate }: LeftSidebarProps) {
                                     href={topic.href}
                                     scroll={false}
                                     onClick={onNavigate}
-                                    title={topic.title}
                                     data-active-topic={isActive ? 'true' : undefined}
                                     className={cn(
                                       'group relative flex items-center justify-between gap-2 rounded-sm px-2 py-1.5 text-[12px] leading-snug transition-colors',
@@ -443,29 +508,50 @@ export function LeftSidebar({ nav, onNavigate }: LeftSidebarProps) {
                                         : 'text-muted-foreground hover:bg-surface-subtle/70 hover:text-foreground'
                                     )}
                                   >
-                                    <span className="min-w-0 break-words">
-                                      {displayLabel}
-                                    </span>
+                                    <TruncatedText
+                                      text={displayLabel}
+                                      lines={1}
+                                      placement="right"
+                                      className="min-w-0 flex-1"
+                                    />
 
                                     <span className="flex shrink-0 items-center gap-1">
                                       {topic.labKind ? (
-                                        <span
-                                          title="Interactive Visualizer Lab"
-                                          className="text-accent/70"
+                                        <AppTooltip
+                                          content="Includes interactive visualizer lab"
+                                          placement="right"
                                         >
-                                          <FlaskConical className="h-3 w-3" />
-                                        </span>
+                                          <span className="text-accent/70">
+                                            <FlaskConical className="h-3 w-3" />
+                                          </span>
+                                        </AppTooltip>
                                       ) : null}
                                       {rec?.bookmarked ? (
-                                        <Bookmark className="h-3 w-3 fill-amber-500 text-amber-500" />
+                                        <AppTooltip
+                                          content="Saved for later"
+                                          placement="right"
+                                        >
+                                          <span>
+                                            <Bookmark className="h-3 w-3 fill-amber-500 text-amber-500" />
+                                          </span>
+                                        </AppTooltip>
                                       ) : null}
                                       {isDone ? (
-                                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+                                        <AppTooltip
+                                          content="Understood"
+                                          placement="right"
+                                        >
+                                          <span>
+                                            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+                                          </span>
+                                        </AppTooltip>
                                       ) : isExplored ? (
-                                        <span
-                                          className="h-1.5 w-1.5 rounded-full bg-accent"
-                                          title="Explored"
-                                        />
+                                        <AppTooltip
+                                          content="Explored — practice to mark understood"
+                                          placement="right"
+                                        >
+                                          <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+                                        </AppTooltip>
                                       ) : null}
                                     </span>
                                   </Link>

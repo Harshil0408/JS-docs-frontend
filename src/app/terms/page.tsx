@@ -10,7 +10,7 @@ import { canonicalUrl, SITE_NAME } from '@/lib/seo/metadata';
 export const metadata: Metadata = {
   title: 'Terms of Service',
   description:
-    'Terms of Service governing use of Frontend Mastery Lab, educational content scope, code sandbox usage, account responsibilities, and disclaimers.',
+    'Terms of Service governing use of Mastery Lab, educational content scope, code sandbox usage, account responsibilities, and disclaimers.',
   alternates: {
     canonical: '/terms',
   },
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     type: 'article',
     title: `Terms of Service — ${SITE_NAME}`,
     description:
-      'Clear usage terms, educational limitations, and user-submitted code boundaries for Frontend Mastery Lab.',
+      'Clear usage terms, educational limitations, and user-submitted code boundaries for Mastery Lab.',
     url: canonicalUrl('/terms'),
   },
 };
@@ -74,7 +74,7 @@ export default function TermsPage() {
             2. Educational Purpose &amp; No Career or Outcome Guarantees
           </h2>
           <p>
-            Frontend Mastery Lab provides interactive software engineering
+            Mastery Lab provides interactive software engineering
             explanations, visualizations, recall questions, and coding exercises
             strictly for <strong className="text-foreground">educational purposes</strong>.
             Using this platform does not guarantee job placement, salary

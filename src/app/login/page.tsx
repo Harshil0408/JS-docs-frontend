@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: 'Sign In',
   description:
-    'Sign in to your Frontend Mastery Lab account with email & password, Google, or GitHub.',
+    'Sign in to your Mastery Lab account with email & password, Google, or GitHub.',
   robots: {
     index: false,
     follow: true,

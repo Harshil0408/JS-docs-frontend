@@ -1,5 +1,5 @@
 export const LEGAL_CONFIG = {
-  productName: 'Frontend Mastery Lab',
+  productName: 'Mastery Lab',
   jurisdiction: 'India (Initial Jurisdiction)',
   operatorEntity:
     process.env.NEXT_PUBLIC_OPERATOR_ENTITY ||
@@ -31,6 +31,26 @@ export function hasConfiguredOwnerContact(): boolean {
     Boolean(process.env.NEXT_PUBLIC_OPERATOR_ENTITY) &&
     Boolean(process.env.NEXT_PUBLIC_GRIEVANCE_EMAIL)
   );
+}
+
+/**
+ * Returns only real, configured legal metadata values for public UI surfaces
+ * such as the footer. Unset environment variables resolve to null so internal
+ * configuration placeholders are never rendered to visitors.
+ */
+export function getConfiguredFooterLegalFields(): {
+  operatorEntity: string | null;
+  grievanceContactName: string | null;
+  grievanceEmail: string | null;
+  supportEmail: string | null;
+} {
+  return {
+    operatorEntity: process.env.NEXT_PUBLIC_OPERATOR_ENTITY?.trim() || null,
+    grievanceContactName:
+      process.env.NEXT_PUBLIC_GRIEVANCE_CONTACT_NAME?.trim() || null,
+    grievanceEmail: process.env.NEXT_PUBLIC_GRIEVANCE_EMAIL?.trim() || null,
+    supportEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL?.trim() || null,
+  };
 }
 
 /**

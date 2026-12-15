@@ -6,7 +6,7 @@ import { FrostedCorners } from '@/features/winter-effects';
 
 export const metadata: Metadata = {
   title: 'Forgot Password',
-  description: 'Request a one-time password reset link for your Frontend Mastery Lab account.',
+  description: 'Request a one-time password reset link for your Mastery Lab account.',
   robots: { index: false, follow: false },
 };
 

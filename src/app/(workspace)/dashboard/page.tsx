@@ -1,8 +1,6 @@
-import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { WorkspaceMetaSync } from '@/components/layout/WorkspaceMetaSync';
 import { DashboardCurriculumModules } from '@/features/progress/components/DashboardCurriculumModules';
-import { DashboardProgressSkeleton } from '@/features/progress/components/DashboardProgressSkeleton';
 import { DashboardUserProgressStream } from '@/features/progress/components/DashboardUserProgressStream';
 
 export const metadata: Metadata = {
@@ -20,10 +18,7 @@ export default function DashboardPage() {
     <>
       <WorkspaceMetaSync breadcrumb="Workspace › Learning Overview" />
       <div className="space-y-6">
-        <Suspense fallback={<DashboardProgressSkeleton />}>
-          <DashboardUserProgressStream />
-        </Suspense>
-
+        <DashboardUserProgressStream />
         <DashboardCurriculumModules />
       </div>
     </>

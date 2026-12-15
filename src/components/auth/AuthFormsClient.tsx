@@ -175,7 +175,7 @@ export function LoginFormClient({
           </span>
         </div>
         <h1 className="text-lg font-semibold tracking-tight text-foreground">
-          Sign in to Frontend Mastery Lab
+          Sign in to Mastery Lab
         </h1>
         <p className="text-xs text-muted-foreground">
           Load your saved roadmap mastery, coding solutions, practice sessions,
@@ -325,7 +325,7 @@ export function RegisterFormClient() {
             </span>
           </div>
           <h1 className="text-lg font-semibold tracking-tight text-foreground">
-            Create your Frontend Mastery Lab account
+            Create your Mastery Lab account
           </h1>
           <p className="text-xs text-muted-foreground">
             Sign up with Google, GitHub, or your email and password to persist

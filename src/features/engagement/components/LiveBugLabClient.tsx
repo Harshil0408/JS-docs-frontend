@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { AppTooltip, TruncatedText } from '@/features/tooltips';
 import {
   LIVE_BUG_SCENARIOS,
   type LiveBugScenario,
@@ -196,15 +197,23 @@ export function LiveBugLabClient() {
               )}
             >
               <div className="min-w-0 space-y-0.5">
-                <p className="truncate text-xs font-semibold text-foreground">
-                  {item.title}
-                </p>
+                <TruncatedText
+                  text={item.title}
+                  as="p"
+                  lines={1}
+                  placement="top-start"
+                  className="text-xs font-semibold text-foreground"
+                />
                 <p className="font-mono text-[10px] text-muted-foreground">
                   {item.category} · {item.difficulty}
                 </p>
               </div>
               {solved ? (
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
+                <AppTooltip content="Bug fixed and verified" placement="top">
+                  <span>
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
+                  </span>
+                </AppTooltip>
               ) : (
                 <Badge variant="outline" className="shrink-0 text-[10px]">
                   Bug

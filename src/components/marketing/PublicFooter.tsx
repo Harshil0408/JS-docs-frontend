@@ -1,22 +1,26 @@
 import Link from 'next/link';
-import { Layers } from 'lucide-react';
-import { LEGAL_CONFIG } from '@/config/legal';
+import { BrandLogo } from '@/components/shared/BrandLogo';
+import {
+  getConfiguredFooterLegalFields,
+  LEGAL_CONFIG,
+} from '@/config/legal';
 import { FooterAccountLinksClient } from '@/features/marketing/components/LandingAuthCtaClient';
 
 export function PublicFooter() {
+  const configured = getConfiguredFooterLegalFields();
+  const hasOperatorBlock = Boolean(
+    configured.operatorEntity ||
+      configured.grievanceContactName ||
+      configured.grievanceEmail ||
+      configured.supportEmail
+  );
+
   return (
-    <footer className="fml-snow-edge border-t border-border bg-surface">
+    <footer className="border-t border-border bg-surface">
       <div className="mx-auto w-full max-w-[1760px] px-5 py-12 sm:px-8 lg:px-12 xl:px-16">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-3">
-            <div className="flex items-center gap-2 text-foreground">
-              <div className="flex h-6 w-6 items-center justify-center rounded-sm border border-accent/40 bg-accent/10 text-accent">
-                <Layers className="h-3.5 w-3.5" />
-              </div>
-              <span className="text-xs font-semibold tracking-tight">
-                {LEGAL_CONFIG.productName}
-              </span>
-            </div>
+            <BrandLogo size="sm" />
             <p className="text-xs leading-relaxed text-muted-foreground">
               Practical frontend engineering platform built to help developers
               understand execution internals, memory models, async mechanics, and
@@ -102,15 +106,36 @@ export function PublicFooter() {
           </div>
         </div>
 
-        <div className="mt-10 space-y-1.5 border-t border-border pt-6 text-[11px] text-muted-foreground">
-          <p>
-            <strong className="text-foreground">Operator:</strong>{' '}
-            {LEGAL_CONFIG.operatorEntity} ·{' '}
-            <strong className="text-foreground">Privacy &amp; Grievance Contact:</strong>{' '}
-            {LEGAL_CONFIG.privacyGrievanceContactName} ({LEGAL_CONFIG.privacyGrievanceEmail})
-          </p>
-          <p>{LEGAL_CONFIG.legalReviewStatus}</p>
-        </div>
+        {hasOperatorBlock ? (
+          <div className="mt-10 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-border pt-6 text-[11px] text-muted-foreground">
+            {configured.operatorEntity ? (
+              <span>
+                <strong className="text-foreground">Operator:</strong>{' '}
+                {configured.operatorEntity}
+              </span>
+            ) : null}
+            {configured.grievanceContactName || configured.grievanceEmail ? (
+              <span>
+                <strong className="text-foreground">
+                  Privacy &amp; Grievance Contact:
+                </strong>{' '}
+                {[configured.grievanceContactName, configured.grievanceEmail]
+                  .filter(Boolean)
+                  .join(' — ')}
+              </span>
+            ) : null}
+            {configured.supportEmail ? (
+              <span>
+                <strong className="text-foreground">Support:</strong>{' '}
+                {configured.supportEmail}
+              </span>
+            ) : null}
+          </div>
+        ) : (
+          <div className="mt-10 border-t border-border pt-6 text-[11px] text-muted-foreground">
+            <span>{LEGAL_CONFIG.productName} · JavaScript Engineering Docs &amp; Practice</span>
+          </div>
+        )}
       </div>
     </footer>
   );

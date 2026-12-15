@@ -203,7 +203,7 @@ export const getPublicTopicPagePayload = cache(
       topic,
       stageLabel: stage?.stageLabel,
       weekNumber: stage?.number ?? 1,
-      weekTitle: stage?.title ?? 'Frontend Mastery Lab',
+      weekTitle: stage?.title ?? 'Mastery Lab',
       moduleCode: mod?.code ?? '',
       moduleTitle: mod?.title ?? '',
       specOrigin: topic.specOrigin ?? bundle.guide.officialDefinition?.specOrigin,

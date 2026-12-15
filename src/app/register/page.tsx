@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: 'Create Account',
   description:
-    'Create a learner account on Frontend Mastery Lab using email & password, Google, or GitHub.',
+    'Create a learner account on Mastery Lab using email & password, Google, or GitHub.',
   robots: {
     index: false,
     follow: true,

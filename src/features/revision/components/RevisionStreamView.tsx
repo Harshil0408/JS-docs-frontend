@@ -23,6 +23,7 @@ export async function RevisionStreamView() {
       topicTitle: c.topic.title,
       topicHref: c.topicHref,
       moduleCode: c.moduleCode,
+      difficulty: c.topic.difficulty ?? 'beginner',
       shortProblem: c.topic.shortProblem,
       internalMechanism: c.topic.internalMechanism,
       reason: c.reason,

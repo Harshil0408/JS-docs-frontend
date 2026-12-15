@@ -12,18 +12,15 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { ALL_PRIMARY_NAV_ITEMS } from '@/config/navigation';
+import { AppTooltip, TruncatedText } from '@/features/tooltips';
 import { useLabSessionStore } from '@/stores/useLabSessionStore';
 import { useLearningStore } from '@/stores/useLearningStore';
-import type { SidebarModuleNav } from '@/types/nav';
 import { cn } from '@/lib/utils/cn';
-
-interface TopicSearchDialogProps {
-  modules: SidebarModuleNav[];
-}
 
 interface SearchHit {
   id: string;
-  kind: 'lesson' | 'group' | 'project';
+  kind: 'lesson' | 'group' | 'project' | 'destination';
   title: string;
   href: string;
   badge: string;
@@ -42,7 +39,28 @@ const SUGGESTED_QUERIES = [
   'temporal dead zone',
 ];
 
-export function TopicSearchDialog({ modules }: TopicSearchDialogProps) {
+const WORKSPACE_DESTINATIONS: SearchHit[] = [
+  ...ALL_PRIMARY_NAV_ITEMS.map((item) => ({
+    id: `dest-${item.id}`,
+    kind: 'destination' as const,
+    title: item.label,
+    href: item.href,
+    badge: 'Workspace',
+    concepts: [item.section],
+    excerpt: item.description,
+  })),
+  {
+    id: 'dest-settings',
+    kind: 'destination',
+    title: 'Settings & Backup',
+    href: '/settings',
+    badge: 'Workspace',
+    concepts: ['preferences', 'theme', 'export', 'winter'],
+    excerpt: 'Configure editor defaults, theme, Winter Effects, and JSON backups.',
+  },
+];
+
+export function TopicSearchDialog() {
   const router = useRouter();
   const open = useLabSessionStore((s) => s.searchDialogOpen);
   const setOpen = useLabSessionStore((s) => s.setSearchDialogOpen);
@@ -62,21 +80,6 @@ export function TopicSearchDialog({ modules }: TopicSearchDialogProps) {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [open, setOpen]);
-
-  const localItems = useMemo<SearchHit[]>(
-    () =>
-      modules.flatMap((mod) =>
-        mod.topics.map((topic) => ({
-          id: topic.id,
-          kind: 'lesson',
-          title: topic.title,
-          href: topic.href,
-          badge: mod.code,
-          concepts: topic.concepts,
-        }))
-      ),
-    [modules]
-  );
 
   // Full-content server search (debounced) across all 124 lessons, errors, mistakes, code & groups
   useEffect(() => {
@@ -98,7 +101,7 @@ export function TopicSearchDialog({ modules }: TopicSearchDialogProps) {
           setSelectedIndex(0);
         }
       } catch {
-        // Fallback to local filter cleanly if aborted or offline
+        // Ignore abort or offline errors
       } finally {
         setSearching(false);
       }
@@ -112,17 +115,15 @@ export function TopicSearchDialog({ modules }: TopicSearchDialogProps) {
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return localItems.slice(0, 15);
-    if (remoteHits !== null) return remoteHits;
-    return localItems
-      .filter(
-        (item) =>
-          item.title.toLowerCase().includes(q) ||
-          item.badge.toLowerCase().includes(q) ||
-          item.concepts.some((c) => c.toLowerCase().includes(q))
-      )
-      .slice(0, 20);
-  }, [remoteHits, localItems, query]);
+    if (!q) return WORKSPACE_DESTINATIONS;
+    const matchedDestinations = WORKSPACE_DESTINATIONS.filter(
+      (item) =>
+        item.title.toLowerCase().includes(q) ||
+        (item.excerpt ?? '').toLowerCase().includes(q) ||
+        item.concepts.some((c) => c.toLowerCase().includes(q))
+    );
+    return [...matchedDestinations, ...(remoteHits ?? [])].slice(0, 20);
+  }, [remoteHits, query]);
 
   const handleSelect = (href: string) => {
     setOpen(false);
@@ -227,23 +228,38 @@ export function TopicSearchDialog({ modules }: TopicSearchDialogProps) {
                           >
                             {item.badge}
                           </Badge>
-                          <span className="truncate text-xs font-medium text-foreground">
-                            {item.title}
-                          </span>
+                          <TruncatedText
+                            text={item.title}
+                            lines={1}
+                            placement="top-start"
+                            className="text-xs font-medium text-foreground"
+                          />
                         </span>
                         <span className="flex shrink-0 items-center gap-1">
                           {progress?.bookmarked ? (
-                            <Bookmark className="h-3 w-3 fill-amber-500 text-amber-500" />
+                            <AppTooltip content="Saved for later" placement="left">
+                              <span>
+                                <Bookmark className="h-3 w-3 fill-amber-500 text-amber-500" />
+                              </span>
+                            </AppTooltip>
                           ) : null}
                           {progress?.status === 'understood' ? (
-                            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+                            <AppTooltip content="Understood" placement="left">
+                              <span>
+                                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+                              </span>
+                            </AppTooltip>
                           ) : null}
                         </span>
                       </div>
                       {item.excerpt ? (
-                        <p className="line-clamp-1 text-[11px] text-muted-foreground">
-                          {item.excerpt}
-                        </p>
+                        <TruncatedText
+                          text={item.excerpt}
+                          as="p"
+                          lines={1}
+                          placement="bottom-start"
+                          className="text-[11px] text-muted-foreground"
+                        />
                       ) : null}
                     </button>
                   </li>

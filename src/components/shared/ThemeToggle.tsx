@@ -4,6 +4,7 @@ import { useRef, useSyncExternalStore, type MouseEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { useTheme } from 'next-themes';
 import { Monitor, Moon, Sun } from 'lucide-react';
+import { AppTooltip } from '@/features/tooltips';
 import { cn } from '@/lib/utils/cn';
 
 const emptySubscribe = () => () => {};
@@ -103,78 +104,89 @@ export function ThemeToggle({
 
   if (compact) {
     return (
-      <button
-        ref={triggerRef}
-        type="button"
-        onClick={(e) => applyThemeWithSpread(nextTheme, e)}
-        aria-label={`Switch to ${nextTheme} theme`}
-        title={`Switch to ${nextTheme} theme`}
-        className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border bg-surface text-foreground transition-colors hover:bg-surface-subtle cursor-pointer"
-      >
-        {isDark ? (
-          <Sun className="h-4 w-4 text-amber-400" />
-        ) : (
-          <Moon className="h-4 w-4 text-accent" />
-        )}
-      </button>
+      <AppTooltip content={`Switch to ${nextTheme} theme`} placement="bottom">
+        <button
+          ref={triggerRef}
+          type="button"
+          onClick={(e) => applyThemeWithSpread(nextTheme, e)}
+          aria-label={`Switch to ${nextTheme} theme`}
+          className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border bg-surface text-foreground transition-colors hover:bg-surface-subtle cursor-pointer"
+        >
+          {isDark ? (
+            <Sun className="h-4 w-4 text-amber-400" />
+          ) : (
+            <Moon className="h-4 w-4 text-accent" />
+          )}
+        </button>
+      </AppTooltip>
     );
   }
 
   return (
     <div className="inline-flex items-center gap-1.5">
-      <button
-        ref={triggerRef}
-        type="button"
-        role="switch"
-        aria-checked={isDark}
-        aria-label={`Switch to ${nextTheme} theme`}
-        title={`Current theme: ${isDark ? 'Dark' : 'Light'} (click to switch to ${nextTheme})`}
-        onClick={(e) => applyThemeWithSpread(nextTheme, e)}
-        className="relative inline-flex h-8 w-[62px] shrink-0 items-center justify-between rounded-full border border-border bg-surface-subtle/90 px-1.5 shadow-inner hover:border-foreground/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer"
+      <AppTooltip
+        content={`Switch to ${nextTheme} theme`}
+        description={`Currently using ${isDark ? 'Dark' : 'Light'} mode.`}
+        placement="bottom"
       >
-        <Sun
-          className={cn(
-            'h-3.5 w-3.5 transition-opacity duration-200',
-            isDark ? 'text-muted-foreground/50 opacity-70' : 'opacity-0'
-          )}
-        />
-        <Moon
-          className={cn(
-            'h-3.5 w-3.5 transition-opacity duration-200',
-            isDark ? 'opacity-0' : 'text-muted-foreground/55 opacity-75'
-          )}
-        />
-
-        <span
-          className={cn(
-            'pointer-events-none absolute top-1 left-1 flex h-6 w-6 items-center justify-center rounded-full border border-border bg-surface shadow-xs transition-transform duration-300 ease-out',
-            isDark ? 'translate-x-[28px]' : 'translate-x-0'
-          )}
+        <button
+          ref={triggerRef}
+          type="button"
+          role="switch"
+          aria-checked={isDark}
+          aria-label={`Switch to ${nextTheme} theme`}
+          onClick={(e) => applyThemeWithSpread(nextTheme, e)}
+          className="relative inline-flex h-8 w-[62px] shrink-0 items-center justify-between rounded-full border border-border bg-surface-subtle/90 px-1.5 shadow-inner hover:border-foreground/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer"
         >
-          {isDark ? (
-            <Moon className="h-3.5 w-3.5 text-accent" />
-          ) : (
-            <Sun className="h-3.5 w-3.5 text-amber-500" />
-          )}
-        </span>
-      </button>
+          <Sun
+            className={cn(
+              'h-3.5 w-3.5 transition-opacity duration-200',
+              isDark ? 'text-muted-foreground/50 opacity-70' : 'opacity-0'
+            )}
+          />
+          <Moon
+            className={cn(
+              'h-3.5 w-3.5 transition-opacity duration-200',
+              isDark ? 'opacity-0' : 'text-muted-foreground/55 opacity-75'
+            )}
+          />
+
+          <span
+            className={cn(
+              'pointer-events-none absolute top-1 left-1 flex h-6 w-6 items-center justify-center rounded-full border border-border bg-surface shadow-xs transition-transform duration-300 ease-out',
+              isDark ? 'translate-x-[28px]' : 'translate-x-0'
+            )}
+          >
+            {isDark ? (
+              <Moon className="h-3.5 w-3.5 text-accent" />
+            ) : (
+              <Sun className="h-3.5 w-3.5 text-amber-500" />
+            )}
+          </span>
+        </button>
+      </AppTooltip>
 
       {showSystemReset ? (
-        <button
-          type="button"
-          onClick={(e) => applyThemeWithSpread('system', e)}
-          title="Match operating system theme"
-          aria-label="Match operating system theme"
-          className={cn(
-            'inline-flex h-7 items-center gap-1 rounded-full border px-2.5 text-[11px] font-medium transition-colors cursor-pointer',
-            theme === 'system'
-              ? 'border-accent/50 bg-accent/10 text-accent'
-              : 'border-border bg-surface text-muted-foreground hover:text-foreground'
-          )}
+        <AppTooltip
+          content="Match system theme"
+          description="Automatically follow your device light or dark preference."
+          placement="bottom"
         >
-          <Monitor className="h-3 w-3" />
-          <span>Auto</span>
-        </button>
+          <button
+            type="button"
+            onClick={(e) => applyThemeWithSpread('system', e)}
+            aria-label="Match operating system theme"
+            className={cn(
+              'inline-flex h-7 items-center gap-1 rounded-full border px-2.5 text-[11px] font-medium transition-colors cursor-pointer',
+              theme === 'system'
+                ? 'border-accent/50 bg-accent/10 text-accent'
+                : 'border-border bg-surface text-muted-foreground hover:text-foreground'
+            )}
+          >
+            <Monitor className="h-3 w-3" />
+            <span>Auto</span>
+          </button>
+        </AppTooltip>
       ) : null}
     </div>
   );

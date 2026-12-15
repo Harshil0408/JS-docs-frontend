@@ -54,7 +54,7 @@ function downloadSnapshotPng(params: {
   // Brand header
   ctx.fillStyle = '#38bdf8';
   ctx.font = '600 18px ui-monospace, SFMono-Regular, monospace';
-  ctx.fillText('FRONTEND MASTERY LAB · VERIFIED SKILL SNAPSHOT', 76, 102);
+  ctx.fillText('Mastery Lab · VERIFIED SKILL SNAPSHOT', 76, 102);
 
   // Learner name
   ctx.fillStyle = '#f8fafc';
@@ -175,7 +175,7 @@ export function MilestonesHubClient() {
 
   const handleCopyText = async () => {
     const text = [
-      `Frontend Mastery Lab — Verified Skill Snapshot (${learnerName})`,
+      `Mastery Lab — Verified Skill Snapshot (${learnerName})`,
       `• Lessons Understood: ${metrics.understoodTopics}/${metrics.totalTopics}`,
       `• Live Frontend Bugs Squashed: ${metrics.bugsSolved}/${metrics.totalBugs}`,
       `• Daily 60s JS Solved: ${metrics.dailySolvedCount}`,

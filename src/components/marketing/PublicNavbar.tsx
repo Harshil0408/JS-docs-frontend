@@ -3,22 +3,16 @@
 import { useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, Layers, LogOut, Menu } from 'lucide-react';
+import { ArrowRight, LogOut, Menu } from 'lucide-react';
 import { signOutProfileAction } from '@/app/actions/auth.actions';
+import { BrandLogo } from '@/components/shared/BrandLogo';
 import { ThemeToggle } from '@/components/shared/ThemeToggle';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
+import { PUBLIC_NAV_LINKS } from '@/config/navigation';
 import { useLearningStore } from '@/stores/useLearningStore';
 
 const NOOP_SUBSCRIBE = () => () => {};
-
-const NAV_LINKS = [
-  { href: '/javascript', label: 'JavaScript Docs' },
-  { href: '/daily', label: 'Daily JS' },
-  { href: '/feed', label: 'Quick Feed' },
-  { href: '/bug-lab', label: 'Bug Lab' },
-  { href: '/features', label: 'Features' },
-] as const;
 
 export function PublicNavbar() {
   const router = useRouter();
@@ -49,21 +43,17 @@ export function PublicNavbar() {
         <div className="flex items-center gap-6">
           <Link
             href="/"
-            className="flex items-center gap-2 text-foreground transition-opacity hover:opacity-90"
+            aria-label="Mastery Lab Home"
+            className="flex items-center transition-opacity hover:opacity-90"
           >
-            <div className="flex h-7 w-7 items-center justify-center rounded-sm border border-accent/40 bg-accent/10 text-accent">
-              <Layers className="h-4 w-4" />
-            </div>
-            <span className="text-sm font-semibold tracking-tight">
-              Frontend Mastery Lab
-            </span>
+            <BrandLogo size="md" />
           </Link>
 
           <nav
             aria-label="Primary site navigation"
             className="hidden items-center gap-5 md:flex"
           >
-            {NAV_LINKS.map((item) => (
+            {PUBLIC_NAV_LINKS.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
@@ -133,15 +123,15 @@ export function PublicNavbar() {
 
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
         <SheetContent side="right" className="w-72 p-5">
-          <SheetTitle className="text-sm font-semibold text-foreground">
-            Frontend Mastery Lab
+          <SheetTitle className="flex items-center">
+            <BrandLogo size="sm" />
           </SheetTitle>
 
           <nav
             aria-label="Mobile site navigation"
             className="mt-5 flex flex-col gap-1"
           >
-            {NAV_LINKS.map((item) => (
+            {PUBLIC_NAV_LINKS.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
@@ -151,13 +141,6 @@ export function PublicNavbar() {
                 {item.label}
               </Link>
             ))}
-            <Link
-              href="/projects"
-              onClick={() => setMobileOpen(false)}
-              className="rounded-sm px-2.5 py-2 text-xs font-medium text-foreground hover:bg-surface-subtle"
-            >
-              Real-World Builds
-            </Link>
           </nav>
 
           <div className="mt-6 flex flex-col gap-2 border-t border-border pt-4">

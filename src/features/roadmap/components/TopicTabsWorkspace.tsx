@@ -1,8 +1,10 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, type ReactNode } from 'react';
 import { BookOpen, Cpu, FlaskConical, Sparkles } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { AppTooltip } from '@/features/tooltips';
+import { useUrlParamState } from '@/hooks/useUrlTabState';
 import { useLabSessionStore } from '@/stores/useLabSessionStore';
 import { useLearningStore } from '@/stores/useLearningStore';
 import type { LabKind } from '@/types/curriculum';
@@ -31,7 +33,26 @@ export function TopicTabsWorkspace({
   const hydrated = useLearningStore((s) => s.hydrated);
   const visitTopic = useLearningStore((s) => s.visitTopic);
   const setTelemetry = useLabSessionStore((s) => s.setTelemetry);
-  const [activeTab, setActiveTab] = useState<WorkspaceTabValue>('guide');
+  const hasLab = Boolean(labKind && labSlot);
+  const hasPractice = Boolean(practiceSlot);
+  const hasChallenges = Boolean(challengesSlot);
+
+  const isValidTab = useCallback(
+    (v: string): v is WorkspaceTabValue => {
+      if (v === 'guide') return true;
+      if (v === 'lab') return hasLab;
+      if (v === 'practice') return hasPractice;
+      if (v === 'challenges') return hasChallenges;
+      return false;
+    },
+    [hasChallenges, hasLab, hasPractice]
+  );
+
+  const [activeTab, setActiveTab] = useUrlParamState<WorkspaceTabValue>(
+    'tab',
+    'guide',
+    isValidTab
+  );
   const visitedRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -39,10 +60,6 @@ export function TopicTabsWorkspace({
     visitedRef.current = topicId;
     visitTopic(topicId);
   }, [hydrated, topicId, visitTopic]);
-
-  const hasLab = Boolean(labKind && labSlot);
-  const hasPractice = Boolean(practiceSlot);
-  const hasChallenges = Boolean(challengesSlot);
 
   useEffect(() => {
     setTelemetry({
@@ -82,7 +99,7 @@ export function TopicTabsWorkspace({
     };
     window.addEventListener('fml:switch-topic-tab', onSwitchTab);
     return () => window.removeEventListener('fml:switch-topic-tab', onSwitchTab);
-  }, [hasChallenges, hasLab, hasPractice]);
+  }, [hasChallenges, hasLab, hasPractice, setActiveTab]);
 
   return (
     <Tabs
@@ -90,27 +107,59 @@ export function TopicTabsWorkspace({
       onValueChange={(v) => setActiveTab(v as WorkspaceTabValue)}
     >
       <TabsList className="w-full justify-start overflow-x-auto">
-        <TabsTrigger value="guide" className="gap-1.5">
-          <BookOpen className="h-3.5 w-3.5" />
-          <span>Concept Guide</span>
-        </TabsTrigger>
+        <AppTooltip
+          content="Concept Guide"
+          description="Read step-by-step explanations with runnable code examples."
+          placement="bottom"
+        >
+          <span className="inline-flex">
+            <TabsTrigger value="guide" className="gap-1.5">
+              <BookOpen className="h-3.5 w-3.5" />
+              <span>Concept Guide</span>
+            </TabsTrigger>
+          </span>
+        </AppTooltip>
         {hasLab ? (
-          <TabsTrigger value="lab" className="gap-1.5">
-            <Cpu className="h-3.5 w-3.5" />
-            <span>Interactive Lab</span>
-          </TabsTrigger>
+          <AppTooltip
+            content="Interactive Lab"
+            description="Step through live runtime visuals for stack, scope, memory, or queues."
+            placement="bottom"
+          >
+            <span className="inline-flex">
+              <TabsTrigger value="lab" className="gap-1.5">
+                <Cpu className="h-3.5 w-3.5" />
+                <span>Interactive Lab</span>
+              </TabsTrigger>
+            </span>
+          </AppTooltip>
         ) : null}
         {hasPractice ? (
-          <TabsTrigger value="practice" className="gap-1.5">
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>Practice (5Q)</span>
-          </TabsTrigger>
+          <AppTooltip
+            content="5-Question Practice"
+            description="Test recall with randomized questions; pass 80%+ to mark understood."
+            placement="bottom"
+          >
+            <span className="inline-flex">
+              <TabsTrigger value="practice" className="gap-1.5">
+                <Sparkles className="h-3.5 w-3.5" />
+                <span>Practice (5Q)</span>
+              </TabsTrigger>
+            </span>
+          </AppTooltip>
         ) : null}
         {hasChallenges ? (
-          <TabsTrigger value="challenges" className="gap-1.5">
-            <FlaskConical className="h-3.5 w-3.5" />
-            <span>Challenges</span>
-          </TabsTrigger>
+          <AppTooltip
+            content="Coding Challenges"
+            description="Solve hands-on JS tasks verified by automated Web Worker tests."
+            placement="bottom"
+          >
+            <span className="inline-flex">
+              <TabsTrigger value="challenges" className="gap-1.5">
+                <FlaskConical className="h-3.5 w-3.5" />
+                <span>Challenges</span>
+              </TabsTrigger>
+            </span>
+          </AppTooltip>
         ) : null}
       </TabsList>
 

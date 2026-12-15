@@ -10,7 +10,7 @@ import { getPublicSidebarNav } from '@/server/services/curriculum.service';
 export const metadata: Metadata = {
   title: 'About',
   description:
-    'Learn why Frontend Mastery Lab focuses on internal execution mechanics, interactive experiments, honest curriculum progress, and privacy-respecting design.',
+    'Learn why Mastery Lab focuses on internal execution mechanics, interactive experiments, honest curriculum progress, and privacy-respecting design.',
   alternates: {
     canonical: '/about',
   },
@@ -34,7 +34,7 @@ export default function AboutPage() {
         <header className="space-y-3 border-b border-border pb-7">
           <Badge variant="outline">Product Philosophy</Badge>
           <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-            Why Frontend Mastery Lab Exists
+            Why Mastery Lab Exists
           </h1>
           <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
             Most developers have watched hours of videos and still get stuck
@@ -97,7 +97,7 @@ export default function AboutPage() {
             development until ready.
           </p>
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Frontend Mastery Lab is educational software. Practicing concepts
+            Mastery Lab is educational software. Practicing concepts
             builds understanding, but we never promise specific job titles,
             salary outcomes, or hiring guarantees.
           </p>

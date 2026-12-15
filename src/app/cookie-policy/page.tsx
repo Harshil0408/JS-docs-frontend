@@ -9,7 +9,7 @@ import { canonicalUrl, SITE_NAME } from '@/lib/seo/metadata';
 export const metadata: Metadata = {
   title: 'Cookie & Browser Storage Policy',
   description:
-    'Honest disclosure of exact cookies and local browser storage used by Frontend Mastery Lab — zero ad or analytics trackers installed.',
+    'Honest disclosure of exact cookies and local browser storage used by Mastery Lab — zero ad or analytics trackers installed.',
   alternates: {
     canonical: '/cookie-policy',
   },
@@ -40,7 +40,7 @@ export default function CookiePolicyPage() {
           </h1>
           <p>
             This policy documents only the cookies and local browser storage
-            actually implemented in Frontend Mastery Lab today.
+            actually implemented in Mastery Lab today.
           </p>
         </header>
 

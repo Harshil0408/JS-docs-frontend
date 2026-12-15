@@ -32,7 +32,7 @@ interface JavaScriptLessonPageProps {
   params: Promise<{ slug: string }>;
 }
 
-const EDITORIAL_AUTHOR = 'Frontend Mastery Lab Editorial';
+const EDITORIAL_AUTHOR = 'Mastery Lab Editorial';
 
 function stripMarkdown(input: string): string {
   return input.replace(/\*\*/g, '').replace(/`/g, '').trim();
@@ -285,6 +285,73 @@ export default async function JavaScriptLessonPage({
         </header>
 
         <TopicPrerequisitesBanner prerequisites={payload.prerequisiteTopics} />
+
+        {/* Inline Lesson Context (Learning Objectives & Key Observations) */}
+        {topic.learningObjectives.length > 0 || topic.thingsToNotice.length > 0 ? (
+          <details className="group rounded-md border border-border bg-surface/60 px-3.5 py-2.5 text-xs">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-medium text-foreground select-none">
+              <span className="flex items-center gap-2">
+                <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-accent">
+                  Lesson Context
+                </span>
+                <span className="text-muted-foreground">
+                  {topic.learningObjectives.length} learning objective
+                  {topic.learningObjectives.length === 1 ? '' : 's'}
+                  {topic.thingsToNotice.length > 0
+                    ? ` · ${topic.thingsToNotice.length} key observation${topic.thingsToNotice.length === 1 ? '' : 's'}`
+                    : ''}
+                </span>
+              </span>
+              <span className="font-mono text-[10px] text-muted-foreground group-open:hidden">
+                Expand ▾
+              </span>
+              <span className="hidden font-mono text-[10px] text-muted-foreground group-open:inline">
+                Collapse ▴
+              </span>
+            </summary>
+
+            <div className="mt-3 grid gap-4 border-t border-border pt-3 md:grid-cols-2">
+              {topic.learningObjectives.length > 0 ? (
+                <div className="space-y-1.5">
+                  <h2 className="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    Learning Objectives
+                  </h2>
+                  <ul className="space-y-1.5 text-xs leading-relaxed text-foreground/90">
+                    {topic.learningObjectives.map((obj) => (
+                      <li key={obj} className="flex items-start gap-2">
+                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
+                        <span>{obj}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+
+              {topic.thingsToNotice.length > 0 ? (
+                <div className="space-y-1.5">
+                  <h2 className="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    Important Observations
+                  </h2>
+                  <div className="space-y-2">
+                    {topic.thingsToNotice.map((obs) => (
+                      <div
+                        key={obs.title}
+                        className="rounded-sm border border-border/80 bg-surface-subtle/40 p-2.5 space-y-0.5"
+                      >
+                        <p className="text-xs font-medium text-foreground">
+                          {obs.title}
+                        </p>
+                        <p className="text-[11px] leading-relaxed text-muted-foreground">
+                          {obs.detail}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+            </div>
+          </details>
+        ) : null}
 
         <TopicTabsWorkspace
           topicId={topic.id}

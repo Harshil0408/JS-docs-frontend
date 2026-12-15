@@ -11,7 +11,7 @@ import { canonicalUrl, SITE_NAME } from '@/lib/seo/metadata';
 export const metadata: Metadata = {
   title: 'Contact & Grievance Channel',
   description:
-    'Contact Frontend Mastery Lab for support, curriculum feedback, or privacy/grievance redressal.',
+    'Contact Mastery Lab for support, curriculum feedback, or privacy/grievance redressal.',
   alternates: {
     canonical: '/contact',
   },

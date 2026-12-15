@@ -15,12 +15,19 @@ import {
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { DailyPuzzleCardClient } from '@/features/engagement/components/DailyPuzzleCardClient';
+import { getTodayDateKey } from '@/features/engagement/data/daily-puzzles';
 import { DashboardEngagementCardsClient } from '@/features/progress/components/DashboardEngagementCardsClient';
+import { AppTooltip, TruncatedText } from '@/features/tooltips';
 import { FrostedCorners, WinterSparkles } from '@/features/winter-effects';
 import { getDashboardSummaryForSession } from '@/server/services/progress.service';
 
 export async function DashboardUserProgressStream() {
   const summary = await getDashboardSummaryForSession();
+  const todayKey = getTodayDateKey();
+  const initialDailyRecord = summary.dailyPuzzleHistory[todayKey];
+  const initialDailySolvedCount = Object.values(
+    summary.dailyPuzzleHistory
+  ).filter((r) => r.correct).length;
   const completionPct =
     summary.totalTopics > 0
       ? Math.round((summary.understood / summary.totalTopics) * 100)
@@ -65,7 +72,12 @@ export async function DashboardUserProgressStream() {
 
       {/* Work-Break Engagement Hub: Daily JS + Quick-Launch Engines */}
       <section className="grid gap-4 lg:grid-cols-[1.35fr_1fr]">
-        <DailyPuzzleCardClient variant="embedded" />
+        <DailyPuzzleCardClient
+          variant="embedded"
+          dateKey={todayKey}
+          initialSavedRecord={initialDailyRecord}
+          initialSolvedCount={initialDailySolvedCount}
+        />
 
         <div className="grid gap-3">
           <Link
@@ -134,7 +146,15 @@ export async function DashboardUserProgressStream() {
       >
         <div className="rounded-md border border-border bg-surface p-3.5 space-y-1">
           <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>Topics Understood</span>
+            <AppTooltip
+              content="Topics Understood"
+              description="Lessons where you passed the 5Q quiz (80%+) or solved a coding challenge."
+              placement="top-start"
+            >
+              <span tabIndex={0} className="cursor-help">
+                Topics Understood
+              </span>
+            </AppTooltip>
             <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
           </div>
           <p className="text-xl font-semibold text-foreground">
@@ -160,14 +180,23 @@ export async function DashboardUserProgressStream() {
               /{summary.totalChallenges}
             </span>
           </p>
-          <p className="font-mono text-[11px] text-muted-foreground">
-            B:{summary.difficultyBreakdown.beginner.solved}/
-            {summary.difficultyBreakdown.beginner.total} · I:
-            {summary.difficultyBreakdown.intermediate.solved}/
-            {summary.difficultyBreakdown.intermediate.total} · A:
-            {summary.difficultyBreakdown.advanced.solved}/
-            {summary.difficultyBreakdown.advanced.total}
-          </p>
+          <AppTooltip
+            content="Difficulty breakdown"
+            description="B = Beginner, I = Intermediate, A = Advanced coding challenges solved."
+            placement="bottom-start"
+          >
+            <p
+              tabIndex={0}
+              className="w-fit cursor-help font-mono text-[11px] text-muted-foreground"
+            >
+              B:{summary.difficultyBreakdown.beginner.solved}/
+              {summary.difficultyBreakdown.beginner.total} · I:
+              {summary.difficultyBreakdown.intermediate.solved}/
+              {summary.difficultyBreakdown.intermediate.total} · A:
+              {summary.difficultyBreakdown.advanced.solved}/
+              {summary.difficultyBreakdown.advanced.total}
+            </p>
+          </AppTooltip>
         </div>
 
         <Link
@@ -188,7 +217,15 @@ export async function DashboardUserProgressStream() {
 
         <div className="rounded-md border border-border bg-surface p-3.5 space-y-1">
           <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>Practice Retention</span>
+            <AppTooltip
+              content="Practice Retention"
+              description="Average score across all completed 5-question practice sessions."
+              placement="top-start"
+            >
+              <span tabIndex={0} className="cursor-help">
+                Practice Retention
+              </span>
+            </AppTooltip>
             <Sparkles className="h-3.5 w-3.5 text-accent" />
           </div>
           <p className="text-xl font-semibold text-foreground">
@@ -196,11 +233,18 @@ export async function DashboardUserProgressStream() {
               ? `${summary.avgPracticePct}%`
               : '—'}
           </p>
-          <p className="truncate text-[11px] text-muted-foreground">
-            {summary.totalPracticeSessions > 0
-              ? `${summary.totalPracticeSessions} session${summary.totalPracticeSessions === 1 ? '' : 's'} · ${summary.weakConcepts.length} weak tag${summary.weakConcepts.length === 1 ? '' : 's'}`
-              : 'Complete a 5Q quiz to calibrate recall'}
-          </p>
+          <TruncatedText
+            text={
+              summary.totalPracticeSessions > 0
+                ? `${summary.totalPracticeSessions} session${summary.totalPracticeSessions === 1 ? '' : 's'} · ${summary.weakConcepts.length} weak tag${summary.weakConcepts.length === 1 ? '' : 's'}`
+                : 'Complete a 5Q quiz to calibrate recall'
+            }
+            as="p"
+            lines={1}
+            placement="bottom-start"
+            focusableWhenTruncated
+            className="text-[11px] text-muted-foreground"
+          />
         </div>
       </section>
 

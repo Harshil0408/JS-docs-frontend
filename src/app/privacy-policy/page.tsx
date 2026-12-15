@@ -14,7 +14,7 @@ import { canonicalUrl, SITE_NAME } from '@/lib/seo/metadata';
 export const metadata: Metadata = {
   title: 'Privacy Policy',
   description:
-    'Understand what personal data Frontend Mastery Lab actually collects, why it is processed, retention and erasure practices, India DPDP Act 2023 alignment notes, and your rights.',
+    'Understand what personal data Mastery Lab actually collects, why it is processed, retention and erasure practices, India DPDP Act 2023 alignment notes, and your rights.',
   alternates: {
     canonical: '/privacy-policy',
   },
@@ -103,7 +103,7 @@ export default function PrivacyPolicyPage() {
             2. Information We Actually Collect (Data Minimization)
           </h2>
           <p>
-            Frontend Mastery Lab follows strict data minimization. We do{' '}
+            Mastery Lab follows strict data minimization. We do{' '}
             <strong className="text-foreground">not</strong> ask for your email
             address during account registration, and we do{' '}
             <strong className="text-foreground">not</strong> collect phone
@@ -321,7 +321,7 @@ export default function PrivacyPolicyPage() {
             <strong className="text-foreground">18 years of age</strong> is a
             child requiring verifiable parental consent and additional child-safety
             controls (once Section 9 &amp; corresponding rules take effect).{' '}
-            Frontend Mastery Lab restricts account registration to individuals
+            Mastery Lab restricts account registration to individuals
             aged <strong className="text-foreground">18 years or older</strong>{' '}
             and does not run behavioral tracking or targeted advertising. An
             under-18 learning flow is not offered at this stage.

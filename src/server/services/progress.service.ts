@@ -90,6 +90,17 @@ export interface DashboardServerSummary {
   } | null;
   bookmarkedTopics: Array<{ id: string; title: string; href: string }>;
   topicStatuses: Record<string, TopicProgressRecord>;
+  dailyPuzzleHistory: Record<
+    string,
+    {
+      dateKey: string;
+      puzzleId: string;
+      selectedIndex: number;
+      correct: boolean;
+      solvedAt: string;
+      timeSpentSec: number;
+    }
+  >;
 }
 
 export async function getDashboardSummaryForSession(): Promise<DashboardServerSummary> {
@@ -187,6 +198,7 @@ export async function getDashboardSummaryForSession(): Promise<DashboardServerSu
       : null,
     bookmarkedTopics,
     topicStatuses: state.topicProgress,
+    dailyPuzzleHistory: state.dailyPuzzleHistory ?? {},
   };
 }
 

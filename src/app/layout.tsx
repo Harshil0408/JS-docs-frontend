@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { Inter, JetBrains_Mono } from 'next/font/google';
 import { AppProviders } from '@/components/providers/AppProviders';
-import { TooltipProvider } from '@/components/ui/tooltip';
 import { SITE_NAME, SITE_URL } from '@/lib/seo/metadata';
 import './globals.css';
 
@@ -63,9 +62,7 @@ export default function RootLayout({
       <body
         className={`${inter.variable} ${jetbrainsMono.variable} font-sans antialiased`}
       >
-        <AppProviders>
-          <TooltipProvider delayDuration={250}>{children}</TooltipProvider>
-        </AppProviders>
+        <AppProviders>{children}</AppProviders>
       </body>
     </html>
   );

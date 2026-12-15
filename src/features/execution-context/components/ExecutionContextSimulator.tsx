@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { CodePlayground } from '@/components/shared/CodePlayground';
 import { Badge } from '@/components/ui/badge';
+import { AppTooltip, TruncatedText } from '@/features/tooltips';
 import { EXECUTION_PRESETS, getPresetById, type ExecutionPreset } from '@/lib/interpreter/presets';
 import { ExecutionControlsBar } from '@/features/execution-context/components/ExecutionControlsBar';
 import { ScopeChainDiagram } from '@/features/execution-context/components/ScopeChainDiagram';
@@ -114,20 +115,32 @@ export function ExecutionContextSimulator({
           >
             {currentSnapshot?.phase ?? 'error'}
           </Badge>
-          <span className="truncate font-medium text-foreground">
-            {currentSnapshot?.description ??
+          <TruncatedText
+            text={
+              currentSnapshot?.description ??
               trace.error?.message ??
-              'Unable to parse program'}
-          </span>
+              'Unable to parse program'
+            }
+            lines={1}
+            placement="top-start"
+            focusableWhenTruncated
+            className="min-w-0 font-medium text-foreground"
+          />
         </div>
 
-        <span
-          className="inline-flex items-center gap-1 text-[11px] text-muted-foreground"
-          title="Runs on an Acorn-based synchronous AST interpreter so Creation Phase, TDZ, and Scope Chain lookups are accurately exposed."
+        <AppTooltip
+          content="Controlled AST Stepper"
+          description="Runs on an Acorn-based synchronous AST interpreter so Creation Phase, TDZ, and Scope Chain lookups are accurately exposed."
+          placement="top-end"
         >
-          <Info className="h-3 w-3 shrink-0" />
-          <span>Controlled AST Stepper</span>
-        </span>
+          <span
+            tabIndex={0}
+            className="inline-flex items-center gap-1 text-[11px] text-muted-foreground cursor-help rounded-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+          >
+            <Info className="h-3 w-3 shrink-0" />
+            <span>Controlled AST Stepper</span>
+          </span>
+        </AppTooltip>
       </div>
 
       {/* Diagnostic Banner for Runtime / Syntax / Unsupported Errors */}

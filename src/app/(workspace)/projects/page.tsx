@@ -31,7 +31,7 @@ export default function ProjectsPage() {
   const structuredData = {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
-    name: 'Build It in Real Life — Frontend Mastery Lab',
+    name: 'Build It in Real Life — Mastery Lab',
     url: canonicalUrl('/projects'),
     mainEntity: {
       '@type': 'ItemList',

@@ -5,7 +5,7 @@ import { PublicNavbar } from '@/components/marketing/PublicNavbar';
 
 export const metadata: Metadata = {
   title: 'Verify Email',
-  description: 'Confirm your email address for Frontend Mastery Lab.',
+  description: 'Confirm your email address for Mastery Lab.',
   robots: { index: false, follow: false },
 };
 

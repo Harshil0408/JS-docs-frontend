@@ -2,7 +2,7 @@ import { ImageResponse } from 'next/og';
 import { getModuleForTopic, getStageForTopic, getTopicBySlug } from '@/config/curriculum';
 import { SITE_NAME } from '@/lib/seo/metadata';
 
-export const alt = 'JavaScript Lesson — Frontend Mastery Lab';
+export const alt = 'JavaScript Lesson — Mastery Lab';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 

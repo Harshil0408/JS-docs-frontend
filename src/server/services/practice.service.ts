@@ -15,6 +15,7 @@ import {
   type RequestedPracticeLevel,
 } from '@/features/practice/lib/session-generator';
 import { computeNextSpacedSchedule } from '@/features/revision/lib/revision-scheduler';
+import { shuffleMcqOptions } from '@/lib/utils/shuffle-options';
 import { toLocalDateKey } from '@/lib/utils/streak';
 import { fileProgressRepository } from '@/server/repositories/file-progress.repository';
 import { getServerTopicContentBundle } from '@/server/services/curriculum.service';
@@ -25,6 +26,48 @@ import type {
 import type { ServerPracticeCompletionReport } from '@/types/practice';
 
 export type { ServerPracticeCompletionReport } from '@/types/practice';
+
+/**
+ * Deterministically shuffles MCQ/option-based questions per `(sessionId, question.id)`
+ * so answer positions are randomized across A–D in every session while remaining
+ * identical between session creation, answer checking, and completion review.
+ */
+function withShuffledSessionOptions(
+  question: PracticeQuestion,
+  sessionId: string
+): PracticeQuestion {
+  if (
+    (question.type === 'mcq' ||
+      question.type === 'scenario' ||
+      question.type === 'predict-output' ||
+      (question.type === 'find-bug' && question.mode === 'diagnosis')) &&
+    Array.isArray(question.options) &&
+    typeof question.correctOptionIndex === 'number'
+  ) {
+    const shuffled = shuffleMcqOptions({
+      options: question.options,
+      correctOptionIndex: question.correctOptionIndex,
+      optionExplanations: question.optionExplanations,
+      seed: `${sessionId}:${question.id}`,
+    });
+    return {
+      ...question,
+      options: shuffled.options as [string, string, string, string],
+      correctOptionIndex: shuffled.correctOptionIndex as 0 | 1 | 2 | 3,
+      ...(shuffled.optionExplanations
+        ? {
+            optionExplanations: shuffled.optionExplanations as [
+              string,
+              string,
+              string,
+              string,
+            ],
+          }
+        : {}),
+    } as PracticeQuestion;
+  }
+  return question;
+}
 
 /**
  * Strips private grading fields (`correctOptionIndex`, `optionExplanations`, `explanation`,
@@ -138,7 +181,9 @@ export async function startServerPracticeSession(params: {
     sessionId,
     topicId: params.topicId,
     appliedLevel: resolvedLevel,
-    questions: generated.questions.map(sanitizePracticeQuestionForClient),
+    questions: generated.questions.map((q) =>
+      sanitizePracticeQuestionForClient(withShuffledSessionOptions(q, sessionId))
+    ),
   };
 }
 
@@ -177,10 +222,11 @@ export async function checkServerPracticeAnswer(params: {
   }
 
   const bundle = getServerTopicContentBundle(session.topicId);
-  const question = bundle?.questions.find((q) => q.id === params.questionId);
-  if (!question) {
+  const rawQuestion = bundle?.questions.find((q) => q.id === params.questionId);
+  if (!rawQuestion) {
     return { ok: false, status: 404, error: 'Question definition missing.' };
   }
+  const question = withShuffledSessionOptions(rawQuestion, session.sessionId);
 
   let correct = false;
   const feedback: GradedPracticeQuestionFeedback = {
@@ -367,15 +413,16 @@ export async function completeServerPracticeSession(params: {
           ...nextMistakesLog,
         ].slice(0, 100);
       }
+      const shuffledQ = withShuffledSessionOptions(q, session.sessionId);
       const optionPayload =
-        q.type === 'mcq' ||
-        q.type === 'scenario' ||
-        q.type === 'predict-output' ||
-        (q.type === 'find-bug' && q.mode === 'diagnosis')
+        shuffledQ.type === 'mcq' ||
+        shuffledQ.type === 'scenario' ||
+        shuffledQ.type === 'predict-output' ||
+        (shuffledQ.type === 'find-bug' && shuffledQ.mode === 'diagnosis')
           ? {
-              correctOptionIndex: q.correctOptionIndex,
-              options: q.options,
-              optionExplanations: q.optionExplanations,
+              correctOptionIndex: shuffledQ.correctOptionIndex,
+              options: shuffledQ.options,
+              optionExplanations: shuffledQ.optionExplanations,
             }
           : {};
       missedDetails.push({

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Hammer } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { TruncatedText } from '@/features/tooltips';
 import type { ConnectedProjectSummary } from '@/types/nav';
 
 interface ConnectedProjectsSectionProps {
@@ -41,9 +42,13 @@ export function ConnectedProjectsSection({
                 {proj.difficulty}
               </Badge>
             </div>
-            <p className="line-clamp-2 text-[11px] text-muted-foreground">
-              {proj.realWorldProblem}
-            </p>
+            <TruncatedText
+              text={proj.realWorldProblem}
+              as="p"
+              lines={2}
+              placement="bottom-start"
+              className="text-[11px] text-muted-foreground"
+            />
           </Link>
         ))}
       </div>

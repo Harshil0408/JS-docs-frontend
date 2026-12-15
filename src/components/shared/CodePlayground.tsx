@@ -19,6 +19,7 @@ const Editor = dynamic(
 import { useTheme } from 'next-themes';
 import { RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { AppTooltip } from '@/features/tooltips';
 import { useLearningStore } from '@/stores/useLearningStore';
 import { cn } from '@/lib/utils/cn';
 
@@ -142,17 +143,18 @@ export function CodePlayground({
         <div className="flex items-center gap-1.5">
           {headerActions}
           {onReset && !readOnly ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={onReset}
-              className="h-6 px-2 text-[11px]"
-              title="Reset code to preset"
-            >
-              <RotateCcw className="h-3 w-3" />
-              Reset
-            </Button>
+            <AppTooltip content="Reset editor to original code" placement="top">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={onReset}
+                className="h-6 px-2 text-[11px]"
+              >
+                <RotateCcw className="h-3 w-3" />
+                Reset
+              </Button>
+            </AppTooltip>
           ) : null}
         </div>
       </div>

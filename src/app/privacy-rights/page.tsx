@@ -11,7 +11,7 @@ import { getPrivacyPortalSnapshotForSession } from '@/server/services/privacy.se
 export const metadata: Metadata = {
   title: 'Privacy Rights & Data Controls',
   description:
-    'Exercise your personal data rights on Frontend Mastery Lab: export account data, correct display name, withdraw optional consent, submit privacy grievances, or permanently delete your account.',
+    'Exercise your personal data rights on Mastery Lab: export account data, correct display name, withdraw optional consent, submit privacy grievances, or permanently delete your account.',
   alternates: {
     canonical: '/privacy-rights',
   },

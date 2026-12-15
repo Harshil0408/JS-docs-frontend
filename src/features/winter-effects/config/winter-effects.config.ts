@@ -84,6 +84,7 @@ export function getWinterModeForPath(pathname: string | null): WinterMode {
   if (!pathname) return 'gentle';
 
   if (
+    pathname === '/' ||
     pathname === '/playground' ||
     pathname.startsWith('/playground/') ||
     pathname === '/bug-lab' ||

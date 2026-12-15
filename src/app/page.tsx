@@ -1,14 +1,18 @@
 import Link from 'next/link';
 import {
   ArrowRight,
+  Award,
+  BookOpen,
   Brain,
-  Check,
-  Code2,
+  Bug,
+  ChevronDown,
   Cpu,
+  FileBarChart2,
   Hammer,
   Layers,
+  RefreshCw,
   Terminal,
-  X,
+  Zap,
 } from 'lucide-react';
 import type { Metadata } from 'next';
 import { PublicFooter } from '@/components/marketing/PublicFooter';
@@ -17,11 +21,11 @@ import { JsonLd } from '@/components/shared/JsonLd';
 import { Badge } from '@/components/ui/badge';
 import { ALL_CHALLENGES } from '@/config/challenges';
 import { ALL_CONTENT_BUNDLES } from '@/content';
-import { HeroExecutionPreviewClient } from '@/features/marketing/components/HeroExecutionPreviewClient';
-import { LandingAuthCtaClient } from '@/features/marketing/components/LandingAuthCtaClient';
 import { DailyPuzzleCardClient } from '@/features/engagement/components/DailyPuzzleCardClient';
-import { FrostedCorners, WinterSparkles } from '@/features/winter-effects';
-import { LandingProductPreviewClient } from '@/features/marketing/components/LandingProductPreviewClient';
+import { DAILY_JS_PUZZLES } from '@/features/engagement/data/daily-puzzles';
+import { LIVE_BUG_SCENARIOS } from '@/features/engagement/data/live-bugs';
+import { HeroExecutionPreviewClient } from '@/features/marketing/components/HeroExecutionPreviewClient';
+import { LandingProductPreviewLazy } from '@/features/marketing/components/LandingProductPreviewLazy';
 import { canonicalUrl, SITE_NAME } from '@/lib/seo/metadata';
 import { getPublicSidebarNav } from '@/server/services/curriculum.service';
 
@@ -30,7 +34,7 @@ export const metadata: Metadata = {
     absolute: `${SITE_NAME} — Stop Memorizing Frontend. Start Understanding It.`,
   },
   description:
-    'Master JavaScript from first principles through live editable code documentation, step-by-step runtime visualizers, isolated Web Worker builds, and adaptive 5-question recall drills.',
+    'Learn JavaScript from first principles. Read editable docs, run code in browser Web Workers, step through runtime visualizers, and retain concepts with spaced recall.',
   alternates: {
     canonical: '/',
   },
@@ -38,96 +42,171 @@ export const metadata: Metadata = {
     type: 'website',
     title: `${SITE_NAME} — Stop Memorizing Frontend. Start Understanding It.`,
     description:
-      'Live editable JavaScript docs, interactive execution visualizers, Web Worker code challenges, and spaced recall drills.',
+      '124 interactive JavaScript lessons, 30 runtime visualizers, 42 coding challenges, 11 real-world builds, and 929 practice questions.',
     url: canonicalUrl('/'),
   },
   twitter: {
     card: 'summary_large_image',
-    title: `${SITE_NAME} — Practical Frontend Engineering`,
+    title: `${SITE_NAME} — Interactive JavaScript Engineering Lab`,
     description:
-      'Understand how JavaScript, browsers, React, and Next.js actually execute internally.',
+      'Read editable JavaScript docs, step through execution visualizers, debug live widgets, and practice with 929 verified questions.',
   },
 };
 
-const ENGINE_PILLARS = [
+const PAIN_POINTS = [
   {
     code: '01',
-    icon: Terminal,
-    title: 'Live Editable Docs, Not Static Walls of Text',
-    description:
-      'Every JavaScript concept pairs clear engineering prose with runnable examples you can edit and execute inline inside an isolated browser Web Worker.',
-    highlight: 'Instant output + beginner-friendly error explanations',
+    problem: 'Tutorial bingeing that fades in a week',
+    detail:
+      'Watching hours of videos feels productive until you open a blank editor and cannot write a function from scratch.',
+    payoff: 'Every lesson pairs short prose with code you edit and run inline.',
   },
   {
     code: '02',
-    icon: Cpu,
-    title: 'Step-by-Step Runtime Visualizers',
-    description:
-      'Watch how the JavaScript engine actually evaluates your code—Call Stack frames, Lexical Environments, Heap object references, and Event Loop queues.',
-    highlight: 'Trace creation vs execution phases tick by tick',
+    problem: 'Stale closures and async race conditions',
+    detail:
+      'Guessing why a state value is outdated or why a Promise resolves out of order wastes hours in real apps.',
+    payoff: 'Step through Call Stack frames, Lexical Environments, and Event Loop queues tick by tick.',
   },
   {
     code: '03',
-    icon: Brain,
-    title: 'Adaptive 5-Question Recall Drills',
-    description:
-      'Every chapter includes randomized 5-question sessions combining output prediction, bug diagnosis, and real-world trade-offs—evaluated server-side.',
-    highlight: 'Missed concepts automatically enter your Revision Queue',
-  },
-  {
-    code: '04',
-    icon: Hammer,
-    title: 'Worker-Tested Engineering Builds',
-    description:
-      'Move beyond toy exercises by implementing production utilities like debounce, deepClone, EventEmitter, and Promise.all against automated assertion suites.',
-    highlight: 'Expected vs Actual diffs run safely in browser workers',
+    problem: 'Blanking out in technical interviews',
+    detail:
+      'Knowing syntax is not enough when asked to predict output, diagnose a subtle bug, or implement debounce.',
+    payoff: 'Practice output prediction, bug diagnosis, and tested utility builds before interview day.',
   },
 ] as const;
 
-const COMPARISON_ROWS = [
+const SESSION_STEPS = [
   {
-    aspect: 'How concepts are explained',
-    traditional: 'Short syntax definitions you forget after closing the tab',
-    lab: 'First-principles prose with edge cases, internal behavior, and real bugs',
+    step: '01',
+    title: 'Read at your depth',
+    description:
+      'Start in Essentials for clear intuition and syntax, or switch to Deep Dive for engine internals and edge cases.',
   },
   {
-    aspect: 'Code experimentation',
-    traditional: 'Read-only snippets or external sandboxes that break flow',
-    lab: 'Inline editable Web Worker runner built directly into every lesson',
+    step: '02',
+    title: 'Run and edit inline',
+    description:
+      'Modify any example directly inside the page and execute it in an isolated browser Web Worker with a 2-second timeout.',
   },
   {
-    aspect: 'Mental models',
-    traditional: 'Hand-wavy metaphors for closures, hoisting, and async queues',
-    lab: 'Interactive step-through visualizers for stack, heap, and event loop',
+    step: '03',
+    title: 'Watch the engine execute',
+    description:
+      'Open the step-through visualizer on execution-heavy topics to inspect stack frames, scopes, and heap references.',
   },
   {
-    aspect: 'Practice & retention',
-    traditional: 'Passive video progress bars with zero recall feedback',
-    lab: 'Randomized 5-question drills + automated spaced Revision Queue',
-  },
-  {
-    aspect: 'Practical verification',
-    traditional: 'Copy-along clones without automated correctness checks',
-    lab: 'Real-world JS utilities verified by browser Web Worker test suites',
+    step: '04',
+    title: 'Quiz five questions',
+    description:
+      'Answer five randomized questions with shuffled options. Anything you miss enters your Spaced Revision queue.',
   },
 ] as const;
 
-const UPCOMING_TRACKS = [
+const DIFFERENTIATORS = [
+  {
+    icon: Terminal,
+    title: 'Inline Web Worker execution',
+    description:
+      'Every lesson embeds an editable runner with plain-English error hints, so you test ideas without leaving the page.',
+    stat: '124 lessons with runnable examples',
+  },
+  {
+    icon: Cpu,
+    title: 'Acorn AST step-through engine',
+    description:
+      'An in-browser interpreter exposes Creation Phase, TDZ, Scope Chains, and Heap GC reachability rather than static diagrams.',
+    stat: '30 interactive visualizer labs',
+  },
+  {
+    icon: Bug,
+    title: 'Live Break and Fix Bug Lab',
+    description:
+      'Click real broken frontend widgets in a sandboxed iframe, patch the JavaScript, and verify the fix against automated checks.',
+    stat: `${LIVE_BUG_SCENARIOS.length} sandboxed UI bug scenarios`,
+  },
+  {
+    icon: RefreshCw,
+    title: 'Closed-loop spaced recall',
+    description:
+      'Missed questions from lesson quizzes and 60s Blitz rounds automatically feed your filterable Revision queue and Mistakes Log.',
+    stat: '1d → 3d → 7d → 14d review intervals',
+  },
+] as const;
+
+const AUDIENCE_ENTRIES = [
+  {
+    role: 'Absolute beginner',
+    description:
+      'Start from programming logic, variables, and control flow with plain-English explanations and zero assumed jargon.',
+    ctaLabel: 'Start Lesson 1',
+    href: '/javascript/what-is-programming',
+    ariaLabel: 'Start Lesson 1 for absolute beginners',
+  },
+  {
+    role: 'Working JS or React developer',
+    description:
+      'Close stubborn gaps in closures, this binding, prototypes, memory references, Promises, and the Event Loop.',
+    ctaLabel: 'Open Closures Lab',
+    href: '/javascript/closures-lexical-env',
+    ariaLabel: 'Open the Closures and Lexical Environment lesson',
+  },
+  {
+    role: 'Interview preparation',
+    description:
+      'Implement production utilities like debounce, deepClone, and EventEmitter against automated Web Worker test suites.',
+    ctaLabel: 'Explore 11 Real-World Builds',
+    href: '/projects',
+    ariaLabel: 'Explore 11 real-world JavaScript utility builds',
+  },
+] as const;
+
+const PLANNED_TRACKS = [
   {
     name: 'TypeScript',
-    focus: 'Type narrowing, generics, variance & API contracts',
+    focus: 'Type narrowing, generics, utility types, and API contracts.',
   },
   {
     name: 'React',
-    focus: 'Reconciliation, hooks internals, effects & state modeling',
+    focus: 'Reconciliation, hooks internals, effects, and state modeling.',
   },
   {
     name: 'Next.js',
-    focus: 'Server/Client boundaries, caching, streaming & Server Actions',
+    focus: 'App Router, Server and Client boundaries, caching, and actions.',
+  },
+] as const;
+
+const FAQ_ITEMS = [
+  {
+    question: 'Is Mastery Lab free?',
+    answer:
+      'Yes. All 124 JavaScript lessons, 30 interactive visualizers, 42 coding challenges, 11 real-world builds, 929 practice questions, Daily JS, Quick Feed, 60s Blitz, and Live Bug Lab are free and open.',
   },
   {
-    name: 'Browser & Performance',
-    focus: 'Rendering pipeline, Core Web Vitals & frontend architecture',
+    question: 'Do I need an account to start learning?',
+    answer:
+      'No. You can read every lesson, run code, complete quizzes, and play 60s Blitz as a guest immediately. Creating a free account with email, Google, or GitHub lets you sync progress across devices.',
+  },
+  {
+    question: 'How is my code run safely in the browser?',
+    answer:
+      'JavaScript examples and challenge suites execute inside isolated browser Web Workers with a 2-second timeout to stop infinite loops. DOM Playground and Live Bug Lab widgets run inside sandboxed iframes.',
+  },
+  {
+    question: 'Is my data private and can I export it?',
+    answer:
+      'Yes. The platform uses zero third-party ad or analytics trackers. You can export your full progress as JSON, manage optional consent toggles, or delete your account anytime from Settings and the Privacy Rights portal.',
+  },
+  {
+    question: 'What is covered today versus what is planned?',
+    answer:
+      'Today, the complete 9-stage JavaScript curriculum is live (21 concept groups, 124 lessons, 929 questions, 42 challenges, 11 builds, 15 daily puzzles, and 6 live bug labs). TypeScript, React, and Next.js tracks are planned.',
+  },
+  {
+    question: 'Is this suitable for absolute beginners?',
+    answer:
+      'Yes. 67 of the 124 lessons are written at the beginner level, starting with What Is Programming, pseudocode, and basic syntax. Every lesson also offers an Essentials view so beginners are not overwhelmed.',
   },
 ] as const;
 
@@ -137,66 +216,49 @@ export default function LandingPage() {
     (sum, bundle) => sum + bundle.questions.length,
     0
   );
+  const totalInteractiveLabs = nav.modules.reduce(
+    (sum, mod) => sum + mod.topics.filter((t) => Boolean(t.labKind)).length,
+    0
+  );
 
-  // Aggregate the 9 live curriculum stages into 4 clean, scannable engineering milestones
-  const milestoneSpecs = [
+  const pillars = [
     {
-      index: '01',
-      title: 'Foundations, Syntax & Control Flow',
-      summary:
-        'Build a rock-solid mental model of programming logic, values, operators, branching, and every JavaScript loop pattern.',
-      weekRange: [1, 3] as const,
-      highlights: ['Variables & Types', 'Type Coercion', 'Conditionals & Loops'],
+      icon: BookOpen,
+      title: 'Live editable docs',
+      benefit:
+        'Read structured explanations and modify every example inline without switching tabs.',
+      metric: `${nav.totalTopics} interactive lessons`,
+      href: '/javascript',
+      linkLabel: 'Open JavaScript docs',
     },
     {
-      index: '02',
-      title: 'Functions, Objects & Collections',
-      summary:
-        'Master closures, lexical scope, `this` binding, prototypes, classes, array transformations, and Map/Set data structures.',
-      weekRange: [4, 5] as const,
-      highlights: ['Closures & `this`', 'Prototypes & Classes', 'Arrays, Map & Set'],
+      icon: Cpu,
+      title: 'Step-through visualizers',
+      benefit:
+        'Inspect Call Stack frames, Lexical Environments, Heap references, and async queues step by step.',
+      metric: `${totalInteractiveLabs} visualizer labs`,
+      href: '/javascript/closures-lexical-env',
+      linkLabel: 'Try the Closures visualizer',
     },
     {
-      index: '03',
-      title: 'Runtime Internals & Async JavaScript',
-      summary:
-        'Trace Execution Contexts, Call Stack, Hoisting, TDZ, Memory references, Promises, async/await, and the Event Loop.',
-      weekRange: [6, 7] as const,
-      highlights: ['Execution Context & Stack', 'Memory & GC', 'Promises & Event Loop'],
+      icon: Brain,
+      title: 'Adaptive 5-question practice',
+      benefit:
+        'Build real recall with shuffled options, output prediction, bug spotting, and server-side grading.',
+      metric: `${totalQuestions} verified questions`,
+      href: '/feed',
+      linkLabel: 'Open Quick-Fire Feed',
     },
     {
-      index: '04',
-      title: 'Browser DOM, Web APIs & Engineering',
-      summary:
-        'Connect JavaScript to real browsers: DOM events, Fetch & HTTP, Storage, ES Modules, debugging, testing, and performance.',
-      weekRange: [8, 9] as const,
-      highlights: ['DOM & Event Delegation', 'Fetch & Storage APIs', 'Modules & Testing'],
+      icon: Hammer,
+      title: 'Worker-tested builds',
+      benefit:
+        'Implement real JavaScript utilities and verify edge cases against automated browser test suites.',
+      metric: `${ALL_CHALLENGES.length} challenges · ${nav.totalProjects} builds`,
+      href: '/projects',
+      linkLabel: 'Browse real-world builds',
     },
-  ];
-
-  const milestones = milestoneSpecs.map((spec) => {
-    const matchingWeeks = nav.weeks.filter(
-      (w) => w.number >= spec.weekRange[0] && w.number <= spec.weekRange[1]
-    );
-    const groupCount = matchingWeeks.reduce(
-      (sum, w) => sum + w.modules.length,
-      0
-    );
-    const lessonCount = matchingWeeks.reduce(
-      (sum, w) =>
-        sum + w.modules.reduce((acc, m) => acc + m.topics.length, 0),
-      0
-    );
-    const firstTopicHref =
-      matchingWeeks[0]?.modules[0]?.topics[0]?.href ?? '/dashboard';
-
-    return {
-      ...spec,
-      groupCount,
-      lessonCount,
-      firstTopicHref,
-    };
-  });
+  ] as const;
 
   const structuredData = [
     {
@@ -205,7 +267,7 @@ export default function LandingPage() {
       name: SITE_NAME,
       url: canonicalUrl('/'),
       description:
-        'Practical frontend engineering education platform focused on JavaScript runtime internals, live runnable documentation, and verified coding practice.',
+        'Interactive JavaScript engineering learning platform with editable documentation, runtime visualizers, Web Worker challenges, and spaced recall.',
     },
     {
       '@context': 'https://schema.org',
@@ -213,7 +275,19 @@ export default function LandingPage() {
       name: SITE_NAME,
       url: canonicalUrl('/'),
       description:
-        'Practical frontend engineering learning platform focused on JavaScript runtime internals, live editable docs, interactive visualizers, and tested challenges.',
+        'Learn JavaScript from first principles through 124 interactive lessons, 30 runtime visualizers, 42 coding challenges, 11 real-world builds, and 929 practice questions.',
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: FAQ_ITEMS.map((item) => ({
+        '@type': 'Question',
+        name: item.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: item.answer,
+        },
+      })),
     },
   ];
 
@@ -222,139 +296,180 @@ export default function LandingPage() {
       <JsonLd data={structuredData} />
       <PublicNavbar />
 
-      <main className="flex-1">
-        {/* 1. Editorial Hero + Live Interactive Preview */}
-        <section className="relative overflow-hidden border-b border-border bg-surface">
-          <FrostedCorners />
-          <WinterSparkles count={4} />
-          <div className="relative mx-auto grid w-full max-w-[1760px] gap-10 px-5 py-14 sm:px-8 lg:grid-cols-[1fr_1.15fr] lg:items-center lg:gap-14 lg:px-12 lg:py-20 xl:px-16">
+      <main id="main-content" className="flex-1">
+        {/* 1. Hero */}
+        <section className="border-b border-border bg-surface">
+          <div className="mx-auto grid w-full max-w-[1440px] gap-10 px-5 py-12 sm:px-8 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:gap-12 lg:px-12 lg:py-20">
             <div className="space-y-6">
-              <div className="inline-flex items-center gap-2 rounded-full border border-border bg-surface-subtle/70 px-3 py-1 font-mono text-[11px] text-muted-foreground">
-                <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-                <span>
-                  {nav.totalTopics} Interactive JS Lessons ·{' '}
-                  {ALL_CHALLENGES.length} Challenges · {nav.totalProjects}{' '}
-                  Tested Builds
-                </span>
-              </div>
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-accent">
+                JavaScript Engineering Lab
+              </p>
 
-              <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl lg:text-[44px] lg:leading-[1.12]">
+              <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl lg:text-[42px] lg:leading-[1.12]">
                 Stop Memorizing Frontend. Start Understanding It.
               </h1>
 
               <p className="max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-                Master JavaScript from first principles through live editable
-                code docs, step-by-step runtime visualizers, and isolated Web
-                Worker test suites built for real engineering intuition.
+                Read clear JavaScript docs, run and edit code inline, visualize
+                how the engine executes it, and retain every concept with spaced
+                recall.
               </p>
 
-              <LandingAuthCtaClient variant="hero" />
+              <div className="flex flex-wrap items-center gap-3">
+                <Link
+                  href="/javascript/what-is-programming"
+                  aria-label="Start Lesson 1: What Is Programming"
+                  className="inline-flex h-10 items-center gap-2 rounded-md bg-accent px-4 text-xs font-semibold text-accent-foreground transition-opacity hover:opacity-90"
+                >
+                  <span>Start Lesson 1</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+                <Link
+                  href="/feed"
+                  aria-label="Try a 60-second JavaScript Blitz quiz"
+                  className="inline-flex h-10 items-center gap-2 rounded-md border border-border bg-background px-4 text-xs font-semibold text-foreground transition-colors hover:bg-surface-subtle"
+                >
+                  <Zap className="h-3.5 w-3.5 text-accent" />
+                  <span>Try a 60s Blitz</span>
+                </Link>
+              </div>
+
+              <p className="font-mono text-[11px] text-muted-foreground">
+                {nav.totalTopics} lessons · {ALL_CHALLENGES.length} challenges ·{' '}
+                {totalQuestions} questions · free, no account required
+              </p>
             </div>
 
             <HeroExecutionPreviewClient />
           </div>
         </section>
 
-        {/* 1B. Instant 60-Second JS Brainteaser + Quick-Break Engines */}
-        <section className="border-b border-border bg-background">
-          <div className="mx-auto w-full max-w-[1760px] px-5 py-12 sm:px-8 lg:px-12 xl:px-16">
-            <div className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-start">
-              <DailyPuzzleCardClient variant="embedded" />
+        {/* 2. The Problem */}
+        <section className="mx-auto w-full max-w-[1440px] space-y-8 px-5 py-16 sm:px-8 lg:px-12">
+          <div className="max-w-2xl space-y-2">
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-accent">
+              Why Concepts Fade
+            </p>
+            <h2 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+              Syntax is easy to look up. Runtime behavior is not.
+            </h2>
+          </div>
 
-              <div className="space-y-4 rounded-md border border-border bg-surface p-5">
-                <div className="space-y-1">
-                  <p className="font-mono text-[11px] uppercase tracking-wider text-accent">
-                    Built for 2-Minute Work Breaks
-                  </p>
-                  <h2 className="text-lg font-semibold tracking-tight text-foreground">
-                    Practice Without Committing an Hour
-                  </h2>
+          <div className="grid gap-4 md:grid-cols-3">
+            {PAIN_POINTS.map((item) => (
+              <div
+                key={item.code}
+                className="flex flex-col justify-between gap-4 rounded-lg border border-border bg-surface p-5"
+              >
+                <div className="space-y-2">
+                  <span className="font-mono text-[11px] font-semibold text-muted-foreground">
+                    {item.code}
+                  </span>
+                  <h3 className="text-sm font-semibold text-foreground">
+                    {item.problem}
+                  </h3>
                   <p className="text-xs leading-relaxed text-muted-foreground">
-                    Jump straight into bite-sized drills, break real UI widgets,
-                    or challenge yourself in a 60-second Blitz — no login wall.
+                    {item.detail}
                   </p>
                 </div>
-
-                <div className="grid gap-2.5">
-                  <Link
-                    href="/feed"
-                    className="flex items-center justify-between rounded-md border border-border bg-background px-3.5 py-2.5 text-xs font-medium text-foreground transition-colors hover:border-accent/60"
-                  >
-                    <span>⚡ Quick-Fire Code Feed &amp; 60s Blitz Mode</span>
-                    <ArrowRight className="h-3.5 w-3.5 text-accent" />
-                  </Link>
-                  <Link
-                    href="/bug-lab"
-                    className="flex items-center justify-between rounded-md border border-border bg-background px-3.5 py-2.5 text-xs font-medium text-foreground transition-colors hover:border-accent/60"
-                  >
-                    <span>🐛 Interactive &ldquo;Break &amp; Fix&rdquo; Live Bug Lab</span>
-                    <ArrowRight className="h-3.5 w-3.5 text-accent" />
-                  </Link>
-                  <Link
-                    href="/milestones"
-                    className="flex items-center justify-between rounded-md border border-border bg-background px-3.5 py-2.5 text-xs font-medium text-foreground transition-colors hover:border-accent/60"
-                  >
-                    <span>🏆 Verified Milestones &amp; Shareable PNG Card</span>
-                    <ArrowRight className="h-3.5 w-3.5 text-accent" />
-                  </Link>
-                </div>
+                <p className="border-t border-border/70 pt-3 text-xs font-medium text-foreground">
+                  {item.payoff}
+                </p>
               </div>
-            </div>
+            ))}
           </div>
         </section>
 
-        {/* 2. Four-Pillar Learning Engine */}
+        {/* 3. How a 10-Minute Session Works */}
         <section
           id="how-it-works"
-          className="mx-auto w-full max-w-[1760px] space-y-8 px-5 py-16 sm:px-8 lg:px-12 xl:px-16"
+          className="border-y border-border bg-surface-subtle/35"
         >
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div className="max-w-2xl space-y-2">
-              <Badge variant="accent">The Learning Engine</Badge>
-              <h2 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-                Four Tools Working Together on Every Concept
-              </h2>
-              <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                Instead of scattering theory, sandboxes, and practice across
-                five tabs, every topic connects deep explanation directly to
-                live execution and recall.
-              </p>
+          <div className="mx-auto w-full max-w-[1440px] space-y-8 px-5 py-16 sm:px-8 lg:px-12">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div className="max-w-2xl space-y-2">
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-accent">
+                  The Learning Loop
+                </p>
+                <h2 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+                  How a 10-minute session works
+                </h2>
+              </div>
+              <Link
+                href="/javascript/closures-lexical-env"
+                aria-label="Open a sample JavaScript lesson"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-accent hover:underline"
+              >
+                <span>See a full lesson</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
             </div>
-            <Link
-              href="/features"
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-accent hover:underline"
-            >
-              <span>Inspect Full Platform Capabilities</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
+
+            <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {SESSION_STEPS.map((item) => (
+                <li
+                  key={item.step}
+                  className="rounded-lg border border-border bg-surface p-5 space-y-2.5"
+                >
+                  <span className="inline-flex h-6 items-center rounded-sm border border-accent/30 bg-accent/10 px-2 font-mono text-[11px] font-semibold text-accent">
+                    Step {item.step}
+                  </span>
+                  <h3 className="text-sm font-semibold text-foreground">
+                    {item.title}
+                  </h3>
+                  <p className="text-xs leading-relaxed text-muted-foreground">
+                    {item.description}
+                  </p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        {/* 4. Four Pillars */}
+        <section className="mx-auto w-full max-w-[1440px] space-y-8 px-5 py-16 sm:px-8 lg:px-12">
+          <div className="max-w-2xl space-y-2">
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-accent">
+              Four Core Tools
+            </p>
+            <h2 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+              Everything connected in one workspace
+            </h2>
           </div>
 
-          <div className="grid gap-px overflow-hidden rounded-lg border border-border bg-border md:grid-cols-2">
-            {ENGINE_PILLARS.map((pillar) => {
+          <div className="grid gap-4 md:grid-cols-2">
+            {pillars.map((pillar) => {
               const Icon = pillar.icon;
               return (
                 <div
-                  key={pillar.code}
-                  className="flex flex-col justify-between gap-5 bg-surface p-6"
+                  key={pillar.title}
+                  className="flex flex-col justify-between gap-4 rounded-lg border border-border bg-surface p-6"
                 >
                   <div className="space-y-3">
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between gap-2">
                       <div className="flex h-8 w-8 items-center justify-center rounded-md border border-border bg-surface-subtle text-accent">
                         <Icon className="h-4 w-4" />
                       </div>
-                      <span className="font-mono text-xs font-semibold text-muted-foreground">
-                        {pillar.code}
+                      <span className="font-mono text-[11px] text-muted-foreground">
+                        {pillar.metric}
                       </span>
                     </div>
                     <h3 className="text-base font-semibold tracking-tight text-foreground">
                       {pillar.title}
                     </h3>
                     <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                      {pillar.description}
+                      {pillar.benefit}
                     </p>
                   </div>
-                  <div className="border-t border-border/60 pt-3 font-mono text-[11px] text-accent">
-                    → {pillar.highlight}
+
+                  <div className="border-t border-border/60 pt-3">
+                    <Link
+                      href={pillar.href}
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent hover:underline"
+                    >
+                      <span>{pillar.linkLabel}</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
                   </div>
                 </div>
               );
@@ -362,25 +477,26 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* 3. Interactive Product Workbench */}
+        {/* 5. Interactive Product Preview (Lazy-Loaded Below the Fold) */}
         <section
-          id="playground"
+          id="preview"
           className="border-y border-border bg-surface-subtle/35"
         >
-          <div className="mx-auto w-full max-w-[1760px] space-y-6 px-5 py-16 sm:px-8 lg:px-12 xl:px-16">
+          <div className="mx-auto w-full max-w-[1440px] space-y-6 px-5 py-16 sm:px-8 lg:px-12">
             <div className="max-w-2xl space-y-2">
-              <Badge variant="outline">Interactive Product Preview</Badge>
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-accent">
+                Live Preview
+              </p>
               <h2 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-                Test the Actual Workspace Right Here
+                Try the workspace before opening a chapter
               </h2>
               <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                Switch between real runtime visualizers, recall questions, and
-                the isolated browser code playground before opening a single
-                chapter.
+                Switch between the runtime stepper, a sample recall check, and
+                the browser worker runner below.
               </p>
             </div>
 
-            <LandingProductPreviewClient
+            <LandingProductPreviewLazy
               totalTopics={nav.totalTopics}
               totalQuestions={totalQuestions}
               totalProjects={nav.totalProjects}
@@ -388,103 +504,217 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* 4. Clean 4-Milestone Curriculum Architecture (Zero Topic-Dump Accordions) */}
+        {/* 6. Differentiators + Bug Lab & Blitz Report Callout */}
+        <section className="mx-auto w-full max-w-[1440px] space-y-8 px-5 py-16 sm:px-8 lg:px-12">
+          <div className="max-w-2xl space-y-2">
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-accent">
+              What Makes It Different
+            </p>
+            <h2 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+              Built for active debugging, not passive reading
+            </h2>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {DIFFERENTIATORS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.title}
+                  className="flex flex-col justify-between gap-4 rounded-lg border border-border bg-surface p-5"
+                >
+                  <div className="space-y-2.5">
+                    <Icon className="h-4 w-4 text-accent" />
+                    <h3 className="text-sm font-semibold text-foreground">
+                      {item.title}
+                    </h3>
+                    <p className="text-xs leading-relaxed text-muted-foreground">
+                      {item.description}
+                    </p>
+                  </div>
+                  <p className="border-t border-border/60 pt-2.5 font-mono text-[11px] text-accent">
+                    {item.stat}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Dedicated Visual Callout: Live Bug Lab & 60s Blitz Reports */}
+          <div className="grid gap-4 md:grid-cols-2">
+            <div className="flex flex-col justify-between gap-4 rounded-lg border border-border bg-surface p-6">
+              <div className="space-y-2">
+                <div className="flex items-center gap-2">
+                  <Bug className="h-4 w-4 text-accent" />
+                  <Badge variant="outline" className="font-mono text-[10px]">
+                    {LIVE_BUG_SCENARIOS.length} Live Widgets
+                  </Badge>
+                </div>
+                <h3 className="text-base font-semibold text-foreground">
+                  Break and Fix Live Bug Lab
+                </h3>
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  Reproduce real frontend bugs in a live iframe—stale closure
+                  counters, un-debounced search floods, shared cart mutations,
+                  and async race conditions—then patch the code and run
+                  automated verification.
+                </p>
+              </div>
+              <Link
+                href="/bug-lab"
+                aria-label="Open the Live Bug Lab"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent hover:underline"
+              >
+                <span>Open Live Bug Lab</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+
+            <div className="flex flex-col justify-between gap-4 rounded-lg border border-border bg-surface p-6">
+              <div className="space-y-2">
+                <div className="flex items-center gap-2">
+                  <FileBarChart2 className="h-4 w-4 text-accent" />
+                  <Badge variant="outline" className="font-mono text-[10px]">
+                    60-Second Blitz
+                  </Badge>
+                </div>
+                <h3 className="text-base font-semibold text-foreground">
+                  Detailed Post-Blitz Reports
+                </h3>
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  Every 60-second Blitz round saves a full breakdown: accuracy
+                  by difficulty, pace per card, missed concept tags, distractor
+                  explanations, and an inline Worker runner to verify outputs.
+                </p>
+              </div>
+              <Link
+                href="/feed"
+                aria-label="Try 60-Second Blitz Mode and Reports"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent hover:underline"
+              >
+                <span>Start a 60s Blitz</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* 7. Who It's For */}
+        <section className="border-y border-border bg-surface-subtle/35">
+          <div className="mx-auto w-full max-w-[1440px] space-y-8 px-5 py-16 sm:px-8 lg:px-12">
+            <div className="max-w-2xl space-y-2">
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-accent">
+                Choose Your Starting Point
+              </p>
+              <h2 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+                Pick the entry that matches your level
+              </h2>
+            </div>
+
+            <div className="grid gap-4 md:grid-cols-3">
+              {AUDIENCE_ENTRIES.map((entry) => (
+                <div
+                  key={entry.role}
+                  className="flex flex-col justify-between gap-5 rounded-lg border border-border bg-surface p-6"
+                >
+                  <div className="space-y-2">
+                    <h3 className="text-base font-semibold text-foreground">
+                      {entry.role}
+                    </h3>
+                    <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                      {entry.description}
+                    </p>
+                  </div>
+                  <Link
+                    href={entry.href}
+                    aria-label={entry.ariaLabel}
+                    className="inline-flex h-9 w-fit items-center gap-1.5 rounded-md border border-border bg-background px-3.5 text-xs font-semibold text-foreground transition-colors hover:border-accent/60 hover:text-accent"
+                  >
+                    <span>{entry.ctaLabel}</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 8. Curriculum Overview (9 Live Stages + Planned Tracks) */}
         <section
           id="journey"
-          className="mx-auto w-full max-w-[1760px] space-y-10 px-5 py-16 sm:px-8 lg:px-12 xl:px-16"
+          className="mx-auto w-full max-w-[1440px] space-y-8 px-5 py-16 sm:px-8 lg:px-12"
         >
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-2xl space-y-2">
-              <Badge variant="accent">JavaScript Engineering Path</Badge>
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-accent">
+                JavaScript Curriculum
+              </p>
               <h2 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-                Four Structured Milestones From Zero to Engine Internals
+                Nine stages from basics to browser engineering
               </h2>
               <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                {nav.totalTopics} dedicated concept pages organized into{' '}
-                {nav.modules.length} logical documentation groups inside the
-                workspace—each progressing smoothly from fundamentals to
-                production edge cases.
+                {nav.totalTopics} lessons across {nav.modules.length} concept
+                groups (67 beginner, 51 intermediate, 6 advanced).
               </p>
             </div>
-
             <Link
-              href="/dashboard"
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-accent hover:underline"
+              href="/javascript"
+              aria-label="View the complete JavaScript curriculum"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent hover:underline"
             >
-              <span>Browse Full Workspace Sidebar</span>
+              <span>View full JavaScript curriculum</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
 
-          <div className="grid gap-4 md:grid-cols-2">
-            {milestones.map((m) => (
-              <div
-                key={m.index}
-                className="flex flex-col justify-between gap-5 rounded-lg border border-border bg-surface p-6 transition-colors hover:border-accent/40"
-              >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs font-semibold text-accent">
-                        Milestone {m.index}
-                      </span>
-                      <Badge variant="success" className="text-[10px]">
-                        Available Now
-                      </Badge>
-                    </div>
-                    <span className="font-mono text-[11px] text-muted-foreground">
-                      {m.groupCount} groups · {m.lessonCount} lessons
-                    </span>
-                  </div>
-
-                  <h3 className="text-base font-semibold tracking-tight text-foreground">
-                    {m.title}
-                  </h3>
-
-                  <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                    {m.summary}
-                  </p>
-
-                  <div className="flex flex-wrap gap-1.5 pt-1">
-                    {m.highlights.map((tag) => (
-                      <span
-                        key={tag}
-                        className="rounded-sm border border-border bg-surface-subtle/70 px-2 py-0.5 font-mono text-[11px] text-foreground"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="border-t border-border/60 pt-3">
+          <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {nav.weeks.map((stage) => {
+              const lessonCount = stage.modules.reduce(
+                (sum, m) => sum + m.topics.length,
+                0
+              );
+              return (
+                <li key={stage.id}>
                   <Link
-                    href={m.firstTopicHref}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent hover:underline"
+                    href={`/javascript/stages/${stage.slug}`}
+                    className="flex h-full flex-col justify-between gap-3 rounded-lg border border-border bg-surface p-4 transition-colors hover:border-accent/50"
                   >
-                    <span>Start Milestone {m.index}</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between gap-2 font-mono text-[11px]">
+                        <span className="font-semibold text-accent">
+                          Stage {stage.number}
+                        </span>
+                        <span className="text-muted-foreground">
+                          {stage.modules.length} groups · {lessonCount} lessons
+                        </span>
+                      </div>
+                      <h3 className="text-sm font-semibold text-foreground">
+                        {stage.title}
+                      </h3>
+                      <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+                        {stage.subtitle}
+                      </p>
+                    </div>
                   </Link>
-                </div>
-              </div>
-            ))}
-          </div>
+                </li>
+              );
+            })}
+          </ol>
 
-          {/* Compact Honest Upcoming Tracks Strip */}
           <div className="rounded-lg border border-dashed border-border bg-surface-subtle/30 p-5">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-4">
               <div className="flex items-center gap-2">
                 <Layers className="h-4 w-4 text-accent" />
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-foreground">
-                  Upcoming Tracks on the Roadmap
+                <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-foreground">
+                  Planned: TypeScript, React, Next.js
                 </h3>
               </div>
               <Badge variant="outline" className="text-[10px]">
-                In Development
+                Planned
               </Badge>
             </div>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {UPCOMING_TRACKS.map((track) => (
+            <div className="grid gap-3 sm:grid-cols-3">
+              {PLANNED_TRACKS.map((track) => (
                 <div
                   key={track.name}
                   className="rounded-md border border-border/70 bg-surface/70 p-3.5 space-y-1"
@@ -501,91 +731,145 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* 5. Engineering Comparison Table */}
-        <section className="border-t border-border bg-surface-subtle/35">
-          <div className="mx-auto w-full max-w-[1760px] space-y-6 px-5 py-16 sm:px-8 lg:px-12 xl:px-16">
+        {/* 9. Daily JS + Work-Break Row (Below the Fold, Lucide Icons Only) */}
+        <section className="border-y border-border bg-surface-subtle/35">
+          <div className="mx-auto w-full max-w-[1440px] space-y-6 px-5 py-16 sm:px-8 lg:px-12">
             <div className="max-w-2xl space-y-2">
-              <Badge variant="outline">Why It Sticks</Badge>
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-accent">
+                Short Daily Practice
+              </p>
               <h2 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-                Built for Engineering Depth, Not Passive Bingeing
+                Keep your reflexes sharp between tasks
               </h2>
             </div>
 
-            <div className="overflow-x-auto rounded-lg border border-border bg-surface">
-              <table className="w-full min-w-[640px] border-collapse text-left text-xs sm:text-sm">
-                <thead>
-                  <tr className="border-b border-border bg-surface-subtle/60">
-                    <th className="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                      Dimension
-                    </th>
-                    <th className="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                      Typical Tutorial Sites
-                    </th>
-                    <th className="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-accent">
-                      Frontend Mastery Lab
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  {COMPARISON_ROWS.map((row) => (
-                    <tr key={row.aspect}>
-                      <td className="px-4 py-3.5 font-medium text-foreground">
-                        {row.aspect}
-                      </td>
-                      <td className="px-4 py-3.5 text-muted-foreground">
-                        <span className="inline-flex items-start gap-2">
-                          <X className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-500/80" />
-                          <span>{row.traditional}</span>
-                        </span>
-                      </td>
-                      <td className="px-4 py-3.5 text-foreground">
-                        <span className="inline-flex items-start gap-2">
-                          <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500" />
-                          <span>{row.lab}</span>
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr] lg:items-start">
+              <DailyPuzzleCardClient variant="embedded" />
 
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-surface px-4 py-3 text-xs text-muted-foreground">
-              <div className="flex items-center gap-2">
-                <Code2 className="h-4 w-4 text-accent shrink-0" />
-                <span>
-                  Want to jump straight into building real utilities? Try all{' '}
-                  <strong className="text-foreground">
-                    {nav.totalProjects} Worker-Tested Projects
-                  </strong>{' '}
-                  in the workspace.
-                </span>
+              <div className="space-y-4 rounded-lg border border-border bg-surface p-5">
+                <div className="space-y-1">
+                  <p className="font-mono text-[11px] uppercase tracking-wider text-accent">
+                    {DAILY_JS_PUZZLES.length} Daily Puzzles · Quick Drills
+                  </p>
+                  <h3 className="text-base font-semibold text-foreground">
+                    Practice in two minutes
+                  </h3>
+                  <p className="text-xs leading-relaxed text-muted-foreground">
+                    Jump into timed output drills, fix a live widget bug, or
+                    download your verified skill card without committing an
+                    hour.
+                  </p>
+                </div>
+
+                <div className="grid gap-2.5">
+                  <Link
+                    href="/feed"
+                    aria-label="Open Quick-Fire Code Feed and 60s Blitz"
+                    className="flex items-center justify-between gap-2 rounded-md border border-border bg-background px-3.5 py-2.5 text-xs font-medium text-foreground transition-colors hover:border-accent/60"
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      <Zap className="h-3.5 w-3.5 text-accent" />
+                      <span>Quick-Fire Code Feed and 60s Blitz</span>
+                    </span>
+                    <ArrowRight className="h-3.5 w-3.5 text-accent" />
+                  </Link>
+                  <Link
+                    href="/bug-lab"
+                    aria-label="Open Live Bug Lab"
+                    className="flex items-center justify-between gap-2 rounded-md border border-border bg-background px-3.5 py-2.5 text-xs font-medium text-foreground transition-colors hover:border-accent/60"
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      <Bug className="h-3.5 w-3.5 text-accent" />
+                      <span>Live Bug Lab ({LIVE_BUG_SCENARIOS.length} widgets)</span>
+                    </span>
+                    <ArrowRight className="h-3.5 w-3.5 text-accent" />
+                  </Link>
+                  <Link
+                    href="/milestones"
+                    aria-label="Open Mastery Milestones and PNG Skill Card"
+                    className="flex items-center justify-between gap-2 rounded-md border border-border bg-background px-3.5 py-2.5 text-xs font-medium text-foreground transition-colors hover:border-accent/60"
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      <Award className="h-3.5 w-3.5 text-accent" />
+                      <span>Mastery Milestones and PNG Skill Card</span>
+                    </span>
+                    <ArrowRight className="h-3.5 w-3.5 text-accent" />
+                  </Link>
+                </div>
               </div>
-              <Link
-                href="/projects"
-                className="font-semibold text-accent hover:underline"
+            </div>
+          </div>
+        </section>
+
+        {/* 10. FAQ Accordion (Accessible Native Details + FAQPage JSON-LD) */}
+        <section
+          id="faq"
+          aria-labelledby="faq-heading"
+          className="mx-auto w-full max-w-[1440px] space-y-8 px-5 py-16 sm:px-8 lg:px-12"
+        >
+          <div className="max-w-2xl space-y-2">
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-accent">
+              Frequently Asked Questions
+            </p>
+            <h2
+              id="faq-heading"
+              className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl"
+            >
+              Common questions answered plainly
+            </h2>
+          </div>
+
+          <div className="grid gap-3 md:grid-cols-2">
+            {FAQ_ITEMS.map((item) => (
+              <details
+                key={item.question}
+                className="group rounded-lg border border-border bg-surface p-4"
               >
-                Open Real-World Builds →
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-foreground select-none">
+                  <span>{item.question}</span>
+                  <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-150 group-open:rotate-180 motion-reduce:transition-none" />
+                </summary>
+                <p className="mt-2.5 border-t border-border/60 pt-2.5 text-xs leading-relaxed text-muted-foreground sm:text-[13px]">
+                  {item.answer}
+                </p>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        {/* 11. Final CTA */}
+        <section className="border-t border-border bg-surface">
+          <div className="mx-auto flex w-full max-w-[1440px] flex-col items-center space-y-5 px-5 py-16 text-center sm:px-8 lg:px-12">
+            <h2 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+              Start reading, running, and understanding JavaScript today.
+            </h2>
+            <p className="max-w-lg text-xs leading-relaxed text-muted-foreground sm:text-sm">
+              No signup wall, no trackers, and no passive video playlists. Open
+              Lesson 1 or test your reflexes in a 60-second Blitz.
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <Link
+                href="/javascript/what-is-programming"
+                aria-label="Start Lesson 1 now"
+                className="inline-flex h-10 items-center gap-2 rounded-md bg-accent px-5 text-xs font-semibold text-accent-foreground transition-opacity hover:opacity-90"
+              >
+                <span>Start Lesson 1</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+              <Link
+                href="/feed"
+                aria-label="Try a 60-second Blitz now"
+                className="inline-flex h-10 items-center gap-2 rounded-md border border-border bg-background px-5 text-xs font-semibold text-foreground transition-colors hover:bg-surface-subtle"
+              >
+                <Zap className="h-3.5 w-3.5 text-accent" />
+                <span>Try a 60s Blitz</span>
               </Link>
             </div>
           </div>
         </section>
-
-        {/* 6. Auth-Aware Final CTA */}
-        <section className="border-t border-border bg-surface">
-          <div className="mx-auto flex w-full max-w-[1760px] flex-col items-center space-y-4 px-5 py-16 text-center sm:px-8 lg:px-12 xl:px-16">
-            <h2 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-              Build Understanding. Write Better Frontend Code.
-            </h2>
-            <p className="max-w-xl text-xs leading-relaxed text-muted-foreground sm:text-sm">
-              Start exploring concepts, run live code experiments, and build
-              lasting runtime intuition with server-backed progress tracking.
-            </p>
-            <LandingAuthCtaClient variant="footer" />
-          </div>
-        </section>
       </main>
 
+      {/* 12. Public Footer */}
       <PublicFooter />
     </div>
   );

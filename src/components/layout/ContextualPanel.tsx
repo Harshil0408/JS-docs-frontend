@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { AppTooltip } from '@/features/tooltips';
 import { useLabSessionStore } from '@/stores/useLabSessionStore';
 import { useLearningStore } from '@/stores/useLearningStore';
 import type { TopicObservation } from '@/types/curriculum';
@@ -92,7 +93,15 @@ export function ContextualPanel({ topicIds, activeTopic }: ContextualPanelProps)
         {/* Progress & Mastery Controls */}
         <section className="space-y-2.5 rounded-md border border-border bg-surface-subtle/50 p-3">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-medium text-foreground">Roadmap Mastery</span>
+            <AppTooltip
+              content="Overall Roadmap Mastery"
+              description={`${overallStats.understood} understood, ${overallStats.explored} explored out of ${overallStats.total} total lessons.`}
+              placement="left"
+            >
+              <span tabIndex={0} className="cursor-help font-medium text-foreground">
+                Roadmap Mastery
+              </span>
+            </AppTooltip>
             <span className="font-mono text-[11px] text-muted-foreground">
               {overallStats.understood}/{overallStats.total} ({overallStats.percent}%)
             </span>
@@ -106,54 +115,80 @@ export function ContextualPanel({ topicIds, activeTopic }: ContextualPanelProps)
 
           {activeTopic ? (
             <div className="grid grid-cols-1 gap-1.5 pt-1">
-              <Button
-                type="button"
-                size="sm"
-                variant={isUnderstood ? 'secondary' : 'default'}
-                onClick={() => toggleUnderstood(activeTopic.id)}
-                className="w-full justify-start"
+              <AppTooltip
+                content={
+                  isUnderstood
+                    ? 'Unmark this lesson as understood'
+                    : 'Mark this lesson as understood'
+                }
+                description="Updates your mastery counter and roadmap completion percentage."
+                placement="left"
               >
-                <CheckCircle2
-                  className={cn(
-                    'h-3.5 w-3.5',
-                    isUnderstood ? 'text-emerald-500' : ''
-                  )}
-                />
-                {isUnderstood ? 'Marked as Understood' : 'Mark as Understood'}
-              </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={isUnderstood ? 'secondary' : 'default'}
+                  onClick={() => toggleUnderstood(activeTopic.id)}
+                  className="w-full justify-start"
+                >
+                  <CheckCircle2
+                    className={cn(
+                      'h-3.5 w-3.5',
+                      isUnderstood ? 'text-emerald-500' : ''
+                    )}
+                  />
+                  {isUnderstood ? 'Marked as Understood' : 'Mark as Understood'}
+                </Button>
+              </AppTooltip>
 
               <div className="grid grid-cols-2 gap-1.5">
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() => toggleBookmark(activeTopic.id)}
-                  className="justify-start"
+                <AppTooltip
+                  content={isBookmarked ? 'Remove bookmark' : 'Save lesson for later'}
+                  description="Find bookmarked lessons quickly using the Saved filter in the sidebar."
+                  placement="bottom"
                 >
-                  <Bookmark
-                    className={cn(
-                      'h-3.5 w-3.5',
-                      isBookmarked ? 'fill-amber-500 text-amber-500' : ''
-                    )}
-                  />
-                  {isBookmarked ? 'Saved' : 'Bookmark'}
-                </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => toggleBookmark(activeTopic.id)}
+                    className="justify-start"
+                  >
+                    <Bookmark
+                      className={cn(
+                        'h-3.5 w-3.5',
+                        isBookmarked ? 'fill-amber-500 text-amber-500' : ''
+                      )}
+                    />
+                    {isBookmarked ? 'Saved' : 'Bookmark'}
+                  </Button>
+                </AppTooltip>
 
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() => toggleNeedsRevision(activeTopic.id)}
-                  className="justify-start"
+                <AppTooltip
+                  content={
+                    needsRevision
+                      ? 'Remove from revision queue'
+                      : 'Add to revision queue'
+                  }
+                  description="Schedules this topic in Spaced Revision so you revisit it later."
+                  placement="bottom-end"
                 >
-                  <RefreshCw
-                    className={cn(
-                      'h-3.5 w-3.5',
-                      needsRevision ? 'text-amber-500' : ''
-                    )}
-                  />
-                  {needsRevision ? 'Queued' : 'Revise'}
-                </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => toggleNeedsRevision(activeTopic.id)}
+                    className="justify-start"
+                  >
+                    <RefreshCw
+                      className={cn(
+                        'h-3.5 w-3.5',
+                        needsRevision ? 'text-amber-500' : ''
+                      )}
+                    />
+                    {needsRevision ? 'Queued' : 'Revise'}
+                  </Button>
+                </AppTooltip>
               </div>
             </div>
           ) : (
@@ -166,14 +201,32 @@ export function ContextualPanel({ topicIds, activeTopic }: ContextualPanelProps)
         {/* Live Execution Telemetry */}
         <section className="space-y-2 rounded-md border border-border bg-surface p-3">
           <div className="flex items-center justify-between">
-            <h3 className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
-              <Cpu className="h-3.5 w-3.5 text-accent" />
-              <span>Execution State</span>
-            </h3>
+            <AppTooltip
+              content="Live Execution State"
+              description="Reflects the active step, call stack, and heap telemetry from this topic's interactive lab."
+              placement="left"
+            >
+              <h3
+                tabIndex={0}
+                className="flex cursor-help items-center gap-1.5 text-xs font-semibold text-foreground"
+              >
+                <Cpu className="h-3.5 w-3.5 text-accent" />
+                <span>Execution State</span>
+              </h3>
+            </AppTooltip>
             {telemetry ? (
-              <span className="font-mono text-[10px] text-accent">
-                {telemetry.engineMode}
-              </span>
+              <AppTooltip
+                content="Lab Engine Mode"
+                description="Shows whether this lesson uses an instrumented AST runtime, live sandbox, or guide mode."
+                placement="left"
+              >
+                <span
+                  tabIndex={0}
+                  className="cursor-help font-mono text-[10px] text-accent"
+                >
+                  {telemetry.engineMode}
+                </span>
+              </AppTooltip>
             ) : null}
           </div>
 

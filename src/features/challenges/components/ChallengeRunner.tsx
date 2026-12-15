@@ -21,6 +21,8 @@ import {
 import { CodePlayground } from "@/components/shared/CodePlayground";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { AppTooltip } from "@/features/tooltips";
+import { shuffleMcqOptions } from "@/lib/utils/shuffle-options";
 import {
   evaluateChallengeCode,
   runCodeSnippetInWorker,
@@ -267,10 +269,25 @@ export function ChallengeRunner({ topicId, challenges }: ChallengeRunnerProps) {
     }
   };
 
+  const shuffledPrediction =
+    activeChallenge.kind === "prediction" &&
+    activeChallenge.options &&
+    activeChallenge.correctOptionIndex !== undefined
+      ? shuffleMcqOptions({
+          options: activeChallenge.options,
+          correctOptionIndex: activeChallenge.correctOptionIndex,
+          seed: `challenge:${activeChallenge.id}`,
+        })
+      : null;
+
   const handleCheckPrediction = () => {
-    if (activeChallenge.kind !== "prediction" || selectedOption === null)
+    if (
+      activeChallenge.kind !== "prediction" ||
+      selectedOption === null ||
+      !shuffledPrediction
+    )
       return;
-    const correct = selectedOption === activeChallenge.correctOptionIndex;
+    const correct = selectedOption === shuffledPrediction.correctOptionIndex;
     recordChallengeAttempt({
       challengeId: activeChallenge.id,
       topicId,
@@ -465,10 +482,10 @@ export function ChallengeRunner({ topicId, challenges }: ChallengeRunnerProps) {
         ) : null}
 
         {/* Prediction Mode vs Code Mode */}
-        {activeChallenge.kind === "prediction" && activeChallenge.options ? (
+        {activeChallenge.kind === "prediction" && shuffledPrediction ? (
           <div className="space-y-3">
             <div className="space-y-1.5">
-              {activeChallenge.options.map((opt, idx) => {
+              {shuffledPrediction.options.map((opt, idx) => {
                 const chosen = selectedOption === idx;
                 return (
                   <button
@@ -551,39 +568,49 @@ export function ChallengeRunner({ topicId, challenges }: ChallengeRunnerProps) {
               label={adapter.fileName}
               headerActions={
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setLanguage((l) =>
-                        l === "javascript" ? "typescript" : "javascript",
-                      )
-                    }
-                    className="rounded-sm border border-border bg-surface px-2 py-0.5 font-mono text-[10px] text-muted-foreground hover:text-foreground cursor-pointer"
-                    title="Switch language adapter (JS native or experimental TS strip)"
+                  <AppTooltip
+                    content="Switch language mode"
+                    description="Toggle between native JavaScript and experimental TypeScript type-stripping."
+                    placement="top"
                   >
-                    {adapter.shortLabel}
-                  </button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={() => void handleRunSnippet()}
-                    disabled={runningSnippet || running}
-                    className="h-6 px-2.5 text-[11px]"
-                  >
-                    <Terminal className="h-3 w-3" />
-                    {runningSnippet ? "Running…" : "Run Code"}
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    onClick={() => void handleRunTests()}
-                    disabled={running || runningSnippet}
-                    className="h-6 px-2.5 text-[11px]"
-                  >
-                    <Play className="h-3 w-3" />
-                    {running ? "Grading…" : "Submit & Test"}
-                  </Button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setLanguage((l) =>
+                          l === "javascript" ? "typescript" : "javascript",
+                        )
+                      }
+                      aria-label={`Switch language mode (currently ${adapter.shortLabel})`}
+                      className="rounded-sm border border-border bg-surface px-2 py-0.5 font-mono text-[10px] text-muted-foreground hover:text-foreground cursor-pointer"
+                    >
+                      {adapter.shortLabel}
+                    </button>
+                  </AppTooltip>
+                  <AppTooltip content="Run your code and inspect console output" placement="top">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => void handleRunSnippet()}
+                      disabled={runningSnippet || running}
+                      className="h-6 px-2.5 text-[11px]"
+                    >
+                      <Terminal className="h-3 w-3" />
+                      {runningSnippet ? "Running…" : "Run Code"}
+                    </Button>
+                  </AppTooltip>
+                  <AppTooltip content="Run all public and hidden automated tests" placement="top">
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() => void handleRunTests()}
+                      disabled={running || runningSnippet}
+                      className="h-6 px-2.5 text-[11px]"
+                    >
+                      <Play className="h-3 w-3" />
+                      {running ? "Grading…" : "Submit & Test"}
+                    </Button>
+                  </AppTooltip>
                 </div>
               }
             />

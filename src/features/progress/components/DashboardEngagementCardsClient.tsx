@@ -26,7 +26,7 @@ export function DashboardEngagementCardsClient() {
     >
       <Link
         href="/revision"
-        className="flex flex-col justify-between gap-2 rounded-md border border-border bg-surface p-4 transition-colors hover:border-accent/50"
+        className="flex min-h-[116px] flex-col justify-between gap-2 rounded-md border border-border bg-surface p-4 transition-colors hover:border-accent/50"
       >
         <div className="flex items-center justify-between">
           <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground">
@@ -50,7 +50,7 @@ export function DashboardEngagementCardsClient() {
 
       <Link
         href="/playground"
-        className="flex flex-col justify-between gap-2 rounded-md border border-border bg-surface p-4 transition-colors hover:border-accent/50"
+        className="flex min-h-[116px] flex-col justify-between gap-2 rounded-md border border-border bg-surface p-4 transition-colors hover:border-accent/50"
       >
         <div className="flex items-center justify-between">
           <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground">
@@ -72,7 +72,7 @@ export function DashboardEngagementCardsClient() {
 
       <Link
         href="/javascript"
-        className="flex flex-col justify-between gap-2 rounded-md border border-border bg-surface p-4 transition-colors hover:border-accent/50"
+        className="flex min-h-[116px] flex-col justify-between gap-2 rounded-md border border-border bg-surface p-4 transition-colors hover:border-accent/50"
       >
         <div className="flex items-center justify-between">
           <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground">

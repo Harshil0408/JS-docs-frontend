@@ -19,6 +19,7 @@ import {
 import { CopyCodeButton } from '@/components/shared/CopyCodeButton';
 import { Button } from '@/components/ui/button';
 import { runCodeSnippetInWorker } from '@/features/challenges/lib/challenge-evaluator';
+import { AppTooltip } from '@/features/tooltips';
 import { explainJsErrorForBeginner } from '@/lib/errors/explain-js-error';
 import { useLearningStore } from '@/stores/useLearningStore';
 import { cn } from '@/lib/utils/cn';
@@ -205,28 +206,32 @@ export function RunnableCodeBlock({
               ) : (
                 <>
                   {draft !== code ? (
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="ghost"
-                      onClick={handleReset}
-                      className="h-6 gap-1 px-2 text-[11px] text-muted-foreground hover:text-foreground"
-                    >
-                      <RotateCcw className="h-3 w-3" />
-                      <span>Reset</span>
-                    </Button>
+                    <AppTooltip content="Reset code to original example" placement="top">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        onClick={handleReset}
+                        className="h-6 gap-1 px-2 text-[11px] text-muted-foreground hover:text-foreground"
+                      >
+                        <RotateCcw className="h-3 w-3" />
+                        <span>Reset</span>
+                      </Button>
+                    </AppTooltip>
                   ) : null}
                   {!defaultEditable ? (
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => setEditing(false)}
-                      aria-label="Close editor"
-                      className="h-6 px-1.5 text-muted-foreground hover:text-foreground"
-                    >
-                      <X className="h-3 w-3" />
-                    </Button>
+                    <AppTooltip content="Close inline editor" placement="top">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => setEditing(false)}
+                        aria-label="Close editor"
+                        className="h-6 px-1.5 text-muted-foreground hover:text-foreground"
+                      >
+                        <X className="h-3 w-3" />
+                      </Button>
+                    </AppTooltip>
                   ) : null}
                 </>
               )}
@@ -235,31 +240,38 @@ export function RunnableCodeBlock({
 
           {runnable ? (
             <>
-              <Button
-                type="button"
-                size="sm"
-                variant="ghost"
-                onClick={handleSaveSnippet}
-                title="Save snippet to your account"
-                className="h-6 gap-1 px-2 text-[11px] text-muted-foreground hover:text-foreground"
+              <AppTooltip
+                content={savedSnippet ? 'Saved to your snippets' : 'Save snippet to your account'}
+                placement="top"
               >
-                {savedSnippet ? (
-                  <Check className="h-3 w-3 text-emerald-500" />
-                ) : (
-                  <BookmarkPlus className="h-3 w-3" />
-                )}
-                <span className="hidden sm:inline">
-                  {savedSnippet ? 'Saved' : 'Save'}
-                </span>
-              </Button>
-              <Link
-                href={playgroundHref}
-                title="Open in full JavaScript Playground"
-                className="inline-flex h-6 items-center gap-1 rounded-sm px-2 text-[11px] text-muted-foreground transition-colors hover:bg-surface-subtle hover:text-foreground"
-              >
-                <ExternalLink className="h-3 w-3" />
-                <span className="hidden sm:inline">Playground</span>
-              </Link>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  onClick={handleSaveSnippet}
+                  aria-label="Save snippet to your account"
+                  className="h-6 gap-1 px-2 text-[11px] text-muted-foreground hover:text-foreground"
+                >
+                  {savedSnippet ? (
+                    <Check className="h-3 w-3 text-emerald-500" />
+                  ) : (
+                    <BookmarkPlus className="h-3 w-3" />
+                  )}
+                  <span className="hidden sm:inline">
+                    {savedSnippet ? 'Saved' : 'Save'}
+                  </span>
+                </Button>
+              </AppTooltip>
+              <AppTooltip content="Open in full JavaScript Playground" placement="top">
+                <Link
+                  href={playgroundHref}
+                  aria-label="Open in full JavaScript Playground"
+                  className="inline-flex h-6 items-center gap-1 rounded-sm px-2 text-[11px] text-muted-foreground transition-colors hover:bg-surface-subtle hover:text-foreground"
+                >
+                  <ExternalLink className="h-3 w-3" />
+                  <span className="hidden sm:inline">Playground</span>
+                </Link>
+              </AppTooltip>
             </>
           ) : null}
 

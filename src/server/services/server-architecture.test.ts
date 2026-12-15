@@ -145,8 +145,18 @@ describe('Server-Only Services, Sanitization & Architecture Boundaries', () => {
     )!;
     const rawBundle = getServerTopicContentBundle('week-1/execution-contexts')!;
     const rawQ = rawBundle.questions.find((q) => q.id === firstOptQ.id)!;
+    const expectedAnswerText =
+      'options' in rawQ &&
+      Array.isArray(rawQ.options) &&
+      'correctOptionIndex' in rawQ &&
+      typeof rawQ.correctOptionIndex === 'number'
+        ? rawQ.options[rawQ.correctOptionIndex]
+        : '';
     const rightIdx =
-      'correctOptionIndex' in rawQ ? rawQ.correctOptionIndex : 0;
+      'options' in firstOptQ && Array.isArray(firstOptQ.options)
+        ? firstOptQ.options.indexOf(expectedAnswerText)
+        : 0;
+    expect(rightIdx).toBeGreaterThanOrEqual(0);
 
     // Cross-user check must be forbidden (403)
     const forbidden = await checkServerPracticeAnswer({
