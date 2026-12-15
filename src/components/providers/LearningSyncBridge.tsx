@@ -5,7 +5,10 @@ import { useRouter } from 'next/navigation';
 import {
   deleteCodeSnippetAction,
   importProgressAction,
+  recordBugLabSolveAction,
   recordChallengeAttemptAction,
+  recordDailyPuzzleAction,
+  recordFeedAnswerAction,
   recordRealWorldAttemptAction,
   recordRevisionPassAction,
   resetProgressAction,
@@ -100,6 +103,20 @@ export function LearningSyncBridge() {
       },
       resolveMistakeEntry: async (id) => {
         const res = await resolveMistakeEntryAction({ id });
+        if (res.ok) router.refresh();
+        return res;
+      },
+      recordDailyPuzzle: async (params) => {
+        const res = await recordDailyPuzzleAction(params);
+        if (res.ok) router.refresh();
+        return res;
+      },
+      recordFeedAnswer: async (params) => {
+        const res = await recordFeedAnswerAction(params);
+        return res;
+      },
+      recordBugLabSolve: async (bugId) => {
+        const res = await recordBugLabSolveAction({ bugId });
         if (res.ok) router.refresh();
         return res;
       },

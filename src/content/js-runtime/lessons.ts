@@ -1,4 +1,5 @@
 import type { TopicContentBundle } from '@/content/types';
+import { FOUNDATIONS_EXTRA_QUESTIONS } from '@/content/foundations-extra-questions';
 import { jsRuntimeQuestions } from '@/content/js-runtime/questions';
 
 export const JS_RUNTIME_BUNDLES: TopicContentBundle[] = [
@@ -91,7 +92,9 @@ console.log(headingText);`,
         'js-runtime/engines-and-runtimes',
       ],
     },
-    questions: [],
+    questions: FOUNDATIONS_EXTRA_QUESTIONS.filter(
+      (q) => q.topicId === 'js-runtime/what-is-javascript'
+    ),
   },
 
   {
@@ -387,7 +390,9 @@ console.log("Day", day, "starts cleanly.");`,
         'js-runtime/devtools-terminal-npm',
       ],
     },
-    questions: [],
+    questions: FOUNDATIONS_EXTRA_QUESTIONS.filter(
+      (q) => q.topicId === 'js-runtime/tools-and-first-file'
+    ),
   },
 
   {
@@ -588,6 +593,8 @@ console.warn("Approaching max retries:", retries);`,
         'js-syntax/syntax-runtime-logic-errors',
       ],
     },
-    questions: [],
+    questions: FOUNDATIONS_EXTRA_QUESTIONS.filter(
+      (q) => q.topicId === 'js-runtime/devtools-terminal-npm'
+    ),
   },
 ];

@@ -37,6 +37,7 @@ export const EditorPreferencesSchema = z.object({
   fontSize: z.number().int().min(11).max(20).default(13),
   showLineNumbers: z.boolean().default(true),
   autoPlaySpeedMs: z.number().int().min(200).max(2500).default(700),
+  winterEffects: z.boolean().default(true),
 });
 export type EditorPreferences = z.infer<typeof EditorPreferencesSchema>;
 
@@ -143,6 +144,25 @@ export const QuestionReviewEntrySchema = z.object({
 });
 export type QuestionReviewEntry = z.infer<typeof QuestionReviewEntrySchema>;
 
+export const DailyPuzzleRecordSchema = z.object({
+  dateKey: z.string(),
+  puzzleId: z.string(),
+  selectedIndex: z.number().int().nonnegative(),
+  correct: z.boolean(),
+  solvedAt: z.string(),
+  timeSpentSec: z.number().int().nonnegative().default(0),
+});
+export type DailyPuzzleRecord = z.infer<typeof DailyPuzzleRecordSchema>;
+
+export const FeedStatsSchema = z.object({
+  totalAnswered: z.number().int().nonnegative().default(0),
+  totalCorrect: z.number().int().nonnegative().default(0),
+  bestCombo: z.number().int().nonnegative().default(0),
+  bestBlitzScore: z.number().int().nonnegative().default(0),
+  lastPlayedAt: z.string().nullable().default(null),
+});
+export type FeedStats = z.infer<typeof FeedStatsSchema>;
+
 export const LearningStateV1Schema = z.object({
   version: z.literal(1),
   topicProgress: z.record(z.string(), TopicProgressRecordSchema),
@@ -163,6 +183,7 @@ export const LearningStateV2Schema = z.object({
     fontSize: 13,
     showLineNumbers: true,
     autoPlaySpeedMs: 700,
+    winterEffects: true,
   }),
   practiceSessions: z.array(PracticeSessionSummarySchema).default([]),
   questionHistory: z
@@ -179,6 +200,17 @@ export const LearningStateV2Schema = z.object({
   questionReviewQueue: z
     .record(z.string(), QuestionReviewEntrySchema)
     .default({}),
+  dailyPuzzleHistory: z
+    .record(z.string(), DailyPuzzleRecordSchema)
+    .default({}),
+  feedStats: FeedStatsSchema.default({
+    totalAnswered: 0,
+    totalCorrect: 0,
+    bestCombo: 0,
+    bestBlitzScore: 0,
+    lastPlayedAt: null,
+  }),
+  solvedBugIds: z.array(z.string()).default([]),
 });
 
 export const LearningStateSchema = LearningStateV2Schema;
@@ -220,5 +252,14 @@ export function migrateLearningStateToV2(
     mistakesLog: [],
     savedSnippets: [],
     questionReviewQueue: {},
+    dailyPuzzleHistory: {},
+    feedStats: {
+      totalAnswered: 0,
+      totalCorrect: 0,
+      bestCombo: 0,
+      bestBlitzScore: 0,
+      lastPlayedAt: null,
+    },
+    solvedBugIds: [],
   };
 }

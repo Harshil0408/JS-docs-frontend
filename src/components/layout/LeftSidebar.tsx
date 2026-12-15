@@ -4,12 +4,15 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
+  Award,
   Bookmark,
+  Bug,
   CheckCircle2,
   ChevronDown,
   ChevronRight,
   Code2,
   Compass,
+  Flame,
   FlaskConical,
   Hammer,
   Layers,
@@ -17,6 +20,7 @@ import {
   Search,
   Settings,
   X,
+  Zap,
 } from 'lucide-react';
 import { useLearningStore } from '@/stores/useLearningStore';
 import { useLabSessionStore } from '@/stores/useLabSessionStore';
@@ -218,6 +222,62 @@ export function LeftSidebar({ nav, onNavigate }: LeftSidebarProps) {
                 {stats.revisionCount}
               </span>
             ) : null}
+          </Link>
+
+          <Link
+            href="/daily"
+            onClick={onNavigate}
+            className={cn(
+              'flex items-center justify-center gap-1 rounded-sm px-1.5 py-1.5 text-[11px] font-medium transition-colors',
+              pathname === '/daily'
+                ? 'bg-accent/12 text-accent border border-accent/30'
+                : 'border border-transparent text-muted-foreground hover:bg-surface-subtle hover:text-foreground'
+            )}
+          >
+            <Flame className="h-3 w-3 shrink-0" />
+            <span>Daily JS</span>
+          </Link>
+
+          <Link
+            href="/feed"
+            onClick={onNavigate}
+            className={cn(
+              'flex items-center justify-center gap-1 rounded-sm px-1.5 py-1.5 text-[11px] font-medium transition-colors',
+              pathname === '/feed'
+                ? 'bg-accent/12 text-accent border border-accent/30'
+                : 'border border-transparent text-muted-foreground hover:bg-surface-subtle hover:text-foreground'
+            )}
+          >
+            <Zap className="h-3 w-3 shrink-0" />
+            <span>Quick Feed</span>
+          </Link>
+
+          <Link
+            href="/bug-lab"
+            onClick={onNavigate}
+            className={cn(
+              'flex items-center justify-center gap-1 rounded-sm px-1.5 py-1.5 text-[11px] font-medium transition-colors',
+              pathname === '/bug-lab'
+                ? 'bg-accent/12 text-accent border border-accent/30'
+                : 'border border-transparent text-muted-foreground hover:bg-surface-subtle hover:text-foreground'
+            )}
+          >
+            <Bug className="h-3 w-3 shrink-0" />
+            <span>Bug Lab</span>
+          </Link>
+
+          <Link
+            href="/milestones"
+            onClick={onNavigate}
+            className={cn(
+              'flex items-center justify-center gap-1 rounded-sm px-1.5 py-1.5 text-[11px] font-medium transition-colors',
+              pathname === '/milestones'
+                ? 'bg-accent/12 text-accent border border-accent/30'
+                : 'border border-transparent text-muted-foreground hover:bg-surface-subtle hover:text-foreground'
+            )}
+          >
+            <Award className="h-3 w-3 shrink-0" />
+            <span>Milestones</span>
           </Link>
         </nav>
 

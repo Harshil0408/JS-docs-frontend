@@ -112,9 +112,23 @@ function initializeSchema(db: DatabaseSync): void {
   if (!userCols.has('avatar_url')) {
     db.exec('ALTER TABLE users ADD COLUMN avatar_url TEXT');
   }
+  if (!userCols.has('email_verified_at')) {
+    db.exec('ALTER TABLE users ADD COLUMN email_verified_at TEXT');
+  }
   db.exec(
     'CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_unique ON users(email) WHERE email IS NOT NULL'
   );
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS auth_tokens (
+      token_hash TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      kind TEXT NOT NULL,
+      expires_at INTEGER NOT NULL,
+      used_at INTEGER,
+      created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_auth_tokens_user_kind ON auth_tokens(user_id, kind);
+  `);
 }
 
 export function getDatabase(): DatabaseSync {

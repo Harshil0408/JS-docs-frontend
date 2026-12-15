@@ -1,4 +1,5 @@
 import type { TopicContentBundle } from '@/content/types';
+import { FOUNDATIONS_EXTRA_QUESTIONS } from '@/content/foundations-extra-questions';
 import { jsFoundationsQuestions } from '@/content/js-foundations/questions';
 
 export const JS_FOUNDATIONS_BUNDLES: TopicContentBundle[] = [
@@ -118,7 +119,9 @@ if (diners > 0) {
         'js-foundations/pseudocode-flowcharts-ipo',
       ],
     },
-    questions: [],
+    questions: FOUNDATIONS_EXTRA_QUESTIONS.filter(
+      (q) => q.topicId === 'js-foundations/what-is-programming'
+    ),
   },
 
   {
@@ -329,7 +332,9 @@ console.log(doublePositive(-3)); // undefined`,
         'js-foundations/core-building-blocks',
       ],
     },
-    questions: [],
+    questions: FOUNDATIONS_EXTRA_QUESTIONS.filter(
+      (q) => q.topicId === 'js-foundations/pseudocode-flowcharts-ipo'
+    ),
   },
 
   {

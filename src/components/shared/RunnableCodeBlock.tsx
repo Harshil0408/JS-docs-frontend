@@ -117,6 +117,10 @@ export function RunnableCodeBlock({
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === 'Escape') {
+      e.currentTarget.blur();
+      return;
+    }
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
       e.preventDefault();
       void handleRun();
@@ -160,7 +164,7 @@ export function RunnableCodeBlock({
           </span>
           {editing ? (
             <span className="rounded-xs bg-accent/12 px-1.5 py-0.5 font-mono text-[10px] font-medium text-accent">
-              Editable · Ctrl+Enter to Run
+              Editable · Ctrl+Enter Run · Esc Exit
             </span>
           ) : null}
         </div>

@@ -9,6 +9,13 @@ import {
   signInServerProfile,
   signOutToAnonymousSession,
 } from '@/server/services/auth.service';
+import {
+  changePasswordForCurrentUser,
+  requestEmailVerificationForCurrentUser,
+  requestPasswordResetForEmail,
+  resetPasswordWithToken,
+  verifyEmailWithToken,
+} from '@/server/services/auth-tokens.service';
 import type { ServerPublicProfile } from '@/server/repositories/file-progress.repository';
 
 const RegisterInputSchema = z.object({
@@ -108,4 +115,116 @@ export async function signOutProfileAction(): Promise<{ ok: true }> {
   await signOutToAnonymousSession();
   revalidatePath('/', 'layout');
   return { ok: true };
+}
+
+export async function requestPasswordResetAction(rawInput: unknown): Promise<{
+  ok: boolean;
+  message?: string;
+  error?: string;
+  devPreviewUrl?: string;
+}> {
+  const rate = checkSlidingRateLimit(
+    await getClientRateKey('auth-forgot'),
+    6,
+    10 * 60 * 1000
+  );
+  if (!rate.allowed) {
+    return {
+      ok: false,
+      error: `Too many reset requests. Please retry in ${rate.retryAfterSeconds}s.`,
+    };
+  }
+  const parsed = z.object({ email: z.string().email().max(120) }).safeParse(rawInput);
+  if (!parsed.success) {
+    return { ok: false, error: 'Please enter a valid email address.' };
+  }
+  return requestPasswordResetForEmail(parsed.data.email);
+}
+
+export async function resetPasswordAction(rawInput: unknown): Promise<{
+  ok: boolean;
+  error?: string;
+}> {
+  const rate = checkSlidingRateLimit(
+    await getClientRateKey('auth-reset'),
+    8,
+    10 * 60 * 1000
+  );
+  if (!rate.allowed) {
+    return {
+      ok: false,
+      error: `Too many attempts. Please wait ${rate.retryAfterSeconds}s.`,
+    };
+  }
+  const parsed = z
+    .object({
+      token: z.string().min(16).max(200),
+      newPassword: z
+        .string()
+        .min(6, 'New password must be at least 6 characters.')
+        .max(128),
+    })
+    .safeParse(rawInput);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? 'Invalid reset input.',
+    };
+  }
+  const res = await resetPasswordWithToken(parsed.data);
+  if (res.ok) revalidatePath('/', 'layout');
+  return res;
+}
+
+export async function changePasswordAction(rawInput: unknown): Promise<{
+  ok: boolean;
+  error?: string;
+}> {
+  const parsed = z
+    .object({
+      currentPassword: z.string().min(1).max(128),
+      newPassword: z
+        .string()
+        .min(6, 'New password must be at least 6 characters.')
+        .max(128),
+    })
+    .safeParse(rawInput);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? 'Invalid password details.',
+    };
+  }
+  return changePasswordForCurrentUser(parsed.data);
+}
+
+export async function requestEmailVerificationAction(): Promise<{
+  ok: boolean;
+  message?: string;
+  error?: string;
+  devPreviewUrl?: string;
+}> {
+  const rate = checkSlidingRateLimit(
+    await getClientRateKey('auth-verify-req'),
+    5,
+    10 * 60 * 1000
+  );
+  if (!rate.allowed) {
+    return {
+      ok: false,
+      error: `Please wait ${rate.retryAfterSeconds}s before requesting another link.`,
+    };
+  }
+  return requestEmailVerificationForCurrentUser();
+}
+
+export async function verifyEmailTokenAction(
+  token: string
+): Promise<{ ok: boolean; error?: string }> {
+  if (!token || token.length < 16) {
+    return { ok: false, error: 'Invalid verification link.' };
+  }
+  const res = await verifyEmailWithToken(token);
+  if (res.ok) revalidatePath('/settings');
+  return res;
 }

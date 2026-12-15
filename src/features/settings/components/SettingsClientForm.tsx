@@ -3,7 +3,7 @@
 import { useState, type ChangeEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Download, RotateCcw, Settings2, ShieldCheck, Upload } from 'lucide-react';
+import { Download, RotateCcw, Settings2, ShieldCheck, Snowflake, Upload } from 'lucide-react';
 import { importProgressAction } from '@/app/actions/progress.actions';
 import { ThemeToggle } from '@/components/shared/ThemeToggle';
 import { Button } from '@/components/ui/button';
@@ -147,6 +147,46 @@ export function SettingsClientForm({
             </p>
           </div>
           <ThemeToggle showSystemReset />
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
+          <div className="space-y-0.5">
+            <div className="flex items-center gap-1.5">
+              <Snowflake className="h-3.5 w-3.5 text-sky-500 dark:text-sky-300 fml-winter-icon-hover" />
+              <p className="text-xs font-medium text-foreground">
+                Winter Effects
+              </p>
+            </div>
+            <p className="text-[11px] text-muted-foreground">
+              Subtle seasonal snowfall and frosted accents. Automatically pauses
+              for background tabs and OS reduced-motion preferences.
+            </p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={preferences.winterEffects !== false}
+            aria-label="Toggle winter effects"
+            onClick={() =>
+              updatePreferences({
+                winterEffects: preferences.winterEffects === false,
+              })
+            }
+            className={`inline-flex h-8 items-center gap-2 rounded-md border px-3 text-xs font-medium transition-colors ${
+              preferences.winterEffects !== false
+                ? 'border-accent/40 bg-accent/10 text-foreground'
+                : 'border-border bg-surface text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            <span
+              className={`h-2 w-2 rounded-full ${
+                preferences.winterEffects !== false
+                  ? 'bg-sky-500 dark:bg-sky-300'
+                  : 'bg-muted-foreground/40'
+              }`}
+            />
+            {preferences.winterEffects !== false ? 'Enabled' : 'Disabled'}
+          </button>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-3">

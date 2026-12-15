@@ -5,7 +5,7 @@ import { FooterAccountLinksClient } from '@/features/marketing/components/Landin
 
 export function PublicFooter() {
   return (
-    <footer className="border-t border-border bg-surface">
+    <footer className="fml-snow-edge border-t border-border bg-surface">
       <div className="mx-auto w-full max-w-[1760px] px-5 py-12 sm:px-8 lg:px-12 xl:px-16">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-3">

@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "../features/winter-effects/styles/winter-effects.css";
 
 @custom-variant dark (&:is(.dark *));
 

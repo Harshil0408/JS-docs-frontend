@@ -11,9 +11,9 @@ export const JS_ARRAYS_BUNDLES: TopicContentBundle[] = [
       },
       officialDefinition: {
         definition:
-          'An ECMAScript `Array` is an exotic ordered list object indexed by non-negative 32-bit integers (`0` through `length - 1`), maintaining a dynamic `.length` property and built-in list operations on `Array.prototype`.',
+          'An array is an ordered list that stores multiple values under one variable name. Each item has a numbered position starting at `0`, and `array.length` tells you how many items are in the list.',
         simpleExplanation:
-          'Whenever order matters—todo items, chat messages, search results, cart lines—arrays let you store items by position `0, 1, 2...` instead of inventing separate variables.',
+          'Whenever order matters—todo items, chat messages, search results, or shopping cart items—an array lets you store them in positions `0, 1, 2...` instead of creating separate variables.',
         specOrigin: 'ecmascript',
       },
       keyTerms: [

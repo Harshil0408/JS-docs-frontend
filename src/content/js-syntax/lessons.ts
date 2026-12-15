@@ -1,4 +1,5 @@
 import type { TopicContentBundle } from '@/content/types';
+import { FOUNDATIONS_EXTRA_QUESTIONS } from '@/content/foundations-extra-questions';
 import { jsSyntaxQuestions } from '@/content/js-syntax/questions';
 
 export const JS_SYNTAX_BUNDLES: TopicContentBundle[] = [
@@ -216,7 +217,9 @@ const courseName = "Math";`,
         'js-variables/naming-conventions',
       ],
     },
-    questions: [],
+    questions: FOUNDATIONS_EXTRA_QUESTIONS.filter(
+      (q) => q.topicId === 'js-syntax/identifiers-keywords-comments'
+    ),
   },
 
   {

@@ -1,7 +1,9 @@
 import Link from 'next/link';
 import {
   ArrowRight,
+  Award,
   Bookmark,
+  Bug,
   CheckCircle2,
   Code2,
   Compass,
@@ -9,8 +11,12 @@ import {
   Play,
   RefreshCw,
   Sparkles,
+  Zap,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { DailyPuzzleCardClient } from '@/features/engagement/components/DailyPuzzleCardClient';
+import { DashboardEngagementCardsClient } from '@/features/progress/components/DashboardEngagementCardsClient';
+import { FrostedCorners, WinterSparkles } from '@/features/winter-effects';
 import { getDashboardSummaryForSession } from '@/server/services/progress.service';
 
 export async function DashboardUserProgressStream() {
@@ -23,8 +29,10 @@ export async function DashboardUserProgressStream() {
   return (
     <div className="space-y-6">
       {/* Compact Welcome Hero */}
-      <section className="flex flex-col justify-between gap-4 rounded-md border border-border bg-surface p-5 sm:flex-row sm:items-center">
-        <div className="space-y-1.5">
+      <section className="relative flex flex-col justify-between gap-4 overflow-hidden rounded-md border border-border bg-surface p-5 sm:flex-row sm:items-center">
+        <FrostedCorners />
+        <WinterSparkles count={4} />
+        <div className="relative space-y-1.5">
           <div className="flex items-center gap-2">
             <Badge variant="accent">Curriculum Roadmap</Badge>
             <span className="text-[11px] font-mono text-muted-foreground">
@@ -53,6 +61,70 @@ export async function DashboardUserProgressStream() {
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         ) : null}
+      </section>
+
+      {/* Work-Break Engagement Hub: Daily JS + Quick-Launch Engines */}
+      <section className="grid gap-4 lg:grid-cols-[1.35fr_1fr]">
+        <DailyPuzzleCardClient variant="embedded" />
+
+        <div className="grid gap-3">
+          <Link
+            href="/feed"
+            className="group flex items-start justify-between gap-3 rounded-md border border-border bg-surface p-4 transition-colors hover:border-accent/60"
+          >
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <Zap className="h-4 w-4 text-accent" />
+                <span className="text-xs font-semibold text-foreground">
+                  Quick-Fire Feed &amp; 60s Blitz
+                </span>
+              </div>
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                Swipe through 30-second output predictions and bug spots with
+                keyboard shortcuts and a live 60-second Blitz timer.
+              </p>
+            </div>
+            <ArrowRight className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-accent" />
+          </Link>
+
+          <Link
+            href="/bug-lab"
+            className="group flex items-start justify-between gap-3 rounded-md border border-border bg-surface p-4 transition-colors hover:border-accent/60"
+          >
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <Bug className="h-4 w-4 text-accent" />
+                <span className="text-xs font-semibold text-foreground">
+                  Interactive Live Bug Lab
+                </span>
+              </div>
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                Click real broken frontend widgets (stale closures, race
+                conditions, debounce floods), patch the JS, and verify live.
+              </p>
+            </div>
+            <ArrowRight className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-accent" />
+          </Link>
+
+          <Link
+            href="/milestones"
+            className="group flex items-start justify-between gap-3 rounded-md border border-border bg-surface p-4 transition-colors hover:border-accent/60"
+          >
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <Award className="h-4 w-4 text-accent" />
+                <span className="text-xs font-semibold text-foreground">
+                  Mastery Milestones &amp; PNG Card
+                </span>
+              </div>
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                Track verified Stage 1–9 badges and download your shareable
+                engineering skill snapshot card.
+              </p>
+            </div>
+            <ArrowRight className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-accent" />
+          </Link>
+        </div>
       </section>
 
       {/* 4 Telemetry Stat Cards */}
@@ -131,6 +203,9 @@ export async function DashboardUserProgressStream() {
           </p>
         </div>
       </section>
+
+      {/* Personal Engagement Highlights: Mistakes, Saved Snippets & Stage Capstones */}
+      <DashboardEngagementCardsClient />
 
       {/* Spotlight Cards: Revision & Real-World Builds */}
       <section className="grid gap-3 md:grid-cols-2">

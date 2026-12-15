@@ -19,6 +19,8 @@ import { ALL_CHALLENGES } from '@/config/challenges';
 import { ALL_CONTENT_BUNDLES } from '@/content';
 import { HeroExecutionPreviewClient } from '@/features/marketing/components/HeroExecutionPreviewClient';
 import { LandingAuthCtaClient } from '@/features/marketing/components/LandingAuthCtaClient';
+import { DailyPuzzleCardClient } from '@/features/engagement/components/DailyPuzzleCardClient';
+import { FrostedCorners, WinterSparkles } from '@/features/winter-effects';
 import { LandingProductPreviewClient } from '@/features/marketing/components/LandingProductPreviewClient';
 import { canonicalUrl, SITE_NAME } from '@/lib/seo/metadata';
 import { getPublicSidebarNav } from '@/server/services/curriculum.service';
@@ -222,8 +224,10 @@ export default function LandingPage() {
 
       <main className="flex-1">
         {/* 1. Editorial Hero + Live Interactive Preview */}
-        <section className="border-b border-border bg-surface">
-          <div className="mx-auto grid w-full max-w-[1760px] gap-10 px-5 py-14 sm:px-8 lg:grid-cols-[1fr_1.15fr] lg:items-center lg:gap-14 lg:px-12 lg:py-20 xl:px-16">
+        <section className="relative overflow-hidden border-b border-border bg-surface">
+          <FrostedCorners />
+          <WinterSparkles count={4} />
+          <div className="relative mx-auto grid w-full max-w-[1760px] gap-10 px-5 py-14 sm:px-8 lg:grid-cols-[1fr_1.15fr] lg:items-center lg:gap-14 lg:px-12 lg:py-20 xl:px-16">
             <div className="space-y-6">
               <div className="inline-flex items-center gap-2 rounded-full border border-border bg-surface-subtle/70 px-3 py-1 font-mono text-[11px] text-muted-foreground">
                 <span className="h-1.5 w-1.5 rounded-full bg-accent" />
@@ -248,6 +252,54 @@ export default function LandingPage() {
             </div>
 
             <HeroExecutionPreviewClient />
+          </div>
+        </section>
+
+        {/* 1B. Instant 60-Second JS Brainteaser + Quick-Break Engines */}
+        <section className="border-b border-border bg-background">
+          <div className="mx-auto w-full max-w-[1760px] px-5 py-12 sm:px-8 lg:px-12 xl:px-16">
+            <div className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-start">
+              <DailyPuzzleCardClient variant="embedded" />
+
+              <div className="space-y-4 rounded-md border border-border bg-surface p-5">
+                <div className="space-y-1">
+                  <p className="font-mono text-[11px] uppercase tracking-wider text-accent">
+                    Built for 2-Minute Work Breaks
+                  </p>
+                  <h2 className="text-lg font-semibold tracking-tight text-foreground">
+                    Practice Without Committing an Hour
+                  </h2>
+                  <p className="text-xs leading-relaxed text-muted-foreground">
+                    Jump straight into bite-sized drills, break real UI widgets,
+                    or challenge yourself in a 60-second Blitz — no login wall.
+                  </p>
+                </div>
+
+                <div className="grid gap-2.5">
+                  <Link
+                    href="/feed"
+                    className="flex items-center justify-between rounded-md border border-border bg-background px-3.5 py-2.5 text-xs font-medium text-foreground transition-colors hover:border-accent/60"
+                  >
+                    <span>⚡ Quick-Fire Code Feed &amp; 60s Blitz Mode</span>
+                    <ArrowRight className="h-3.5 w-3.5 text-accent" />
+                  </Link>
+                  <Link
+                    href="/bug-lab"
+                    className="flex items-center justify-between rounded-md border border-border bg-background px-3.5 py-2.5 text-xs font-medium text-foreground transition-colors hover:border-accent/60"
+                  >
+                    <span>🐛 Interactive &ldquo;Break &amp; Fix&rdquo; Live Bug Lab</span>
+                    <ArrowRight className="h-3.5 w-3.5 text-accent" />
+                  </Link>
+                  <Link
+                    href="/milestones"
+                    className="flex items-center justify-between rounded-md border border-border bg-background px-3.5 py-2.5 text-xs font-medium text-foreground transition-colors hover:border-accent/60"
+                  >
+                    <span>🏆 Verified Milestones &amp; Shareable PNG Card</span>
+                    <ArrowRight className="h-3.5 w-3.5 text-accent" />
+                  </Link>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
 

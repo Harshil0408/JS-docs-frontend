@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { RegisterFormClient } from '@/components/auth/AuthFormsClient';
 import { PublicFooter } from '@/components/marketing/PublicFooter';
 import { PublicNavbar } from '@/components/marketing/PublicNavbar';
+import { FrostedCorners } from '@/features/winter-effects';
 import { getReadOnlyServerSession } from '@/server/services/auth.service';
 
 export const dynamic = 'force-dynamic';
@@ -26,7 +27,8 @@ export default async function RegisterPage() {
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <PublicNavbar />
-      <main className="flex flex-1 items-center justify-center px-4 py-12 sm:px-6">
+      <main className="relative flex flex-1 items-center justify-center overflow-hidden px-4 py-12 sm:px-6">
+        <FrostedCorners />
         <RegisterFormClient />
       </main>
       <PublicFooter />

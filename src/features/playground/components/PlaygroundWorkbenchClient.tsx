@@ -12,6 +12,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { CodePlayground } from '@/components/shared/CodePlayground';
+import { DomPlayground } from '@/components/shared/DomPlayground';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { runCodeSnippetInWorker } from '@/features/challenges/lib/challenge-evaluator';
@@ -41,6 +42,7 @@ export function PlaygroundWorkbenchClient({
   const saveCodeSnippet = useLearningStore((s) => s.saveCodeSnippet);
   const deleteCodeSnippet = useLearningStore((s) => s.deleteCodeSnippet);
 
+  const [mode, setMode] = useState<'worker' | 'dom'>('worker');
   const [activeSnippetId, setActiveSnippetId] = useState<string | undefined>(
     undefined
   );
@@ -118,7 +120,13 @@ export function PlaygroundWorkbenchClient({
             className="h-8 w-52 text-xs"
             aria-label="Snippet title"
           />
-          <Button type="button" size="sm" variant="outline" onClick={handleSave}>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={handleSave}
+            className="fml-winter-hover"
+          >
             {savedFeedback ? (
               <Check className="h-3.5 w-3.5 text-emerald-500" />
             ) : (
@@ -131,6 +139,7 @@ export function PlaygroundWorkbenchClient({
             size="sm"
             onClick={() => void handleRun()}
             disabled={running}
+            className="fml-winter-hover"
           >
             {running ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -142,6 +151,28 @@ export function PlaygroundWorkbenchClient({
         </div>
       </header>
 
+      <div className="flex items-center gap-1.5">
+        <Button
+          type="button"
+          size="sm"
+          variant={mode === 'worker' ? 'secondary' : 'outline'}
+          onClick={() => setMode('worker')}
+        >
+          JS Sandbox (Web Worker)
+        </Button>
+        <Button
+          type="button"
+          size="sm"
+          variant={mode === 'dom' ? 'secondary' : 'outline'}
+          onClick={() => setMode('dom')}
+        >
+          DOM Playground (HTML + CSS + JS)
+        </Button>
+      </div>
+
+      {mode === 'dom' ? (
+        <DomPlayground />
+      ) : (
       <div className="grid gap-5 xl:grid-cols-[1fr_280px]">
         <div className="space-y-4">
           <CodePlayground
@@ -283,6 +314,7 @@ export function PlaygroundWorkbenchClient({
           )}
         </aside>
       </div>
+      )}
     </div>
   );
 }

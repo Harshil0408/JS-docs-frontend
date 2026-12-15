@@ -86,14 +86,15 @@ export default function AboutPage() {
             Honest Curriculum Status
           </h2>
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Right now, <strong className="text-foreground">Week 1</strong>{' '}
-            (Execution Contexts, Memory &amp; References, Functions &amp;
-            Closures) and <strong className="text-foreground">Week 2</strong>{' '}
-            (Objects, Prototypes, `this`, Event Loop, Promises &amp; Async
-            Resilience) are live across all {nav.totalTopics} topics. Additional
-            tracks for TypeScript, React internals, Next.js rendering, Browser
-            Internals, Performance, and Frontend Architecture are scheduled in
-            the roadmap and clearly labeled as in development until ready.
+            Right now, the complete <strong className="text-foreground">9-Stage JavaScript Engineering Path</strong>{' '}
+            ({nav.totalTopics} dedicated interactive lessons across 21 concept
+            groups—from Programming Foundations, Variables, Data Types, Loops,
+            and Functions through Closures, Prototypes, Async/Event Loop, DOM
+            APIs, and Engine Internals) plus {nav.totalProjects} worker-tested
+            real-world utility builds are live. Additional tracks for
+            TypeScript, React internals, Next.js rendering, Browser Internals,
+            Performance, and Frontend Architecture are clearly labeled as in
+            development until ready.
           </p>
           <p className="text-xs leading-relaxed text-muted-foreground">
             Frontend Mastery Lab is educational software. Practicing concepts

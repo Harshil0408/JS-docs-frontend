@@ -49,7 +49,7 @@ export default function FeaturesPage() {
       title: 'Step-by-Step Execution Context & Scope Visualizer',
       description:
         'Step forward and backward line-by-line through JavaScript code to inspect Creation vs Execution phases, Temporal Dead Zone states, the Call Stack, and lexical scope chain resolution.',
-      href: '/roadmap/week-1/execution-contexts',
+      href: '/javascript/execution-contexts',
       cta: 'Open Execution Lab',
     },
     {
@@ -58,7 +58,7 @@ export default function FeaturesPage() {
       title: 'Memory Graph, References & Reachability Labs',
       description:
         'See variables bind to primitives or Heap references live, compare shallow vs deep copying, observe circular references, and simulate mark-and-sweep garbage collection.',
-      href: '/roadmap/week-1/object-references-mutation',
+      href: '/javascript/object-references-mutation',
       cta: 'Open Memory Graph',
     },
     {
@@ -67,7 +67,7 @@ export default function FeaturesPage() {
       title: 'Event Loop, Promises, Prototypes & Async Simulators',
       description:
         'Trace microtask vs task queue drain timing, prototype chain lookups, `this` binding rules, `call/apply/bind`, combinators, retries with exponential backoff, and stale race protection.',
-      href: '/roadmap/week-2/event-loop-queues',
+      href: '/javascript/event-loop-queues',
       cta: 'Explore Async & Objects Labs',
     },
     {
@@ -75,7 +75,7 @@ export default function FeaturesPage() {
       status: 'Available',
       title: 'Five-Question Active Recall Practice Sessions',
       description: `Every chapter draws 5 balanced questions from an underlying bank (${totalQuestions} verified questions across ${nav.totalTopics} topics), mixing conceptual MCQ, scenarios, output prediction, debugging, and live code fixes graded server-side.`,
-      href: '/roadmap/week-1/closures-lexical-env',
+      href: '/javascript/closures-lexical-env',
       cta: 'Try a Practice Session',
     },
     {
@@ -83,7 +83,7 @@ export default function FeaturesPage() {
       status: 'Available',
       title: 'Web Worker Coding Challenges',
       description: `${ALL_CHALLENGES.length} practical prediction and implementation challenges evaluated directly inside isolated browser Web Workers with structured per-assertion Expected vs Actual diagnostics.`,
-      href: '/roadmap/week-2/call-apply-bind',
+      href: '/javascript/call-apply-bind',
       cta: 'Solve Coding Challenges',
     },
     {
@@ -108,7 +108,7 @@ export default function FeaturesPage() {
       status: 'Available',
       title: 'Privacy-Minimal Persistence & Self-Service Rights',
       description:
-        'Guest progress stays isolated behind signed HttpOnly cookies, optional accounts require zero email or phone numbers, and full data export, consent withdrawal, and deletion work anytime.',
+        'Guest progress stays isolated behind signed HttpOnly cookies, optional accounts support Email + Password or Google/GitHub OAuth, and full data export, consent withdrawal, and permanent deletion work anytime.',
       href: '/privacy-rights',
       cta: 'Open Privacy Rights Portal',
     },

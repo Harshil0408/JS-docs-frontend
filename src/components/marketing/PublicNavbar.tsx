@@ -14,10 +14,10 @@ const NOOP_SUBSCRIBE = () => () => {};
 
 const NAV_LINKS = [
   { href: '/javascript', label: 'JavaScript Docs' },
-  { href: '/#how-it-works', label: 'How It Works' },
-  { href: '/#playground', label: 'Playground' },
+  { href: '/daily', label: 'Daily JS' },
+  { href: '/feed', label: 'Quick Feed' },
+  { href: '/bug-lab', label: 'Bug Lab' },
   { href: '/features', label: 'Features' },
-  { href: '/about', label: 'About' },
 ] as const;
 
 export function PublicNavbar() {

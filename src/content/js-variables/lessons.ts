@@ -1,4 +1,5 @@
 import type { TopicContentBundle } from '@/content/types';
+import { FOUNDATIONS_EXTRA_QUESTIONS } from '@/content/foundations-extra-questions';
 import { jsVariablesQuestions } from '@/content/js-variables/questions';
 
 export const JS_VARIABLES_BUNDLES: TopicContentBundle[] = [
@@ -560,7 +561,9 @@ if (isHidden) {
         'js-variables/let-and-const',
       ],
     },
-    questions: [],
+    questions: FOUNDATIONS_EXTRA_QUESTIONS.filter(
+      (q) => q.topicId === 'js-variables/naming-conventions'
+    ),
   },
 
   // =========================================================================

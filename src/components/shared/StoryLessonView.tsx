@@ -19,6 +19,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { CopyableCodeBlock } from '@/components/shared/CopyableCodeBlock';
+import { DomPlayground } from '@/components/shared/DomPlayground';
 import { InlineMarkdown } from '@/components/shared/InlineMarkdown';
 import { RunnableCodeBlock } from '@/components/shared/RunnableCodeBlock';
 import { Badge } from '@/components/ui/badge';
@@ -926,6 +927,16 @@ export function StoryLessonView({
                   </a>
                 ))}
               </div>
+            </section>
+          ) : null}
+
+          {/* Interactive DOM Sandbox automatically available on Stage 8 DOM lessons */}
+          {topicId.startsWith('js-dom/') ? (
+            <section
+              id="sec-dom-sandbox"
+              className="scroll-mt-16 border-t border-border pt-7"
+            >
+              <DomPlayground title={`Live DOM Sandbox — ${topicTitle}`} />
             </section>
           ) : null}
 

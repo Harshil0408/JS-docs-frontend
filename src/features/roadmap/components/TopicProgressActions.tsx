@@ -3,11 +3,13 @@
 import { useState } from 'react';
 import { Bookmark, CheckCircle2, Lock, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { LessonCompletionEffect } from '@/features/winter-effects';
 import { useLearningStore } from '@/stores/useLearningStore';
 import { cn } from '@/lib/utils/cn';
 
 interface TopicProgressActionsProps {
   topicId: string;
+  hasAssessment?: boolean;
 }
 
 const STATUS_DISPLAY: Record<
@@ -34,7 +36,10 @@ const STATUS_DISPLAY: Record<
   },
 };
 
-export function TopicProgressActions({ topicId }: TopicProgressActionsProps) {
+export function TopicProgressActions({
+  topicId,
+  hasAssessment = true,
+}: TopicProgressActionsProps) {
   const record = useLearningStore((s) => s.topicProgress[topicId]);
   const practiceSessions = useLearningStore((s) => s.practiceSessions);
   const challengeAttempts = useLearningStore((s) => s.challengeAttempts);
@@ -43,6 +48,7 @@ export function TopicProgressActions({ topicId }: TopicProgressActionsProps) {
   const toggleNeedsRevision = useLearningStore((s) => s.toggleNeedsRevision);
 
   const [gateHint, setGateHint] = useState(false);
+  const [completionBurstKey, setCompletionBurstKey] = useState(0);
 
   const status = record?.status ?? 'not_started';
   const statusMeta = STATUS_DISPLAY[status];
@@ -51,6 +57,7 @@ export function TopicProgressActions({ topicId }: TopicProgressActionsProps) {
   const needsRevision = Boolean(record?.needsRevision);
 
   const hasPassedPractice =
+    !hasAssessment ||
     practiceSessions.some((s) => s.topicId === topicId && s.percentage >= 80) ||
     Object.values(challengeAttempts).some(
       (c) => c.topicId === topicId && c.solved
@@ -62,6 +69,9 @@ export function TopicProgressActions({ topicId }: TopicProgressActionsProps) {
       return;
     }
     setGateHint(false);
+    if (!isUnderstood) {
+      setCompletionBurstKey((prev) => prev + 1);
+    }
     toggleUnderstood(topicId);
   };
 
@@ -77,26 +87,30 @@ export function TopicProgressActions({ topicId }: TopicProgressActionsProps) {
           {statusMeta.label}
         </span>
 
-        <Button
-          type="button"
-          size="sm"
-          variant={isUnderstood ? 'secondary' : 'outline'}
-          onClick={handleUnderstoodClick}
-          title={
-            hasPassedPractice || isUnderstood
-              ? 'Toggle Understood state'
-              : 'Pass the quiz (80%+) or solve a practice challenge to earn Understood'
-          }
-        >
-          {isUnderstood ? (
-            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
-          ) : hasPassedPractice ? (
-            <CheckCircle2 className="h-3.5 w-3.5" />
-          ) : (
-            <Lock className="h-3 w-3 text-muted-foreground" />
-          )}
-          <span>{isUnderstood ? 'Understood' : 'Mark Understood'}</span>
-        </Button>
+        <div className="relative inline-flex">
+          <LessonCompletionEffect triggerKey={completionBurstKey} />
+          <Button
+            type="button"
+            size="sm"
+            variant={isUnderstood ? 'secondary' : 'outline'}
+            onClick={handleUnderstoodClick}
+            className="fml-winter-hover"
+            title={
+              hasPassedPractice || isUnderstood
+                ? 'Toggle Understood state'
+                : 'Pass the quiz (80%+) or solve a practice challenge to earn Understood'
+            }
+          >
+            {isUnderstood ? (
+              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+            ) : hasPassedPractice ? (
+              <CheckCircle2 className="h-3.5 w-3.5" />
+            ) : (
+              <Lock className="h-3 w-3 text-muted-foreground" />
+            )}
+            <span>{isUnderstood ? 'Understood' : 'Mark Understood'}</span>
+          </Button>
+        </div>
 
         <Button
           type="button"

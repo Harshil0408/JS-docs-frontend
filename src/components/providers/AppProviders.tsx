@@ -2,6 +2,7 @@
 
 import { ThemeProvider } from 'next-themes';
 import { LearningSyncBridge } from '@/components/providers/LearningSyncBridge';
+import { WinterEffects } from '@/features/winter-effects';
 
 export function AppProviders({ children }: { children: React.ReactNode }) {
   return (
@@ -12,6 +13,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
       disableTransitionOnChange
     >
       <LearningSyncBridge />
+      <WinterEffects />
       {children}
     </ThemeProvider>
   );

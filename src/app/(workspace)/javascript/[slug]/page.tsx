@@ -246,7 +246,10 @@ export default async function JavaScriptLessonPage({
               ))}
             </div>
 
-            <TopicProgressActions topicId={topic.id} />
+            <TopicProgressActions
+              topicId={topic.id}
+              hasAssessment={hasPractice || hasChallenges}
+            />
           </div>
 
           {/* Single H1 */}
@@ -299,6 +302,7 @@ export default async function JavaScriptLessonPage({
               topicTitle={topic.title}
               specOrigin={topic.specOrigin}
               hasLab={hasLab}
+              labKind={topic.labKind}
             />
           }
           labSlot={

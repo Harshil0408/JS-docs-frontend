@@ -1,0 +1,244 @@
+/* ==========================================================================
+   Frontend Mastery Lab — Lightweight Winter Effects
+   GPU-composited (transform + opacity only), zero layout shift, zero backdrop-blur.
+   ========================================================================== */
+
+:root {
+  --fml-snow-dot: rgba(118, 168, 208, 0.76);
+  --fml-snow-icy: rgba(56, 152, 214, 0.62);
+  --fml-sparkle-white: rgba(148, 189, 224, 0.85);
+  --fml-sparkle-icy: rgba(56, 152, 214, 0.75);
+  --fml-frost-edge: rgba(125, 191, 236, 0.14);
+  --fml-frost-core: rgba(214, 236, 252, 0.28);
+  --fml-snow-cap: rgba(186, 222, 248, 0.55);
+  --fml-icy-hover: rgba(56, 152, 214, 0.16);
+}
+
+.dark {
+  --fml-snow-dot: rgba(236, 246, 255, 0.82);
+  --fml-snow-icy: rgba(147, 210, 255, 0.78);
+  --fml-sparkle-white: rgba(240, 248, 255, 0.9);
+  --fml-sparkle-icy: rgba(125, 211, 252, 0.85);
+  --fml-frost-edge: rgba(125, 211, 252, 0.11);
+  --fml-frost-core: rgba(186, 230, 253, 0.14);
+  --fml-snow-cap: rgba(186, 230, 253, 0.28);
+  --fml-icy-hover: rgba(125, 211, 252, 0.18);
+}
+
+@keyframes fml-snow-fall {
+  0% {
+    transform: translate3d(0, -6vh, 0);
+    opacity: 0;
+  }
+  8% {
+    opacity: var(--fml-opacity, 0.5);
+  }
+  50% {
+    transform: translate3d(var(--fml-drift, 18px), 50vh, 0);
+    opacity: var(--fml-opacity, 0.5);
+  }
+  92% {
+    opacity: var(--fml-opacity, 0.5);
+  }
+  100% {
+    transform: translate3d(calc(var(--fml-drift, 18px) * -0.4), 106vh, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes fml-sparkle-twinkle {
+  0%,
+  100% {
+    opacity: 0.08;
+    transform: scale(0.75) rotate(0deg);
+  }
+  50% {
+    opacity: 0.78;
+    transform: scale(1.08) rotate(22deg);
+  }
+}
+
+@keyframes fml-snow-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes fml-burst-particle {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.4);
+  }
+  20% {
+    opacity: 0.95;
+    transform: translate3d(calc(var(--fml-bx, 0px) * 0.45), calc(var(--fml-by, -16px) * 0.45), 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--fml-bx, 0px), var(--fml-by, -28px), 0) scale(0.55);
+  }
+}
+
+.fml-snowfall-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  overflow: hidden;
+  contain: layout style paint;
+}
+
+.fml-snow-particle {
+  position: absolute;
+  top: 0;
+  border-radius: 9999px;
+  background-color: var(--fml-snow-dot);
+  will-change: transform, opacity;
+  animation-name: fml-snow-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.fml-snow-particle--icy {
+  background-color: var(--fml-snow-icy);
+}
+
+.fml-snow-particle--sparkle {
+  box-shadow: 0 0 4px var(--fml-snow-icy);
+}
+
+.fml-sparkle-dot {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle,
+    var(--fml-sparkle-white) 0%,
+    var(--fml-sparkle-icy) 55%,
+    transparent 100%
+  );
+  will-change: transform, opacity;
+  animation-name: fml-sparkle-twinkle;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+.fml-frost-corners {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: inherit;
+  contain: layout style paint;
+}
+
+.fml-frost-corners::before,
+.fml-frost-corners::after {
+  content: '';
+  position: absolute;
+  width: 180px;
+  height: 180px;
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+.fml-frost-corners::before {
+  top: -28px;
+  left: -28px;
+  background: radial-gradient(
+    circle at top left,
+    var(--fml-frost-core) 0%,
+    var(--fml-frost-edge) 42%,
+    transparent 72%
+  );
+}
+
+.fml-frost-corners::after {
+  top: -28px;
+  right: -28px;
+  background: radial-gradient(
+    circle at top right,
+    var(--fml-frost-core) 0%,
+    var(--fml-frost-edge) 42%,
+    transparent 72%
+  );
+}
+
+.fml-snow-edge {
+  position: relative;
+}
+
+.fml-snow-edge::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 0;
+  right: 0;
+  height: 3px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--fml-snow-cap) 18%,
+    var(--fml-frost-core) 50%,
+    var(--fml-snow-cap) 82%,
+    transparent 100%
+  );
+  opacity: 0.75;
+}
+
+.fml-winter-icon-hover {
+  transition: transform 280ms ease;
+}
+
+.group:hover .fml-winter-icon-hover,
+.fml-winter-icon-hover:hover {
+  transform: rotate(45deg);
+}
+
+.fml-winter-hover {
+  transition: box-shadow 220ms ease, border-color 220ms ease;
+}
+
+.fml-winter-hover:hover {
+  box-shadow: 0 0 0 1px var(--fml-icy-hover), 0 4px 12px -4px var(--fml-icy-hover);
+}
+
+.fml-snowflake-loader {
+  animation: fml-snow-spin 5.5s linear infinite;
+}
+
+.fml-completion-burst-particle {
+  position: absolute;
+  pointer-events: none;
+  animation: fml-burst-particle 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+/* Pause continuous animations when the browser tab is hidden */
+[data-winter-paused='true'] .fml-snow-particle,
+[data-winter-paused='true'] .fml-sparkle-dot {
+  animation-play-state: paused !important;
+}
+
+/* Strict accessibility: respect OS reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+  .fml-snowfall-layer,
+  .fml-sparkle-dot,
+  .fml-completion-burst-particle {
+    display: none !important;
+    animation: none !important;
+  }
+
+  .fml-snowflake-loader {
+    animation: none !important;
+  }
+
+  .fml-winter-icon-hover,
+  .fml-winter-hover {
+    transition: none !important;
+  }
+}

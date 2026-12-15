@@ -3,7 +3,9 @@
 import crypto from 'node:crypto';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
+import { getChallengesForTopic } from '@/config/challenges';
 import { getTopicById, getTopicHref } from '@/config/curriculum';
+import { getTopicContentBundle } from '@/content';
 import { computeNextSpacedSchedule } from '@/features/revision/lib/revision-scheduler';
 import { toLocalDateKey } from '@/lib/utils/streak';
 import { fileProgressRepository } from '@/server/repositories/file-progress.repository';
@@ -139,13 +141,18 @@ export async function toggleUnderstoodAction(
   const marking = existing.status !== 'understood';
 
   if (marking) {
+    const bundle = getTopicContentBundle(topic.id);
+    const topicHasQuiz = (bundle?.questions.length ?? 0) > 0;
+    const topicHasChallenge = getChallengesForTopic(topic.id).length > 0;
+    const requiresAssessment = topicHasQuiz || topicHasChallenge;
+
     const passedPractice = state.practiceSessions.some(
       (s) => s.topicId === topic.id && s.percentage >= 80
     );
     const solvedChallenge = Object.values(state.challengeAttempts).some(
       (c) => c.topicId === topic.id && c.solved
     );
-    if (!passedPractice && !solvedChallenge) {
+    if (requiresAssessment && !passedPractice && !solvedChallenge) {
       return {
         ok: false,
         error:
@@ -636,5 +643,188 @@ export async function resolveMistakeEntryAction(
   };
   await fileProgressRepository.saveProgress(ownerId, nextState);
   revalidatePath('/revision');
+  return { ok: true, state: nextState };
+}
+
+const DailyPuzzleInputSchema = z.object({
+  dateKey: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  puzzleId: z.string().min(1).max(80),
+  selectedIndex: z.number().int().min(0).max(10),
+  correct: z.boolean(),
+  timeSpentSec: z.number().int().min(0).max(3600).default(0),
+});
+
+export async function recordDailyPuzzleAction(
+  rawInput: unknown
+): Promise<{ ok: boolean; state?: LearningState }> {
+  const parsed = DailyPuzzleInputSchema.safeParse(rawInput);
+  if (!parsed.success) return { ok: false };
+
+  const { ownerId } = await ensureWritableServerSession();
+  const state = await fileProgressRepository.loadProgress(ownerId);
+  const nowIso = new Date().toISOString();
+
+  const nextState: LearningState = {
+    ...state,
+    activeDays: appendToday(state.activeDays),
+    dailyPuzzleHistory: {
+      ...(state.dailyPuzzleHistory ?? {}),
+      [parsed.data.dateKey]: {
+        dateKey: parsed.data.dateKey,
+        puzzleId: parsed.data.puzzleId,
+        selectedIndex: parsed.data.selectedIndex,
+        correct: parsed.data.correct,
+        solvedAt: nowIso,
+        timeSpentSec: parsed.data.timeSpentSec,
+      },
+    },
+  };
+
+  await fileProgressRepository.saveProgress(ownerId, nextState);
+  revalidatePath('/dashboard');
+  revalidatePath('/daily');
+  revalidatePath('/milestones');
+  return { ok: true, state: nextState };
+}
+
+const FeedAnswerInputSchema = z.object({
+  questionId: z.string().min(1).max(140),
+  topicId: z.string().min(1).max(140),
+  conceptTag: z.string().min(1).max(160),
+  type: z.enum([
+    'mcq',
+    'predict-output',
+    'find-bug',
+    'fill-the-code',
+    'order-the-execution',
+    'code',
+    'scenario',
+  ]),
+  difficulty: z.enum(['beginner', 'intermediate', 'advanced']),
+  correct: z.boolean(),
+  currentCombo: z.number().int().min(0).max(10000).default(0),
+  blitzScore: z.number().int().min(0).max(10000).optional(),
+});
+
+export async function recordFeedAnswerAction(
+  rawInput: unknown
+): Promise<{ ok: boolean; state?: LearningState }> {
+  const parsed = FeedAnswerInputSchema.safeParse(rawInput);
+  if (!parsed.success) return { ok: false };
+
+  const { ownerId } = await ensureWritableServerSession();
+  const state = await fileProgressRepository.loadProgress(ownerId);
+  const nowIso = new Date().toISOString();
+  const q = parsed.data;
+
+  const existingQ = state.questionHistory[q.questionId];
+  const nextQuestionHistory = {
+    ...state.questionHistory,
+    [q.questionId]: {
+      questionId: q.questionId,
+      topicId: q.topicId,
+      conceptTag: q.conceptTag,
+      type: q.type,
+      difficulty: q.difficulty,
+      attempts: (existingQ?.attempts ?? 0) + 1,
+      correctCount: (existingQ?.correctCount ?? 0) + (q.correct ? 1 : 0),
+      lastCorrect: q.correct,
+      lastAttemptedAt: nowIso,
+    },
+  };
+
+  const nextReviewQueue = { ...(state.questionReviewQueue ?? {}) };
+  let nextMistakesLog = [...(state.mistakesLog ?? [])];
+
+  if (!q.correct) {
+    const prevReview = nextReviewQueue[q.questionId];
+    const nextReviewDate = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString();
+    nextReviewQueue[q.questionId] = {
+      questionId: q.questionId,
+      topicId: q.topicId,
+      conceptTag: q.conceptTag,
+      missCount: (prevReview?.missCount ?? 0) + 1,
+      lastMissedAt: nowIso,
+      nextReviewAt: nextReviewDate,
+    };
+
+    const alreadyLogged = nextMistakesLog.some(
+      (m) => m.questionId === q.questionId && !m.resolvedAt
+    );
+    if (!alreadyLogged) {
+      nextMistakesLog = [
+        {
+          id: `mistake-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          topicId: q.topicId,
+          questionId: q.questionId,
+          conceptTag: q.conceptTag,
+          summary: `Missed in Quick Feed (${q.conceptTag})`,
+          note: '',
+          createdAt: nowIso,
+          resolvedAt: null,
+        },
+        ...nextMistakesLog.slice(0, 99),
+      ];
+    }
+  } else if (nextReviewQueue[q.questionId]) {
+    delete nextReviewQueue[q.questionId];
+  }
+
+  const prevFeed = state.feedStats ?? {
+    totalAnswered: 0,
+    totalCorrect: 0,
+    bestCombo: 0,
+    bestBlitzScore: 0,
+    lastPlayedAt: null,
+  };
+
+  const nextState: LearningState = {
+    ...state,
+    activeDays: appendToday(state.activeDays),
+    questionHistory: nextQuestionHistory,
+    questionReviewQueue: nextReviewQueue,
+    mistakesLog: nextMistakesLog,
+    feedStats: {
+      totalAnswered: prevFeed.totalAnswered + 1,
+      totalCorrect: prevFeed.totalCorrect + (q.correct ? 1 : 0),
+      bestCombo: Math.max(prevFeed.bestCombo, q.currentCombo),
+      bestBlitzScore: Math.max(prevFeed.bestBlitzScore, q.blitzScore ?? 0),
+      lastPlayedAt: nowIso,
+    },
+  };
+
+  await fileProgressRepository.saveProgress(ownerId, nextState);
+  revalidatePath('/dashboard');
+  revalidatePath('/feed');
+  revalidatePath('/revision');
+  revalidatePath('/milestones');
+  return { ok: true, state: nextState };
+}
+
+export async function recordBugLabSolveAction(
+  rawInput: unknown
+): Promise<{ ok: boolean; state?: LearningState }> {
+  const parsed = z
+    .object({ bugId: z.string().min(1).max(80) })
+    .safeParse(rawInput);
+  if (!parsed.success) return { ok: false };
+
+  const { ownerId } = await ensureWritableServerSession();
+  const state = await fileProgressRepository.loadProgress(ownerId);
+  const existing = state.solvedBugIds ?? [];
+  const nextSolved = existing.includes(parsed.data.bugId)
+    ? existing
+    : [...existing, parsed.data.bugId];
+
+  const nextState: LearningState = {
+    ...state,
+    activeDays: appendToday(state.activeDays),
+    solvedBugIds: nextSolved,
+  };
+
+  await fileProgressRepository.saveProgress(ownerId, nextState);
+  revalidatePath('/dashboard');
+  revalidatePath('/bug-lab');
+  revalidatePath('/milestones');
   return { ok: true, state: nextState };
 }

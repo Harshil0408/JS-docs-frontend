@@ -106,7 +106,143 @@ if (enabled) {
         'js-types/type-conversion-truthy-falsy',
       ],
     },
-    questions: [],
+    questions: [
+      {
+        id: 'js-types-bool-q1',
+        topicId: 'js-types/boolean-fundamentals',
+        type: 'predict-output',
+        difficulty: 'beginner',
+        conceptTag: 'Boolean String Trap',
+        learningObjective: 'Distinguish primitive boolean `false` from the non-empty string `"false"`.',
+        prompt: 'What does `Boolean("false")` return in JavaScript?',
+        codeSnippet: 'console.log(Boolean("false"));',
+        options: ['false', 'true', 'undefined', 'Throws a TypeError'],
+        correctOptionIndex: 1,
+        optionExplanations: [
+          'Only the empty string `""` is falsy; `"false"` has 5 characters.',
+          'Correct: every non-empty string is truthy in JavaScript.',
+          '`Boolean(...)` always returns a boolean, never `undefined`.',
+          '`Boolean(...)` converts any value safely without throwing.',
+        ],
+        executionSequence: [
+          'Evaluate the string literal `"false"` (length 5).',
+          'Pass `"false"` into `Boolean(...)`, which checks whether the string is non-empty.',
+          'Return `true` and log it.',
+        ],
+        hints: ['Only an empty string `""` converts to `false`.'],
+        explanation:
+          'Any non-empty string—including `"false"` and `"0"`—is truthy, so `Boolean("false")` returns `true`.',
+      },
+      {
+        id: 'js-types-bool-q2',
+        topicId: 'js-types/boolean-fundamentals',
+        type: 'mcq',
+        difficulty: 'beginner',
+        conceptTag: 'Direct Boolean Expressions',
+        learningObjective: 'Return comparison expressions directly instead of redundant `if/else` blocks.',
+        prompt:
+          'Which expression cleanly returns `true` when `age` is at least 18 without redundant `if/else` boilerplate?',
+        options: [
+          'return age >= 18;',
+          'return Boolean(age >= 18 ? "true" : "false");',
+          'return new Boolean(age >= 18);',
+          'return age = 18;',
+        ],
+        correctOptionIndex: 0,
+        optionExplanations: [
+          'Correct: `>=` directly produces a primitive `true` or `false`.',
+          'Both `"true"` and `"false"` are non-empty strings, so this always returns `true`.',
+          '`new Boolean(...)` returns a truthy object wrapper instead of a primitive.',
+          '`=` is assignment, not a comparison.',
+        ],
+        hints: ['Comparison operators already return a boolean value.'],
+        explanation:
+          'Comparison operators like `>=` already evaluate directly to a primitive boolean (`true` or `false`).',
+      },
+      {
+        id: 'js-types-bool-q3',
+        topicId: 'js-types/boolean-fundamentals',
+        type: 'find-bug',
+        mode: 'diagnosis',
+        difficulty: 'beginner',
+        conceptTag: 'Boolean Wrapper Pitfall',
+        learningObjective: 'Avoid `new Boolean(...)` object wrappers that always evaluate as truthy.',
+        prompt: 'Why does the `if` branch unexpectedly run here?',
+        codeSnippet: `const flag = new Boolean(false);
+if (flag) {
+  console.log("Allowed!");
+}`,
+        options: [
+          '`new Boolean(false)` creates an Object, and all objects are truthy in JavaScript',
+          '`false` is truthy inside `if` statements',
+          '`const` converts booleans to strings',
+          '`flag` is `undefined`',
+        ],
+        correctOptionIndex: 0,
+        optionExplanations: [
+          'Correct: `new Boolean(false)` produces an object wrapper, and every object is truthy.',
+          'Primitive `false` is always falsy.',
+          '`const` does not coerce types.',
+          '`flag` holds the Boolean object instance, not `undefined`.',
+        ],
+        hints: ['Check what `typeof new Boolean(false)` returns.'],
+        explanation:
+          'Never use `new Boolean(...)`. It wraps the primitive in an object, and every object evaluates to truthy in a condition.',
+      },
+      {
+        id: 'js-types-bool-q4',
+        topicId: 'js-types/boolean-fundamentals',
+        type: 'predict-output',
+        difficulty: 'beginner',
+        conceptTag: 'Logical Negation',
+        learningObjective: 'Trace single `!` negation and double `!!` boolean coercion.',
+        prompt: 'What is logged by the following snippet?',
+        codeSnippet: `const isMuted = false;
+console.log(!isMuted, !!0);`,
+        options: ['true false', 'false true', 'true true', 'false false'],
+        correctOptionIndex: 0,
+        optionExplanations: [
+          'Correct: `!false` is `true`, and `!!0` is `false`.',
+          'Both values are inverted in this option.',
+          '`0` is falsy, so `!!0` evaluates to `false`.',
+          '`!false` flips `false` to `true`.',
+        ],
+        executionSequence: [
+          'Evaluate `!isMuted` -> `!false` -> `true`.',
+          'Evaluate `!0` -> `true`, then `!true` -> `false`.',
+          'Log `true false`.',
+        ],
+        hints: ['`0` is one of JavaScript’s falsy values.'],
+        explanation:
+          '`!false` flips to `true`, and `!!0` converts the falsy number `0` to boolean `false`.',
+      },
+      {
+        id: 'js-types-bool-q5',
+        topicId: 'js-types/boolean-fundamentals',
+        type: 'scenario',
+        difficulty: 'beginner',
+        conceptTag: 'Parsing Stored Boolean Flags',
+        learningObjective: 'Safely parse `"true"` / `"false"` strings stored in `localStorage`.',
+        prompt:
+          'You stored `"false"` in `localStorage` under `"darkMode"`. How should you convert `localStorage.getItem("darkMode")` into a real boolean?',
+        options: [
+          'localStorage.getItem("darkMode") === "true"',
+          'Boolean(localStorage.getItem("darkMode"))',
+          '!!localStorage.getItem("darkMode")',
+          'new Boolean(localStorage.getItem("darkMode"))',
+        ],
+        correctOptionIndex: 0,
+        optionExplanations: [
+          'Correct: explicit string comparison returns `false` for `"false"` and `null`.',
+          '`Boolean("false")` evaluates to `true`.',
+          '`!!"false"` also evaluates to `true`.',
+          '`new Boolean(...)` creates a truthy object wrapper.',
+        ],
+        hints: ['Remember that `localStorage` always stores strings.'],
+        explanation:
+          'Comparing explicitly against `"true"` avoids the truthy-string trap where `Boolean("false")` evaluates to `true`.',
+      },
+    ],
   },
 
   {

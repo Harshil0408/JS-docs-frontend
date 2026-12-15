@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { CheckCircle2, Clock, NotebookPen, RotateCcw } from 'lucide-react';
+import { CheckCircle2, Clock, NotebookPen, RotateCcw, Snowflake } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { getTopicById, getTopicHref } from '@/config/curriculum';
@@ -46,10 +46,13 @@ export function MistakesLogClient() {
         </div>
 
         {queuedQuestions.length === 0 ? (
-          <p className="text-xs text-muted-foreground">
-            No missed questions queued right now. Any question you miss in a
-            lesson quiz appears here so you can revisit it until it sticks.
-          </p>
+          <div className="fml-snow-edge flex items-start gap-2 rounded-sm border border-border/60 bg-surface-subtle/30 px-3 py-2.5">
+            <Snowflake className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-500/75 dark:text-sky-300/75 fml-winter-icon-hover" />
+            <p className="text-xs text-muted-foreground">
+              No missed questions queued right now. Any question you miss in a
+              lesson quiz appears here so you can revisit it until it sticks.
+            </p>
+          </div>
         ) : (
           <div className="grid gap-2 sm:grid-cols-2">
             {queuedQuestions.map((entry) => {

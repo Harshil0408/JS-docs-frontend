@@ -5,6 +5,8 @@ import { ArrowLeft, ArrowRight, BookOpen, Clock } from 'lucide-react';
 import { WorkspaceMetaSync } from '@/components/layout/WorkspaceMetaSync';
 import { JsonLd } from '@/components/shared/JsonLd';
 import { Badge } from '@/components/ui/badge';
+import { getStageCapstone } from '@/config/challenges/stage-capstones';
+import { ChallengeRunnerLazy } from '@/features/challenges/components/ChallengeRunnerLazy';
 import {
   getGroupHref,
   getStageHref,
@@ -64,6 +66,7 @@ export default async function StageHubPage({ params }: StagePageProps) {
   const prevStage = idx > 0 ? WEEKS[idx - 1] : null;
   const nextStage = idx >= 0 && idx < WEEKS.length - 1 ? WEEKS[idx + 1] : null;
   const href = getStageHref(stage.slug);
+  const capstone = getStageCapstone(stage.number);
 
   const structuredData = [
     {
@@ -188,6 +191,25 @@ export default async function StageHubPage({ params }: StagePageProps) {
             </section>
           ))}
         </div>
+
+        {capstone ? (
+          <section className="space-y-3 border-t border-border pt-6">
+            <div className="space-y-1">
+              <Badge variant="accent">Stage {stage.number} Mixed Capstone</Badge>
+              <h2 className="text-base font-semibold text-foreground">
+                Prove Mastery Across {stage.title}
+              </h2>
+              <p className="text-xs text-muted-foreground">
+                Combines concepts from all {stage.modules.length} groups in this
+                stage with automated browser Web Worker tests.
+              </p>
+            </div>
+            <ChallengeRunnerLazy
+              topicId={stage.id}
+              challenges={[capstone]}
+            />
+          </section>
+        ) : null}
 
         <nav
           aria-label="Stage navigation"

@@ -18,17 +18,33 @@ model User {
   displayName  String   @map("display_name")
   salt         String
   passwordHash String   @map("password_hash")
-  authProvider String   @default("credentials") @map("auth_provider")
-  avatarUrl    String?  @map("avatar_url")
-  createdAt    DateTime @default(now()) @map("created_at")
+  authProvider    String    @default("credentials") @map("auth_provider")
+  avatarUrl       String?   @map("avatar_url")
+  emailVerifiedAt DateTime? @map("email_verified_at")
+  createdAt       DateTime  @default(now()) @map("created_at")
 
   oauthAccounts    OAuthAccount[]
+  authTokens       AuthToken[]
   sessions         UserSession[]
   learningProgress LearningProgress?
   practiceSessions PracticeSession[]
   privacyRecord    PrivacyRecord?
 
   @@map("users")
+}
+
+model AuthToken {
+  tokenHash String   @id @map("token_hash")
+  userId    String   @map("user_id")
+  kind      String
+  expiresAt BigInt   @map("expires_at")
+  usedAt    BigInt?  @map("used_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, kind])
+  @@map("auth_tokens")
 }
 
 model OAuthAccount {

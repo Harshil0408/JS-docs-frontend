@@ -97,6 +97,7 @@ export function createEmptyServerLearningState(): LearningState {
       fontSize: 13,
       showLineNumbers: true,
       autoPlaySpeedMs: 700,
+      winterEffects: true,
     },
     practiceSessions: [],
     questionHistory: {},
@@ -105,6 +106,15 @@ export function createEmptyServerLearningState(): LearningState {
     mistakesLog: [],
     savedSnippets: [],
     questionReviewQueue: {},
+    dailyPuzzleHistory: {},
+    feedStats: {
+      totalAnswered: 0,
+      totalCorrect: 0,
+      bestCombo: 0,
+      bestBlitzScore: 0,
+      lastPlayedAt: null,
+    },
+    solvedBugIds: [],
   };
 }
 

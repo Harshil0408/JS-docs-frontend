@@ -77,6 +77,26 @@ export interface ServerLearningSyncAdapter {
   resolveMistakeEntry?: (
     id: string
   ) => Promise<{ ok: boolean; state?: LearningState }>;
+  recordDailyPuzzle?: (params: {
+    dateKey: string;
+    puzzleId: string;
+    selectedIndex: number;
+    correct: boolean;
+    timeSpentSec: number;
+  }) => Promise<{ ok: boolean; state?: LearningState }>;
+  recordFeedAnswer?: (params: {
+    questionId: string;
+    topicId: string;
+    conceptTag: string;
+    type: PracticeQuestionType;
+    difficulty: ChallengeDifficulty;
+    correct: boolean;
+    currentCombo: number;
+    blitzScore?: number;
+  }) => Promise<{ ok: boolean; state?: LearningState }>;
+  recordBugLabSolve?: (
+    bugId: string
+  ) => Promise<{ ok: boolean; state?: LearningState }>;
   importProgress: (
     rawJson: string
   ) => Promise<{ ok: boolean; state?: LearningState; error?: string }>;
@@ -146,6 +166,24 @@ export interface LearningStoreState extends LearningState {
   deleteCodeSnippet: (id: string) => void;
   updateMistakeNote: (id: string, note: string) => void;
   resolveMistakeEntry: (id: string) => void;
+  recordDailyPuzzle: (params: {
+    dateKey: string;
+    puzzleId: string;
+    selectedIndex: number;
+    correct: boolean;
+    timeSpentSec: number;
+  }) => void;
+  recordFeedAnswer: (params: {
+    questionId: string;
+    topicId: string;
+    conceptTag: string;
+    type: PracticeQuestionType;
+    difficulty: ChallengeDifficulty;
+    correct: boolean;
+    currentCombo: number;
+    blitzScore?: number;
+  }) => void;
+  recordBugLabSolve: (bugId: string) => void;
   importStateJson: (rawJson: string) => { ok: boolean; error?: string };
   resetProgress: () => Promise<void>;
 }
@@ -209,6 +247,15 @@ function persistLocalFallback(get: () => LearningStoreState): void {
     mistakesLog: s.mistakesLog ?? [],
     savedSnippets: s.savedSnippets ?? [],
     questionReviewQueue: s.questionReviewQueue ?? {},
+    dailyPuzzleHistory: s.dailyPuzzleHistory ?? {},
+    feedStats: s.feedStats ?? {
+      totalAnswered: 0,
+      totalCorrect: 0,
+      bestCombo: 0,
+      bestBlitzScore: 0,
+      lastPlayedAt: null,
+    },
+    solvedBugIds: s.solvedBugIds ?? [],
   };
   void saveLearningState(snapshot, s.activeProfileId);
 }
@@ -826,6 +873,113 @@ export const useLearningStore = create<LearningStoreState>((set, get) => ({
       (a) =>
         a.resolveMistakeEntry
           ? a.resolveMistakeEntry(id)
+          : Promise.resolve({ ok: false }),
+      set
+    );
+  },
+
+  recordDailyPuzzle: (params) => {
+    const nowIso = new Date().toISOString();
+    set((state) => ({
+      activeDays: appendActiveDay(state.activeDays),
+      dailyPuzzleHistory: {
+        ...(state.dailyPuzzleHistory ?? {}),
+        [params.dateKey]: {
+          ...params,
+          solvedAt: nowIso,
+        },
+      },
+    }));
+    persistLocalFallback(get);
+    syncWithServerAction(
+      (a) =>
+        a.recordDailyPuzzle
+          ? a.recordDailyPuzzle(params)
+          : Promise.resolve({ ok: false }),
+      set
+    );
+  },
+
+  recordFeedAnswer: (params) => {
+    const nowIso = new Date().toISOString();
+    set((state) => {
+      const existingQ = state.questionHistory[params.questionId];
+      const prevFeed = state.feedStats ?? {
+        totalAnswered: 0,
+        totalCorrect: 0,
+        bestCombo: 0,
+        bestBlitzScore: 0,
+        lastPlayedAt: null,
+      };
+      const nextReviewQueue = { ...(state.questionReviewQueue ?? {}) };
+      if (!params.correct) {
+        const prevReview = nextReviewQueue[params.questionId];
+        nextReviewQueue[params.questionId] = {
+          questionId: params.questionId,
+          topicId: params.topicId,
+          conceptTag: params.conceptTag,
+          missCount: (prevReview?.missCount ?? 0) + 1,
+          lastMissedAt: nowIso,
+          nextReviewAt: new Date(
+            Date.now() + 2 * 24 * 60 * 60 * 1000
+          ).toISOString(),
+        };
+      } else {
+        delete nextReviewQueue[params.questionId];
+      }
+
+      return {
+        activeDays: appendActiveDay(state.activeDays),
+        questionHistory: {
+          ...state.questionHistory,
+          [params.questionId]: {
+            questionId: params.questionId,
+            topicId: params.topicId,
+            conceptTag: params.conceptTag,
+            type: params.type,
+            difficulty: params.difficulty,
+            attempts: (existingQ?.attempts ?? 0) + 1,
+            correctCount: (existingQ?.correctCount ?? 0) + (params.correct ? 1 : 0),
+            lastCorrect: params.correct,
+            lastAttemptedAt: nowIso,
+          },
+        },
+        questionReviewQueue: nextReviewQueue,
+        feedStats: {
+          totalAnswered: prevFeed.totalAnswered + 1,
+          totalCorrect: prevFeed.totalCorrect + (params.correct ? 1 : 0),
+          bestCombo: Math.max(prevFeed.bestCombo, params.currentCombo),
+          bestBlitzScore: Math.max(
+            prevFeed.bestBlitzScore,
+            params.blitzScore ?? 0
+          ),
+          lastPlayedAt: nowIso,
+        },
+      };
+    });
+    persistLocalFallback(get);
+    syncWithServerAction(
+      (a) =>
+        a.recordFeedAnswer
+          ? a.recordFeedAnswer(params)
+          : Promise.resolve({ ok: false }),
+      set
+    );
+  },
+
+  recordBugLabSolve: (bugId) => {
+    set((state) => {
+      const existing = state.solvedBugIds ?? [];
+      return {
+        activeDays: appendActiveDay(state.activeDays),
+        solvedBugIds: existing.includes(bugId) ? existing : [...existing, bugId],
+      };
+    });
+    persistLocalFallback(get);
+    syncWithServerAction(
+      (a) =>
+        a.recordBugLabSolve
+          ? a.recordBugLabSolve(bugId)
           : Promise.resolve({ ok: false }),
       set
     );
