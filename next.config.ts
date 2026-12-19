@@ -30,6 +30,16 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  async rewrites() {
+    const backendOrigin = process.env.BACKEND_API_ORIGIN?.replace(/\/+$/, '');
+    if (!backendOrigin) return [];
+    return [
+      {
+        source: '/api/v1/:path*',
+        destination: `${backendOrigin}/api/v1/:path*`,
+      },
+    ];
+  },
   async redirects() {
     return [
       {

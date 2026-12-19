@@ -1,8 +1,12 @@
 'use client';
 
+const RAW_API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/$/, '') ||
-  'http://localhost:4000';
+  RAW_API_BASE === undefined
+    ? 'http://localhost:4000'
+    : RAW_API_BASE.trim() === '' || RAW_API_BASE.trim() === 'same-origin'
+      ? ''
+      : RAW_API_BASE.trim().replace(/\/+$/, '');
 
 export type SaveSyncState =
   | 'idle'
