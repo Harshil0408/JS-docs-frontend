@@ -12,6 +12,63 @@ import type { ConsentPurposeId } from '@/types/privacy';
 
 const SESSION_COOKIE_NAME = 'fml_session';
 
+function getRemoteBackendOrigin(): string | null {
+  const origin = process.env.BACKEND_API_ORIGIN?.trim().replace(/\/+$/, '');
+  return origin && origin.length > 0 ? origin : null;
+}
+
+function extractCookieValueFromSetCookie(
+  res: Response,
+  cookieName: string
+): string | null {
+  const headersWithGetSetCookie = res.headers as Headers & {
+    getSetCookie?: () => string[];
+  };
+  const list =
+    typeof headersWithGetSetCookie.getSetCookie === 'function'
+      ? headersWithGetSetCookie.getSetCookie()
+      : [res.headers.get('set-cookie') ?? ''];
+
+  for (const header of list) {
+    const match = header.match(new RegExp(`(?:^|;\\s*)${cookieName}=([^;]+)`));
+    if (match?.[1]) {
+      return decodeURIComponent(match[1]);
+    }
+  }
+  return null;
+}
+
+async function setForwardedRemoteSessionCookie(token: string): Promise<void> {
+  const cookieStore = await cookies();
+  cookieStore.set(SESSION_COOKIE_NAME, token, {
+    httpOnly: true,
+    sameSite: 'lax',
+    path: '/',
+    maxAge: 60 * 60 * 24 * 30,
+    secure: process.env.FML_COOKIE_SECURE === 'true',
+  });
+}
+
+function normalizeRemoteProfile(raw: {
+  id: string;
+  username: string;
+  displayName: string;
+  email?: string | null;
+  authProvider?: 'credentials' | 'google' | 'github';
+  avatarUrl?: string | null;
+  createdAt?: string;
+}): ServerPublicProfile {
+  return {
+    id: raw.id,
+    username: raw.username,
+    displayName: raw.displayName,
+    email: raw.email ?? null,
+    authProvider: raw.authProvider ?? 'credentials',
+    avatarUrl: raw.avatarUrl ?? null,
+    createdAt: raw.createdAt ?? new Date().toISOString(),
+  };
+}
+
 function getSessionSecret(): string {
   return (
     process.env.FML_SESSION_SECRET ||
@@ -105,8 +162,41 @@ function hashSessionToken(token: string): string {
 export async function getReadOnlyServerSession(): Promise<ServerSessionContext> {
   const cookieStore = await cookies();
   const rawToken = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+  if (!rawToken) {
+    return { ownerId: null, isAuthenticated: false, profile: null };
+  }
+
+  const remoteOrigin = getRemoteBackendOrigin();
+  if (remoteOrigin) {
+    try {
+      const res = await fetch(`${remoteOrigin}/api/v1/auth/me`, {
+        method: 'GET',
+        headers: {
+          cookie: `${SESSION_COOKIE_NAME}=${rawToken}`,
+        },
+        cache: 'no-store',
+      });
+      if (res.ok) {
+        const data = (await res.json()) as {
+          authenticated?: boolean;
+          user?: ServerPublicProfile | null;
+        };
+        if (data.authenticated && data.user) {
+          return {
+            ownerId: data.user.id,
+            isAuthenticated: true,
+            profile: normalizeRemoteProfile(data.user),
+          };
+        }
+      }
+      return { ownerId: null, isAuthenticated: false, profile: null };
+    } catch {
+      return { ownerId: null, isAuthenticated: false, profile: null };
+    }
+  }
+
   const ownerId = decodeSessionToken(rawToken);
-  if (!ownerId || !rawToken) {
+  if (!ownerId) {
     return { ownerId: null, isAuthenticated: false, profile: null };
   }
 
@@ -170,6 +260,9 @@ export async function ensureWritableServerSession(): Promise<
 export async function listServerPublicProfiles(): Promise<
   ServerPublicProfile[]
 > {
+  if (getRemoteBackendOrigin()) {
+    return [];
+  }
   const profiles = await fileProgressRepository.loadProfiles();
   return profiles.map(toPublicProfile);
 }
@@ -236,6 +329,51 @@ export async function registerServerProfile(params: {
     return { ok: false, error: 'Password must be at least 6 characters.' };
   }
 
+  const remoteOrigin = getRemoteBackendOrigin();
+  if (remoteOrigin) {
+    try {
+      const res = await fetch(`${remoteOrigin}/api/v1/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: cleanEmail,
+          username: rawUser || undefined,
+          displayName: params.displayName?.trim() || undefined,
+          password: params.password,
+        }),
+        cache: 'no-store',
+      });
+
+      const payload = (await res.json().catch(() => ({}))) as {
+        user?: ServerPublicProfile;
+        message?: string;
+        error?: string;
+      };
+
+      if (!res.ok || !payload.user) {
+        return {
+          ok: false,
+          error:
+            payload.message ||
+            payload.error ||
+            'Unable to create account. Please try again.',
+        };
+      }
+
+      const token = extractCookieValueFromSetCookie(res, SESSION_COOKIE_NAME);
+      if (token) {
+        await setForwardedRemoteSessionCookie(token);
+      }
+
+      return { ok: true, profile: normalizeRemoteProfile(payload.user) };
+    } catch {
+      return {
+        ok: false,
+        error: 'Backend authentication service is currently waking up. Please retry in a few seconds.',
+      };
+    }
+  }
+
   const profiles = await fileProgressRepository.loadProfiles();
   if (cleanEmail && profiles.some((p) => p.email?.toLowerCase() === cleanEmail)) {
     return { ok: false, error: 'An account with this email already exists.' };
@@ -297,6 +435,49 @@ export async function signInServerProfile(params: {
     return { ok: false, error: 'Email and password are required.' };
   }
 
+  const remoteOrigin = getRemoteBackendOrigin();
+  if (remoteOrigin) {
+    try {
+      const res = await fetch(`${remoteOrigin}/api/v1/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          identifier: cleanIdentifier,
+          password: params.password,
+        }),
+        cache: 'no-store',
+      });
+
+      const payload = (await res.json().catch(() => ({}))) as {
+        user?: ServerPublicProfile;
+        message?: string;
+        error?: string;
+      };
+
+      if (!res.ok || !payload.user) {
+        return {
+          ok: false,
+          error:
+            payload.message ||
+            payload.error ||
+            'Invalid email or password.',
+        };
+      }
+
+      const token = extractCookieValueFromSetCookie(res, SESSION_COOKIE_NAME);
+      if (token) {
+        await setForwardedRemoteSessionCookie(token);
+      }
+
+      return { ok: true, profile: normalizeRemoteProfile(payload.user) };
+    } catch {
+      return {
+        ok: false,
+        error: 'Backend authentication service is currently waking up. Please retry in a few seconds.',
+      };
+    }
+  }
+
   const profiles = await fileProgressRepository.loadProfiles();
   const match = profiles.find(
     (p) =>
@@ -323,6 +504,20 @@ export async function signInServerProfile(params: {
 export async function signOutToAnonymousSession(): Promise<void> {
   const cookieStore = await cookies();
   const rawToken = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+
+  const remoteOrigin = getRemoteBackendOrigin();
+  if (remoteOrigin) {
+    if (rawToken) {
+      await fetch(`${remoteOrigin}/api/v1/auth/logout`, {
+        method: 'POST',
+        headers: { cookie: `${SESSION_COOKIE_NAME}=${rawToken}` },
+        cache: 'no-store',
+      }).catch(() => {});
+    }
+    cookieStore.delete(SESSION_COOKIE_NAME);
+    return;
+  }
+
   if (rawToken) {
     await fileProgressRepository.revokeSessionByHash(hashSessionToken(rawToken));
   }

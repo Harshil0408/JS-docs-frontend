@@ -1,6 +1,7 @@
 import 'server-only';
 
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
@@ -10,8 +11,10 @@ export function getResolvedDatabasePath(): string {
   if (process.env.FML_DB_PATH) {
     return path.resolve(/*turbopackIgnore: true*/ process.env.FML_DB_PATH);
   }
-  const dataRoot =
-    process.env.FML_DATA_DIR || path.join(process.cwd(), '.fml-data');
+  const defaultRoot = process.env.VERCEL
+    ? path.join(os.tmpdir(), 'fml-data')
+    : path.join(process.cwd(), '.fml-data');
+  const dataRoot = process.env.FML_DATA_DIR || defaultRoot;
   return path.join(path.resolve(/*turbopackIgnore: true*/ dataRoot), 'fml.sqlite');
 }
 
