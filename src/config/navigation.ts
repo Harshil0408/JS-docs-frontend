@@ -226,6 +226,7 @@ export const LEARNING_PATHS: LearningPathRegistryItem[] = [
  */
 export const PUBLIC_NAV_LINKS = [
   { href: '/javascript', label: 'JavaScript Docs' },
+  { href: '/blog', label: 'Blog' },
   { href: '/daily', label: 'Daily JS' },
   { href: '/feed', label: 'Quick Feed' },
   { href: '/bug-lab', label: 'Bug Lab' },

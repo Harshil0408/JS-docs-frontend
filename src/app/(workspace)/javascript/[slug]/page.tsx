@@ -1,7 +1,15 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, ArrowRight, BookOpen, Calendar, Clock, User } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  Calendar,
+  ChevronDown,
+  Clock,
+  User,
+} from 'lucide-react';
 import { WorkspaceMetaSync } from '@/components/layout/WorkspaceMetaSync';
 import { JsonLd } from '@/components/shared/JsonLd';
 import { TopicGuideSection } from '@/components/shared/TopicGuideSection';
@@ -21,6 +29,13 @@ import { TopicPrerequisitesBanner } from '@/features/roadmap/components/TopicPre
 import { TopicProgressActions } from '@/features/roadmap/components/TopicProgressActions';
 import { TopicTabsWorkspace } from '@/features/roadmap/components/TopicTabsWorkspace';
 import { TopicWorkspaceLabSlot } from '@/features/roadmap/components/TopicWorkspaceLabSlot';
+import { getBlogPostsForLesson } from '@/content/blog/posts';
+import {
+  buildLessonFaqs,
+  buildLessonKeywords,
+  buildLessonSeoDescription,
+  buildLessonSeoTitle,
+} from '@/lib/seo/lesson-seo';
 import { canonicalUrl, SITE_NAME } from '@/lib/seo/metadata';
 import {
   getCachedTopicBySlug,
@@ -52,26 +67,33 @@ export async function generateMetadata({
   }
 
   const href = getTopicHref(topic);
+  const group = getModuleForTopic(topic.id);
+  const payload = getPublicTopicPagePayloadBySlug(slug);
   const lastModified = getTopicLastModified(topic.id);
+  const seoTitle = buildLessonSeoTitle(topic);
+  const seoDescription = buildLessonSeoDescription(topic, payload?.guide);
+  const seoKeywords = buildLessonKeywords(topic, group?.title);
 
   return {
-    title: `${topic.title} — JavaScript`,
-    description: topic.shortProblem,
+    title: seoTitle,
+    description: seoDescription,
+    keywords: seoKeywords,
     alternates: {
       canonical: href,
     },
     openGraph: {
       type: 'article',
-      title: `${topic.title} — JavaScript | ${SITE_NAME}`,
-      description: topic.shortProblem,
+      title: `${seoTitle} | ${SITE_NAME}`,
+      description: seoDescription,
       url: canonicalUrl(href),
       modifiedTime: `${lastModified}T00:00:00.000Z`,
       authors: [EDITORIAL_AUTHOR],
+      tags: seoKeywords,
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${topic.title} — JavaScript | ${SITE_NAME}`,
-      description: topic.shortProblem,
+      title: `${seoTitle} | ${SITE_NAME}`,
+      description: seoDescription,
     },
   };
 }
@@ -99,6 +121,9 @@ export default async function JavaScriptLessonPage({
       guide.officialDefinition?.simpleExplanation ??
       topic.shortProblem
   );
+  const lessonFaqs = buildLessonFaqs(topic, guide);
+  const lessonKeywords = buildLessonKeywords(topic, group?.title);
+  const relatedBlogPosts = getBlogPostsForLesson(topic.slug);
 
   const breadcrumbItems = [
     { '@type': 'ListItem', position: 1, name: 'Home', item: canonicalUrl('/') },
@@ -168,7 +193,24 @@ export default async function JavaScriptLessonPage({
       inLanguage: 'en',
       timeRequired: `PT${topic.estimatedMinutes}M`,
       about: topic.concepts,
+      keywords: lessonKeywords.join(', '),
     },
+    ...(lessonFaqs.length > 0
+      ? [
+          {
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: lessonFaqs.map((faq) => ({
+              '@type': 'Question',
+              name: faq.question,
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: faq.answer,
+              },
+            })),
+          },
+        ]
+      : []),
   ];
 
   const hasLab = Boolean(topic.labKind);
@@ -410,6 +452,62 @@ export default async function JavaScriptLessonPage({
             ) : undefined
           }
         />
+
+        {/* Related Deep-Dive Blog Guides */}
+        {relatedBlogPosts.length > 0 ? (
+          <section
+            aria-label="Related deep-dive articles"
+            className="rounded-md border border-border bg-surface p-4 space-y-3"
+          >
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-accent">
+              Deep-Dive Engineering Guides
+            </p>
+            <div className="grid gap-2.5 sm:grid-cols-2">
+              {relatedBlogPosts.map((post) => (
+                <Link
+                  key={post.slug}
+                  href={`/blog/${post.slug}`}
+                  className="flex items-center justify-between gap-2 rounded-sm border border-border bg-background px-3.5 py-2.5 text-xs font-medium text-foreground transition-colors hover:border-accent/60"
+                >
+                  <span>{post.title}</span>
+                  <ArrowRight className="h-3.5 w-3.5 shrink-0 text-accent" />
+                </Link>
+              ))}
+            </div>
+          </section>
+        ) : null}
+
+        {/* Server-Rendered SEO FAQs (Visible in HTML for Learners & Search Engines) */}
+        {lessonFaqs.length > 0 ? (
+          <section
+            id="faq"
+            aria-labelledby="lesson-faq-heading"
+            className="space-y-3 border-t border-border pt-6"
+          >
+            <h2
+              id="lesson-faq-heading"
+              className="text-base font-semibold tracking-tight text-foreground"
+            >
+              Frequently Asked Questions about {topic.title}
+            </h2>
+            <div className="space-y-2">
+              {lessonFaqs.map((faq) => (
+                <details
+                  key={faq.question}
+                  className="group rounded-md border border-border bg-surface p-3.5"
+                >
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-xs font-semibold text-foreground select-none sm:text-sm">
+                    <span>{faq.question}</span>
+                    <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-150 group-open:rotate-180 motion-reduce:transition-none" />
+                  </summary>
+                  <p className="mt-2 border-t border-border/60 pt-2 text-xs leading-relaxed text-muted-foreground sm:text-[13px]">
+                    {faq.answer}
+                  </p>
+                </details>
+              ))}
+            </div>
+          </section>
+        ) : null}
 
         {/* Previous / Next Real <a> Links */}
         <nav

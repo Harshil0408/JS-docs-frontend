@@ -266,6 +266,7 @@ export default function LandingPage() {
       '@type': 'Organization',
       name: SITE_NAME,
       url: canonicalUrl('/'),
+      logo: canonicalUrl('/icon-192.png'),
       description:
         'Interactive JavaScript engineering learning platform with editable documentation, runtime visualizers, Web Worker challenges, and spaced recall.',
     },
@@ -273,6 +274,7 @@ export default function LandingPage() {
       '@context': 'https://schema.org',
       '@type': 'WebSite',
       name: SITE_NAME,
+      alternateName: ['Mastery Lab', 'MasteryLab'],
       url: canonicalUrl('/'),
       description:
         'Learn JavaScript from first principles through 124 interactive lessons, 30 runtime visualizers, 42 coding challenges, 11 real-world builds, and 929 practice questions.',

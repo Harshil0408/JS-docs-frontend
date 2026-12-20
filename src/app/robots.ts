@@ -10,6 +10,8 @@ export default function robots(): MetadataRoute.Robots {
           '/',
           '/javascript',
           '/javascript/',
+          '/blog',
+          '/blog/',
           '/features',
           '/about',
           '/contact',

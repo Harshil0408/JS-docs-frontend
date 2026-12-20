@@ -6,6 +6,7 @@ import {
   getTopicHref,
   WEEKS,
 } from '@/config/curriculum';
+import { getAllBlogPosts } from '@/content/blog/posts';
 import { canonicalUrl } from '@/lib/seo/metadata';
 import { getTopicLastModified } from '@/server/services/curriculum.service';
 import { getAllPublicProjectIds } from '@/server/services/project.service';
@@ -26,6 +27,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: CURRICULUM_LAST_UPDATED,
       changeFrequency: 'weekly',
       priority: 0.95,
+    },
+    {
+      url: canonicalUrl('/blog'),
+      lastModified: '2026-12-20',
+      changeFrequency: 'weekly',
+      priority: 0.9,
     },
     {
       url: canonicalUrl('/features'),
@@ -109,8 +116,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })
   );
 
+  const blogEntries: MetadataRoute.Sitemap = getAllBlogPosts().map((post) => ({
+    url: canonicalUrl(`/blog/${post.slug}`),
+    lastModified: post.updatedAt,
+    changeFrequency: 'monthly',
+    priority: 0.85,
+  }));
+
   return [
     ...staticMarketingAndLegal,
+    ...blogEntries,
     ...stageHubEntries,
     ...groupHubEntries,
     ...topicEntries,

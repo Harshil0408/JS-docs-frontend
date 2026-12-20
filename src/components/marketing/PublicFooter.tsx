@@ -45,6 +45,11 @@ export function PublicFooter() {
                 </Link>
               </li>
               <li>
+                <Link href="/blog" className="hover:text-foreground hover:underline">
+                  Engineering Blog
+                </Link>
+              </li>
+              <li>
                 <Link href="/features" className="hover:text-foreground hover:underline">
                   Features
                 </Link>

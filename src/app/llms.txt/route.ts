@@ -5,6 +5,7 @@ import {
   getTopicHref,
   WEEKS,
 } from '@/config/curriculum';
+import { getAllBlogPosts } from '@/content/blog/posts';
 import { canonicalUrl, SITE_NAME } from '@/lib/seo/metadata';
 
 export const dynamic = 'force-static';
@@ -20,8 +21,15 @@ export function GET() {
     '## Primary Hubs',
     `- [Home](${canonicalUrl('/')})`,
     `- [JavaScript Documentation Hub](${canonicalUrl('/javascript')}): Complete index of all ${WEEKS.length} stages and ${totalTopics} lessons.`,
+    `- [JavaScript Engineering Blog](${canonicalUrl('/blog')}): Deep-dive guides, comparisons, and FAQs for top JavaScript concepts.`,
     `- [Real-World Utility Builds](${canonicalUrl('/projects')}): 11 worker-tested JavaScript engineering utilities.`,
     `- [Sitemap](${canonicalUrl('/sitemap.xml')})`,
+    '',
+    '## JavaScript Engineering Blog',
+    ...getAllBlogPosts().map(
+      (post) =>
+        `- [${post.title}](${canonicalUrl(`/blog/${post.slug}`)}): ${post.directAnswer}`
+    ),
     '',
     '## JavaScript Stages & Concept Groups',
   ];
