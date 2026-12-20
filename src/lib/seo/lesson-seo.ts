@@ -96,7 +96,7 @@ const CURATED_TOPIC_SEO: Record<
     ],
   },
   'shallow-vs-deep-copy': {
-    title: 'Shallow Copy vs Deep Copy in JavaScript: Spread, structuredClone',
+    title: 'Shallow Copy vs Deep Copy in JavaScript: Reference Visualizer & Guide',
     extraKeywords: [
       'shallow copy vs deep copy javascript',
       'deep clone object javascript',
@@ -125,7 +125,16 @@ export function buildLessonSeoTitle(topic: TopicDefinition): string {
   if (topic.labKind) {
     return `${base}: Examples & Visualizer`;
   }
-  return `${base}: Syntax, Examples & Common Mistakes`;
+
+  const isConceptual =
+    /^what is|^how |programming|algorithm|pseudocode|engine|runtime|history|architecture|pattern/i.test(
+      topic.title
+    );
+  if (isConceptual) {
+    return `${base}: Explained Simply`;
+  }
+
+  return `${base}: Guide & Practical Examples`;
 }
 
 export function buildLessonSeoDescription(

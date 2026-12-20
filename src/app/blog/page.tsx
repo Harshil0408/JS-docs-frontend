@@ -6,52 +6,38 @@ import { PublicNavbar } from '@/components/marketing/PublicNavbar';
 import { JsonLd } from '@/components/shared/JsonLd';
 import { Badge } from '@/components/ui/badge';
 import { getAllBlogPosts } from '@/content/blog/posts';
-import { canonicalUrl, SITE_NAME } from '@/lib/seo/metadata';
+import { buildPublicMetadata } from '@/lib/seo/metadata';
+import {
+  buildBreadcrumbSchema,
+  buildCollectionPageSchema,
+} from '@/lib/seo/schema';
 
-export const metadata: Metadata = {
-  title: 'JavaScript Engineering Blog — Deep Guides, Internals & Examples',
+export const metadata: Metadata = buildPublicMetadata({
+  title: 'JavaScript Engineering Blog — Deep Guides, Internals & Interview Prep',
   description:
-    'Practical JavaScript deep dives covering closures, hoisting, TDZ, the Event Loop, Promises vs async/await, shallow vs deep copy, debounce, and `this` binding.',
-  keywords: [
-    'javascript engineering blog',
-    'javascript concepts explained',
-    'javascript closures tutorial',
-    'javascript event loop guide',
-    'var let const hoisting',
-    'javascript interview concepts',
-  ],
-  alternates: {
-    canonical: '/blog',
-  },
-  openGraph: {
-    type: 'website',
-    title: `JavaScript Engineering Blog | ${SITE_NAME}`,
-    description:
-      'In-depth JavaScript guides with runnable examples, comparison tables, and FAQs.',
-    url: canonicalUrl('/blog'),
-  },
-};
+    'Practical JavaScript deep dives covering fundamentals, roadmaps, hoisting, TDZ, closures, the Event Loop, Promises vs async/await, shallow vs deep copy, debounce, and interview questions.',
+  pathname: '/blog',
+});
 
 export default function BlogIndexPage() {
   const posts = getAllBlogPosts();
+  const categories = Array.from(new Set(posts.map((p) => p.category)));
 
   const structuredData = [
-    {
-      '@context': 'https://schema.org',
-      '@type': 'BreadcrumbList',
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: canonicalUrl('/') },
-        { '@type': 'ListItem', position: 2, name: 'Blog', item: canonicalUrl('/blog') },
-      ],
-    },
-    {
-      '@context': 'https://schema.org',
-      '@type': 'CollectionPage',
-      name: `JavaScript Engineering Blog — ${SITE_NAME}`,
-      url: canonicalUrl('/blog'),
+    buildBreadcrumbSchema([
+      { name: 'Home', pathname: '/' },
+      { name: 'Blog', pathname: '/blog' },
+    ]),
+    buildCollectionPageSchema({
+      name: 'JavaScript Engineering Blog — Mastery Lab',
       description:
         'Long-form JavaScript guides explaining language fundamentals, runtime internals, async patterns, and frontend engineering utilities.',
-    },
+      pathname: '/blog',
+      itemUrls: posts.map((post) => ({
+        name: post.title,
+        pathname: `/blog/${post.slug}`,
+      })),
+    }),
   ];
 
   return (
@@ -86,57 +72,87 @@ export default function BlogIndexPage() {
                 Loop, Promises, and debounce.
               </p>
             </div>
+            <div className="flex flex-wrap items-center gap-2 pt-2">
+              {categories.map((cat) => (
+                <a
+                  key={cat}
+                  href={`#cat-${cat.toLowerCase().replace(/\s+/g, '-')}`}
+                  className="rounded-md border border-border bg-background px-3 py-1 text-xs font-medium text-muted-foreground transition-colors hover:border-accent/60 hover:text-foreground"
+                >
+                  {cat}
+                </a>
+              ))}
+            </div>
           </div>
         </section>
 
-        <section className="mx-auto w-full max-w-[1440px] px-5 py-12 sm:px-8 lg:px-12">
-          <div className="grid gap-5 md:grid-cols-2">
-            {posts.map((post) => (
-              <article
-                key={post.slug}
-                className="flex flex-col justify-between gap-4 rounded-lg border border-border bg-surface p-6 transition-colors hover:border-accent/50"
+        <section className="mx-auto w-full max-w-[1440px] space-y-12 px-5 py-12 sm:px-8 lg:px-12">
+          {categories.map((cat) => {
+            const catPosts = posts.filter((p) => p.category === cat);
+            return (
+              <div
+                key={cat}
+                id={`cat-${cat.toLowerCase().replace(/\s+/g, '-')}`}
+                className="space-y-4 scroll-mt-20"
               >
-                <div className="space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <Badge variant="outline" className="font-mono text-[10px]">
-                      {post.category}
-                    </Badge>
-                    <span className="inline-flex items-center gap-1 font-mono text-[11px] text-muted-foreground">
-                      <Clock className="h-3 w-3" />
-                      {post.readingMinutes} min read · {post.updatedAt}
-                    </span>
-                  </div>
-
-                  <h2 className="text-base font-semibold tracking-tight text-foreground sm:text-lg">
-                    <Link
-                      href={`/blog/${post.slug}`}
-                      className="hover:text-accent hover:underline"
-                    >
-                      {post.title}
-                    </Link>
+                <div className="flex items-center justify-between border-b border-border pb-2.5">
+                  <h2 className="text-lg font-semibold tracking-tight text-foreground">
+                    {cat}
                   </h2>
-
-                  <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                    {post.directAnswer}
-                  </p>
-                </div>
-
-                <div className="flex items-center justify-between border-t border-border/60 pt-3">
-                  <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-muted-foreground">
-                    <BookOpen className="h-3.5 w-3.5 text-accent" />
-                    {post.faqs.length} FAQs · {post.relatedLessonSlugs.length} interactive lessons
+                  <span className="font-mono text-[11px] text-muted-foreground">
+                    {catPosts.length} guide{catPosts.length === 1 ? '' : 's'}
                   </span>
-                  <Link
-                    href={`/blog/${post.slug}`}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent hover:underline"
-                  >
-                    <span>Read guide</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
                 </div>
-              </article>
-            ))}
-          </div>
+                <div className="grid gap-5 md:grid-cols-2">
+                  {catPosts.map((post) => (
+                    <article
+                      key={post.slug}
+                      className="flex flex-col justify-between gap-4 rounded-lg border border-border bg-surface p-6 transition-colors hover:border-accent/50"
+                    >
+                      <div className="space-y-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <Badge variant="outline" className="font-mono text-[10px]">
+                            {post.category}
+                          </Badge>
+                          <span className="inline-flex items-center gap-1 font-mono text-[11px] text-muted-foreground">
+                            <Clock className="h-3 w-3" />
+                            {post.readingMinutes} min read · {post.updatedAt}
+                          </span>
+                        </div>
+
+                        <h3 className="text-base font-semibold tracking-tight text-foreground sm:text-lg">
+                          <Link
+                            href={`/blog/${post.slug}`}
+                            className="hover:text-accent hover:underline"
+                          >
+                            {post.title}
+                          </Link>
+                        </h3>
+
+                        <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                          {post.directAnswer}
+                        </p>
+                      </div>
+
+                      <div className="flex items-center justify-between border-t border-border/60 pt-3">
+                        <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-muted-foreground">
+                          <BookOpen className="h-3.5 w-3.5 text-accent" />
+                          {post.faqs.length} FAQs · {post.relatedLessonSlugs.length} interactive lessons
+                        </span>
+                        <Link
+                          href={`/blog/${post.slug}`}
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent hover:underline"
+                        >
+                          <span>Read guide</span>
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </Link>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
         </section>
       </main>
 

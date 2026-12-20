@@ -14,7 +14,15 @@ import {
   getWeekBySlug,
   WEEKS,
 } from '@/config/curriculum';
-import { canonicalUrl, SITE_NAME } from '@/lib/seo/metadata';
+import { getBlogPostsForLessonSlugs } from '@/content/blog/posts';
+import {
+  buildPublicMetadata,
+  stripMarkdownPlainText,
+} from '@/lib/seo/metadata';
+import {
+  buildBreadcrumbSchema,
+  buildCollectionPageSchema,
+} from '@/lib/seo/schema';
 
 interface StagePageProps {
   params: Promise<{ stage: string }>;
@@ -34,25 +42,22 @@ export async function generateMetadata({
   }
 
   const href = getStageHref(stage.slug);
-  const title = `${stage.stageLabel ?? `Stage ${stage.number}`}: ${stage.title} — JavaScript`;
-  const description = `${stage.subtitle} Explore ${stage.modules.length} concept groups with interactive JavaScript examples and practice.`;
+  const hasJs = /javascript|js\b/i.test(stage.title);
+  const title = hasJs
+    ? `${stage.title}: Complete Guide & Capstone`
+    : `${stage.title} in JavaScript: Complete Guide & Capstone`;
+  const cleanSubtitle = stripMarkdownPlainText(stage.subtitle);
+  const totalStageLessons = stage.modules.reduce(
+    (sum, mod) => sum + mod.topics.length,
+    0
+  );
+  const description = `${cleanSubtitle} Master ${totalStageLessons} lessons across ${stage.modules.length} concept groups with runnable examples and a Worker-tested capstone.`;
 
-  return {
+  return buildPublicMetadata({
     title,
     description,
-    alternates: { canonical: href },
-    openGraph: {
-      type: 'website',
-      title: `${title} | ${SITE_NAME}`,
-      description,
-      url: canonicalUrl(href),
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: `${title} | ${SITE_NAME}`,
-      description,
-    },
-  };
+    pathname: href,
+  });
 }
 
 export default async function StageHubPage({ params }: StagePageProps) {
@@ -68,26 +73,25 @@ export default async function StageHubPage({ params }: StagePageProps) {
   const href = getStageHref(stage.slug);
   const capstone = getStageCapstone(stage.number);
 
+  const cleanSubtitle = stripMarkdownPlainText(stage.subtitle);
+  const relatedBlogPosts = getBlogPostsForLessonSlugs(
+    stage.modules.flatMap((mod) => mod.topics.map((t) => t.slug))
+  );
   const structuredData = [
-    {
-      '@context': 'https://schema.org',
-      '@type': 'BreadcrumbList',
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: canonicalUrl('/') },
-        {
-          '@type': 'ListItem',
-          position: 2,
-          name: 'JavaScript',
-          item: canonicalUrl('/javascript'),
-        },
-        {
-          '@type': 'ListItem',
-          position: 3,
-          name: stage.title,
-          item: canonicalUrl(href),
-        },
-      ],
-    },
+    buildBreadcrumbSchema([
+      { name: 'Home', pathname: '/' },
+      { name: 'JavaScript', pathname: '/javascript' },
+      { name: stage.title, pathname: href },
+    ]),
+    buildCollectionPageSchema({
+      name: stage.title,
+      description: cleanSubtitle,
+      pathname: href,
+      itemUrls: stage.modules.map((group) => ({
+        name: group.title,
+        pathname: getGroupHref(group.id),
+      })),
+    }),
   ];
 
   return (
@@ -125,7 +129,7 @@ export default async function StageHubPage({ params }: StagePageProps) {
             {stage.title}
           </h1>
           <p className="max-w-2xl text-xs sm:text-sm leading-relaxed text-muted-foreground">
-            {stage.subtitle}
+            {cleanSubtitle}
           </p>
         </header>
 
@@ -208,6 +212,29 @@ export default async function StageHubPage({ params }: StagePageProps) {
               topicId={stage.id}
               challenges={[capstone]}
             />
+          </section>
+        ) : null}
+
+        {relatedBlogPosts.length > 0 ? (
+          <section
+            aria-label="Related deep-dive guides"
+            className="rounded-md border border-border bg-surface p-5 space-y-3"
+          >
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-accent">
+              Related Deep-Dive Guides
+            </p>
+            <div className="grid gap-2.5 sm:grid-cols-2">
+              {relatedBlogPosts.map((post) => (
+                <Link
+                  key={post.slug}
+                  href={`/blog/${post.slug}`}
+                  className="flex items-center justify-between gap-2 rounded-sm border border-border bg-background px-3.5 py-2.5 text-xs font-medium text-foreground transition-colors hover:border-accent/60"
+                >
+                  <span>{post.title}</span>
+                  <ArrowRight className="h-3.5 w-3.5 shrink-0 text-accent" />
+                </Link>
+              ))}
+            </div>
           </section>
         ) : null}
 

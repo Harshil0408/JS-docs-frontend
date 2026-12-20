@@ -2,7 +2,11 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { JsonLd } from '@/components/shared/JsonLd';
 import { RealWorldProjectServerView } from '@/features/real-world/components/RealWorldProjectServerView';
-import { canonicalUrl, SITE_NAME } from '@/lib/seo/metadata';
+import { buildPublicMetadata } from '@/lib/seo/metadata';
+import {
+  buildBreadcrumbSchema,
+  buildTechArticleSchema,
+} from '@/lib/seo/schema';
 import {
   getAllPublicProjectIds,
   getPublicProjectDetail,
@@ -22,24 +26,12 @@ export async function generateMetadata({
   if (!detail) return { title: 'Real-World Build' };
 
   const href = `/projects/${detail.project.id}`;
-  return {
-    title: detail.project.title,
+  return buildPublicMetadata({
+    title: `${detail.project.title}: JavaScript Implementation & Tests`,
     description: detail.project.realWorldProblem,
-    alternates: {
-      canonical: href,
-    },
-    openGraph: {
-      type: 'article',
-      title: `${detail.project.title} — ${SITE_NAME}`,
-      description: detail.project.realWorldProblem,
-      url: canonicalUrl(href),
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: `${detail.project.title} — ${SITE_NAME}`,
-      description: detail.project.realWorldProblem,
-    },
-  };
+    pathname: href,
+    type: 'article',
+  });
 }
 
 export default async function ProjectDetailPage({
@@ -51,41 +43,19 @@ export default async function ProjectDetailPage({
   const detail = getPublicProjectDetail(id);
   if (!detail) notFound();
 
-  const href = canonicalUrl(`/projects/${detail.project.id}`);
+  const pathname = `/projects/${detail.project.id}`;
   const structuredData = [
-    {
-      '@context': 'https://schema.org',
-      '@type': 'BreadcrumbList',
-      itemListElement: [
-        {
-          '@type': 'ListItem',
-          position: 1,
-          name: 'Home',
-          item: canonicalUrl('/'),
-        },
-        {
-          '@type': 'ListItem',
-          position: 2,
-          name: 'Build It in Real Life',
-          item: canonicalUrl('/projects'),
-        },
-        {
-          '@type': 'ListItem',
-          position: 3,
-          name: detail.project.title,
-          item: href,
-        },
-      ],
-    },
-    {
-      '@context': 'https://schema.org',
-      '@type': 'LearningResource',
-      name: detail.project.title,
+    buildBreadcrumbSchema([
+      { name: 'Home', pathname: '/' },
+      { name: 'Real-World Builds', pathname: '/projects' },
+      { name: detail.project.title, pathname },
+    ]),
+    buildTechArticleSchema({
+      headline: detail.project.title,
       description: detail.project.realWorldProblem,
-      url: href,
-      learningResourceType: 'Interactive Coding Build',
-      educationalLevel: detail.project.difficulty,
-    },
+      pathname,
+      dateModified: '2026-12-07',
+    }),
   ];
 
   return (

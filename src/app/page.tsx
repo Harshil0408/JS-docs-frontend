@@ -26,7 +26,16 @@ import { DAILY_JS_PUZZLES } from '@/features/engagement/data/daily-puzzles';
 import { LIVE_BUG_SCENARIOS } from '@/features/engagement/data/live-bugs';
 import { HeroExecutionPreviewClient } from '@/features/marketing/components/HeroExecutionPreviewClient';
 import { LandingProductPreviewLazy } from '@/features/marketing/components/LandingProductPreviewLazy';
-import { canonicalUrl, SITE_NAME } from '@/lib/seo/metadata';
+import {
+  canonicalUrl,
+  SITE_NAME,
+  stripMarkdownPlainText,
+} from '@/lib/seo/metadata';
+import {
+  buildFaqSchema,
+  buildOrganizationSchema,
+  buildWebSiteSchema,
+} from '@/lib/seo/schema';
 import { getPublicSidebarNav } from '@/server/services/curriculum.service';
 
 export const metadata: Metadata = {
@@ -261,36 +270,13 @@ export default function LandingPage() {
   ] as const;
 
   const structuredData = [
-    {
-      '@context': 'https://schema.org',
-      '@type': 'Organization',
-      name: SITE_NAME,
-      url: canonicalUrl('/'),
-      logo: canonicalUrl('/icon-192.png'),
-      description:
-        'Interactive JavaScript engineering learning platform with editable documentation, runtime visualizers, Web Worker challenges, and spaced recall.',
-    },
-    {
-      '@context': 'https://schema.org',
-      '@type': 'WebSite',
-      name: SITE_NAME,
-      alternateName: ['Mastery Lab', 'MasteryLab'],
-      url: canonicalUrl('/'),
-      description:
-        'Learn JavaScript from first principles through 124 interactive lessons, 30 runtime visualizers, 42 coding challenges, 11 real-world builds, and 929 practice questions.',
-    },
-    {
-      '@context': 'https://schema.org',
-      '@type': 'FAQPage',
-      mainEntity: FAQ_ITEMS.map((item) => ({
-        '@type': 'Question',
-        name: item.question,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: item.answer,
-        },
-      })),
-    },
+    buildOrganizationSchema(
+      'Interactive JavaScript engineering learning platform with editable documentation, runtime visualizers, Web Worker challenges, and spaced recall.'
+    ),
+    buildWebSiteSchema(
+      'Learn JavaScript from first principles through 124 interactive lessons, 30 runtime visualizers, 42 coding challenges, 11 real-world builds, and 929 practice questions.'
+    ),
+    buildFaqSchema([...FAQ_ITEMS]),
   ];
 
   return (
@@ -694,7 +680,7 @@ export default function LandingPage() {
                         {stage.title}
                       </h3>
                       <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">
-                        {stage.subtitle}
+                        {stripMarkdownPlainText(stage.subtitle)}
                       </p>
                     </div>
                   </Link>

@@ -36,7 +36,15 @@ import {
   buildLessonSeoDescription,
   buildLessonSeoTitle,
 } from '@/lib/seo/lesson-seo';
-import { canonicalUrl, SITE_NAME } from '@/lib/seo/metadata';
+import {
+  buildPublicMetadata,
+  stripMarkdownPlainText,
+} from '@/lib/seo/metadata';
+import {
+  buildBreadcrumbSchema,
+  buildFaqSchema,
+  buildTechArticleSchema,
+} from '@/lib/seo/schema';
 import {
   getCachedTopicBySlug,
   getPublicTopicPagePayloadBySlug,
@@ -48,10 +56,6 @@ interface JavaScriptLessonPageProps {
 }
 
 const EDITORIAL_AUTHOR = 'Mastery Lab Editorial';
-
-function stripMarkdown(input: string): string {
-  return input.replace(/\*\*/g, '').replace(/`/g, '').trim();
-}
 
 export async function generateStaticParams() {
   return getAllTopics().map((t) => ({ slug: t.slug }));
@@ -67,35 +71,19 @@ export async function generateMetadata({
   }
 
   const href = getTopicHref(topic);
-  const group = getModuleForTopic(topic.id);
   const payload = getPublicTopicPagePayloadBySlug(slug);
   const lastModified = getTopicLastModified(topic.id);
   const seoTitle = buildLessonSeoTitle(topic);
   const seoDescription = buildLessonSeoDescription(topic, payload?.guide);
-  const seoKeywords = buildLessonKeywords(topic, group?.title);
 
-  return {
+  return buildPublicMetadata({
     title: seoTitle,
     description: seoDescription,
-    keywords: seoKeywords,
-    alternates: {
-      canonical: href,
-    },
-    openGraph: {
-      type: 'article',
-      title: `${seoTitle} | ${SITE_NAME}`,
-      description: seoDescription,
-      url: canonicalUrl(href),
-      modifiedTime: `${lastModified}T00:00:00.000Z`,
-      authors: [EDITORIAL_AUTHOR],
-      tags: seoKeywords,
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: `${seoTitle} | ${SITE_NAME}`,
-      description: seoDescription,
-    },
-  };
+    pathname: href,
+    type: 'article',
+    modifiedTime: `${lastModified}T00:00:00.000Z`,
+    authors: [EDITORIAL_AUTHOR],
+  });
 }
 
 export default async function JavaScriptLessonPage({
@@ -113,10 +101,9 @@ export default async function JavaScriptLessonPage({
   const stage = getStageForTopic(topic.id);
   const group = getModuleForTopic(topic.id);
   const canonicalHref = getTopicHref(topic);
-  const canonicalTopicUrl = canonicalUrl(canonicalHref);
   const lastModified = getTopicLastModified(topic.id);
 
-  const directAnswer = stripMarkdown(
+  const directAnswer = stripMarkdownPlainText(
     guide.story?.mentalModel?.summary ??
       guide.officialDefinition?.simpleExplanation ??
       topic.shortProblem
@@ -125,92 +112,28 @@ export default async function JavaScriptLessonPage({
   const lessonKeywords = buildLessonKeywords(topic, group?.title);
   const relatedBlogPosts = getBlogPostsForLesson(topic.slug);
 
-  const breadcrumbItems = [
-    { '@type': 'ListItem', position: 1, name: 'Home', item: canonicalUrl('/') },
-    {
-      '@type': 'ListItem',
-      position: 2,
-      name: 'JavaScript',
-      item: canonicalUrl('/javascript'),
-    },
-    ...(stage
-      ? [
-          {
-            '@type': 'ListItem',
-            position: 3,
-            name: stage.title,
-            item: canonicalUrl(getStageHref(stage.slug)),
-          },
-        ]
-      : []),
-    ...(group
-      ? [
-          {
-            '@type': 'ListItem',
-            position: stage ? 4 : 3,
-            name: group.title,
-            item: canonicalUrl(getGroupHref(group.id)),
-          },
-        ]
-      : []),
-    {
-      '@type': 'ListItem',
-      position: (stage ? 1 : 0) + (group ? 1 : 0) + 3,
-      name: topic.title,
-      item: canonicalTopicUrl,
-    },
-  ];
-
-  // Accurate TechArticle + BreadcrumbList JSON-LD matching visible content (no FAQPage spam)
   const structuredData = [
-    {
-      '@context': 'https://schema.org',
-      '@type': 'BreadcrumbList',
-      itemListElement: breadcrumbItems,
-    },
-    {
-      '@context': 'https://schema.org',
-      '@type': 'TechArticle',
+    buildBreadcrumbSchema([
+      { name: 'Home', pathname: '/' },
+      { name: 'JavaScript', pathname: '/javascript' },
+      ...(stage
+        ? [{ name: stage.title, pathname: getStageHref(stage.slug) }]
+        : []),
+      ...(group
+        ? [{ name: group.title, pathname: getGroupHref(group.id) }]
+        : []),
+      { name: topic.title, pathname: canonicalHref },
+    ]),
+    buildTechArticleSchema({
       headline: topic.title,
       description: directAnswer,
-      url: canonicalTopicUrl,
-      mainEntityOfPage: {
-        '@type': 'WebPage',
-        '@id': canonicalTopicUrl,
-      },
-      author: {
-        '@type': 'Organization',
-        name: EDITORIAL_AUTHOR,
-        url: canonicalUrl('/about'),
-      },
-      publisher: {
-        '@type': 'Organization',
-        name: SITE_NAME,
-        url: canonicalUrl('/'),
-      },
-      datePublished: '2026-12-07',
+      pathname: canonicalHref,
       dateModified: lastModified,
-      inLanguage: 'en',
-      timeRequired: `PT${topic.estimatedMinutes}M`,
+      estimatedMinutes: topic.estimatedMinutes,
       about: topic.concepts,
-      keywords: lessonKeywords.join(', '),
-    },
-    ...(lessonFaqs.length > 0
-      ? [
-          {
-            '@context': 'https://schema.org',
-            '@type': 'FAQPage',
-            mainEntity: lessonFaqs.map((faq) => ({
-              '@type': 'Question',
-              name: faq.question,
-              acceptedAnswer: {
-                '@type': 'Answer',
-                text: faq.answer,
-              },
-            })),
-          },
-        ]
-      : []),
+      keywords: lessonKeywords,
+    }),
+    ...(lessonFaqs.length > 0 ? [buildFaqSchema(lessonFaqs)] : []),
   ];
 
   const hasLab = Boolean(topic.labKind);
@@ -452,6 +375,30 @@ export default async function JavaScriptLessonPage({
             ) : undefined
           }
         />
+
+        {/* Surface Connected Real-World Builds directly in SSR HTML (not hidden behind Challenges tab) */}
+        {payload.connectedProjects.length > 0 ? (
+          <section
+            aria-label="Related real-world builds"
+            className="rounded-md border border-border bg-surface p-4 space-y-3"
+          >
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-accent">
+              Apply This Concept in Real-World Builds
+            </p>
+            <div className="grid gap-2.5 sm:grid-cols-2">
+              {payload.connectedProjects.map((proj) => (
+                <Link
+                  key={proj.id}
+                  href={`/projects/${proj.id}`}
+                  className="flex items-center justify-between gap-2 rounded-sm border border-border bg-background px-3.5 py-2.5 text-xs font-medium text-foreground transition-colors hover:border-accent/60"
+                >
+                  <span>{proj.title}</span>
+                  <ArrowRight className="h-3.5 w-3.5 shrink-0 text-accent" />
+                </Link>
+              ))}
+            </div>
+          </section>
+        ) : null}
 
         {/* Related Deep-Dive Blog Guides */}
         {relatedBlogPosts.length > 0 ? (

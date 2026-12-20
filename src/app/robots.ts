@@ -12,6 +12,9 @@ export default function robots(): MetadataRoute.Robots {
           '/javascript/',
           '/blog',
           '/blog/',
+          '/daily',
+          '/feed',
+          '/bug-lab',
           '/features',
           '/about',
           '/contact',
@@ -25,6 +28,7 @@ export default function robots(): MetadataRoute.Robots {
         disallow: [
           '/api/',
           '/dashboard',
+          '/milestones',
           '/playground',
           '/revision',
           '/settings',

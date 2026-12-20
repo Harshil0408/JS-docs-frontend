@@ -1,16 +1,18 @@
 import type { Metadata } from 'next';
 import { QuickFireFeedClient } from '@/features/engagement/components/QuickFireFeedClient';
+import { buildPublicMetadata } from '@/lib/seo/metadata';
 import { fileProgressRepository } from '@/server/repositories/file-progress.repository';
 import { getReadOnlyServerSession } from '@/server/services/auth.service';
 import { feedService } from '@/server/services/feed.service';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
-  title: 'Quick-Fire Code Feed & 60s Blitz',
+export const metadata: Metadata = buildPublicMetadata({
+  title: 'JavaScript Quick-Fire Practice & 60-Second Blitz Quiz',
   description:
-    'Bite-sized JavaScript output prediction and bug spotting cards built for 2-minute work breaks.',
-};
+    'Sharpen JavaScript output prediction and bug-spotting reflexes with 732 bite-sized practice cards, keyboard shortcuts, and timed 60-second Blitz rounds.',
+  pathname: '/feed',
+});
 
 export default async function QuickFireFeedPage() {
   const session = await getReadOnlyServerSession();

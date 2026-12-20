@@ -12,7 +12,15 @@ import {
   getTopicHref,
   WEEKS,
 } from '@/config/curriculum';
-import { canonicalUrl, SITE_NAME } from '@/lib/seo/metadata';
+import { getBlogPostsForLessonSlugs } from '@/content/blog/posts';
+import {
+  buildPublicMetadata,
+  stripMarkdownPlainText,
+} from '@/lib/seo/metadata';
+import {
+  buildBreadcrumbSchema,
+  buildCollectionPageSchema,
+} from '@/lib/seo/schema';
 
 interface GroupPageProps {
   params: Promise<{ group: string }>;
@@ -32,25 +40,18 @@ export async function generateMetadata({
   }
 
   const href = getGroupHref(match.module.id);
-  const title = `${match.module.title} — JavaScript Concepts`;
-  const description = `${match.module.description} ${match.module.topics.length} interactive lessons with runnable code, edge cases, and practice.`;
+  const hasJs = /javascript|js\b/i.test(match.module.title);
+  const title = hasJs
+    ? `${match.module.title}: Complete Learning Guide`
+    : `${match.module.title} in JavaScript: Concepts, Examples & Practice`;
+  const cleanDesc = stripMarkdownPlainText(match.module.description);
+  const description = `${cleanDesc} Study ${match.module.topics.length} interactive lessons with runnable code, common mistakes, and recall practice.`;
 
-  return {
+  return buildPublicMetadata({
     title,
     description,
-    alternates: { canonical: href },
-    openGraph: {
-      type: 'website',
-      title: `${title} | ${SITE_NAME}`,
-      description,
-      url: canonicalUrl(href),
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: `${title} | ${SITE_NAME}`,
-      description,
-    },
-  };
+    pathname: href,
+  });
 }
 
 export default async function GroupHubPage({ params }: GroupPageProps) {
@@ -68,33 +69,26 @@ export default async function GroupHubPage({ params }: GroupPageProps) {
     idx >= 0 && idx < allGroups.length - 1 ? allGroups[idx + 1] : null;
 
   const href = getGroupHref(group.id);
+  const relatedBlogPosts = getBlogPostsForLessonSlugs(
+    group.topics.map((t) => t.slug)
+  );
 
   const structuredData = [
-    {
-      '@context': 'https://schema.org',
-      '@type': 'BreadcrumbList',
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: canonicalUrl('/') },
-        {
-          '@type': 'ListItem',
-          position: 2,
-          name: 'JavaScript',
-          item: canonicalUrl('/javascript'),
-        },
-        {
-          '@type': 'ListItem',
-          position: 3,
-          name: stage.title,
-          item: canonicalUrl(getStageHref(stage.slug)),
-        },
-        {
-          '@type': 'ListItem',
-          position: 4,
-          name: group.title,
-          item: canonicalUrl(href),
-        },
-      ],
-    },
+    buildBreadcrumbSchema([
+      { name: 'Home', pathname: '/' },
+      { name: 'JavaScript', pathname: '/javascript' },
+      { name: stage.title, pathname: getStageHref(stage.slug) },
+      { name: group.title, pathname: href },
+    ]),
+    buildCollectionPageSchema({
+      name: group.title,
+      description: stripMarkdownPlainText(group.description),
+      pathname: href,
+      itemUrls: group.topics.map((topic) => ({
+        name: topic.title,
+        pathname: getTopicHref(topic),
+      })),
+    }),
   ];
 
   return (
@@ -185,6 +179,29 @@ export default async function GroupHubPage({ params }: GroupPageProps) {
             </li>
           ))}
         </ol>
+
+        {relatedBlogPosts.length > 0 ? (
+          <section
+            aria-label="Related deep-dive guides"
+            className="rounded-md border border-border bg-surface p-5 space-y-3"
+          >
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-accent">
+              Related Deep-Dive Guides
+            </p>
+            <div className="grid gap-2.5 sm:grid-cols-2">
+              {relatedBlogPosts.map((post) => (
+                <Link
+                  key={post.slug}
+                  href={`/blog/${post.slug}`}
+                  className="flex items-center justify-between gap-2 rounded-sm border border-border bg-background px-3.5 py-2.5 text-xs font-medium text-foreground transition-colors hover:border-accent/60"
+                >
+                  <span>{post.title}</span>
+                  <ArrowRight className="h-3.5 w-3.5 shrink-0 text-accent" />
+                </Link>
+              ))}
+            </div>
+          </section>
+        ) : null}
 
         <nav
           aria-label="Concept group navigation"

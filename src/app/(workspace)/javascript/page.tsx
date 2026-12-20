@@ -11,60 +11,42 @@ import {
   getTopicHref,
   WEEKS,
 } from '@/config/curriculum';
-import { canonicalUrl, SITE_NAME } from '@/lib/seo/metadata';
+import { getAllBlogPosts } from '@/content/blog/posts';
+import {
+  buildPublicMetadata,
+  stripMarkdownPlainText,
+} from '@/lib/seo/metadata';
+import {
+  buildBreadcrumbSchema,
+  buildCollectionPageSchema,
+} from '@/lib/seo/schema';
 
-export const metadata: Metadata = {
-  title: 'JavaScript Documentation & Curriculum Hub',
+export const metadata: Metadata = buildPublicMetadata({
+  title: 'JavaScript Tutorial & Roadmap: 124 Interactive Lessons',
   description:
-    'Complete 9-stage, 124-lesson JavaScript engineering documentation covering syntax, closures, prototypes, promises, the Event Loop, DOM APIs, and engine internals with live runnable code.',
-  alternates: {
-    canonical: '/javascript',
-  },
-  openGraph: {
-    type: 'website',
-    title: `JavaScript Documentation & Curriculum Hub | ${SITE_NAME}`,
-    description:
-      'Explore all 9 stages, 21 concept groups, and 124 interactive JavaScript lessons with live Web Worker code examples.',
-    url: canonicalUrl('/javascript'),
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: `JavaScript Documentation | ${SITE_NAME}`,
-    description:
-      '124 interactive JavaScript lessons from fundamentals to V8 engine internals.',
-  },
-};
+    'Learn JavaScript from zero to engine internals across 9 stages, 21 concept groups, and 124 lessons with inline Web Worker code execution, visualizers, and practice.',
+  pathname: '/javascript',
+});
 
 export default function JavaScriptHubPage() {
   const totalLessons = getAllTopics().length;
   const totalGroups = WEEKS.reduce((sum, w) => sum + w.modules.length, 0);
+  const featuredGuides = getAllBlogPosts().slice(0, 4);
 
   const structuredData = [
-    {
-      '@context': 'https://schema.org',
-      '@type': 'BreadcrumbList',
-      itemListElement: [
-        {
-          '@type': 'ListItem',
-          position: 1,
-          name: 'Home',
-          item: canonicalUrl('/'),
-        },
-        {
-          '@type': 'ListItem',
-          position: 2,
-          name: 'JavaScript',
-          item: canonicalUrl('/javascript'),
-        },
-      ],
-    },
-    {
-      '@context': 'https://schema.org',
-      '@type': 'CollectionPage',
-      name: 'JavaScript Engineering Documentation',
+    buildBreadcrumbSchema([
+      { name: 'Home', pathname: '/' },
+      { name: 'JavaScript', pathname: '/javascript' },
+    ]),
+    buildCollectionPageSchema({
+      name: 'JavaScript Tutorial & Curriculum Roadmap',
       description: `Structured ${WEEKS.length}-stage JavaScript curriculum with ${totalGroups} concept groups and ${totalLessons} dedicated interactive lessons.`,
-      url: canonicalUrl('/javascript'),
-    },
+      pathname: '/javascript',
+      itemUrls: WEEKS.map((stage) => ({
+        name: stage.title,
+        pathname: getStageHref(stage.slug),
+      })),
+    }),
   ];
 
   return (
@@ -137,7 +119,7 @@ export default function JavaScriptHubPage() {
                       </Link>
                     </h2>
                     <p className="text-xs text-muted-foreground">
-                      {stage.subtitle}
+                      {stripMarkdownPlainText(stage.subtitle)}
                     </p>
                   </div>
 
@@ -188,6 +170,46 @@ export default function JavaScriptHubPage() {
             );
           })}
         </div>
+
+        {/* Contextual Engineering Blog Guides */}
+        <section
+          aria-label="JavaScript deep-dive engineering guides"
+          className="rounded-md border border-border bg-surface p-5 space-y-4"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+            <div className="space-y-0.5">
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-accent">
+                Deep-Dive Guides
+              </p>
+              <h2 className="text-base font-semibold text-foreground">
+                JavaScript Concepts &amp; Interview Guides
+              </h2>
+            </div>
+            <Link
+              href="/blog"
+              className="inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline"
+            >
+              <span>Browse all guides</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+          <div className="grid gap-3 md:grid-cols-2">
+            {featuredGuides.map((post) => (
+              <Link
+                key={post.slug}
+                href={`/blog/${post.slug}`}
+                className="flex flex-col justify-between gap-1.5 rounded-sm border border-border bg-background p-3.5 transition-colors hover:border-accent/60"
+              >
+                <span className="font-mono text-[10px] text-accent">
+                  {post.category} · {post.readingMinutes} min read
+                </span>
+                <span className="text-xs font-semibold text-foreground">
+                  {post.title}
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
       </div>
     </>
   );

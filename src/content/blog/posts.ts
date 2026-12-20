@@ -142,8 +142,8 @@ console.log(user.role);
   },
   {
     slug: 'javascript-closures-explained-stale-state-examples',
-    title: 'JavaScript Closures Explained: Why Stale State Happens in Loops, Timers, and React',
-    seoTitle: 'JavaScript Closures Explained with Real Examples & Stale State Fixes',
+    title: 'Why Stale Closures Break Timers, Event Listeners, and React State',
+    seoTitle: 'Why Stale Closures Break Timers and React State (With Fixes)',
     metaDescription:
       'Understand how JavaScript closures retain lexical environments, why stale state happens in timers and React hooks, and how to fix closure bugs cleanly.',
     directAnswer:
@@ -238,8 +238,8 @@ greet();`,
   },
   {
     slug: 'javascript-event-loop-microtasks-macrotasks-promises',
-    title: 'JavaScript Event Loop Explained: Call Stack, Microtasks, Macrotasks, and Promise Order',
-    seoTitle: 'JavaScript Event Loop Explained: Microtasks vs Macrotasks & Promises',
+    title: 'How to Predict JavaScript Event Loop Output: Microtasks vs Macrotasks',
+    seoTitle: 'How to Predict JavaScript Event Loop Output Order (Promises vs setTimeout)',
     metaDescription:
       'Master the JavaScript Event Loop, Call Stack, Microtask Queue (Promise.then), and Task Queue (setTimeout) so you can predict async execution order accurately.',
     directAnswer:
@@ -321,8 +321,8 @@ console.log('2: sync end');`,
   },
   {
     slug: 'shallow-copy-vs-deep-copy-javascript-structuredclone',
-    title: 'Shallow Copy vs Deep Copy in JavaScript: Spread, Object.assign, and structuredClone',
-    seoTitle: 'Shallow Copy vs Deep Copy in JavaScript: Spread vs structuredClone',
+    title: 'Why Object Spread Mutates Nested State in JavaScript (and When to Use structuredClone)',
+    seoTitle: 'Why Spread Mutates Nested Objects in JavaScript & How to Deep Copy Safely',
     metaDescription:
       'Learn the difference between shallow copy and deep copy in JavaScript, why spread {...obj} mutates nested objects, and when to use structuredClone.',
     directAnswer:
@@ -715,6 +715,281 @@ console.log(total);`,
       },
     ],
   },
+  {
+    slug: 'what-is-javascript-beginners-guide',
+    title: 'What Is JavaScript? A Complete Beginner Guide to How It Runs in Browsers and Node.js',
+    seoTitle: 'What Is JavaScript? Beginner Guide to How It Works & Where It Runs',
+    metaDescription:
+      'A clear beginner guide explaining what JavaScript is, how browsers and Node.js run it, how it differs from HTML and CSS, and what to learn first.',
+    directAnswer:
+      'JavaScript is a high-level programming language originally built to make web pages interactive inside browsers, and now also used on servers via Node.js. While HTML defines page structure and CSS controls visual layout, JavaScript handles user events, data fetching, state changes, and application logic.',
+    category: 'Fundamentals',
+    publishedAt: '2026-12-20',
+    updatedAt: '2026-12-20',
+    readingMinutes: 6,
+    keywords: [
+      'what is javascript',
+      'javascript tutorial for beginners',
+      'how javascript works in browser',
+      'javascript vs html css',
+      'javascript vs ecmascript',
+    ],
+    relatedLessonSlugs: [
+      'what-is-programming',
+      'languages-and-execution',
+      'what-is-javascript',
+      'javascript-vs-ecmascript',
+    ],
+    sections: [
+      {
+        id: 'html-css-js',
+        heading: 'How JavaScript Works Alongside HTML and CSS',
+        paragraphs: [
+          'Every webpage combines three layers: HTML creates the elements (buttons, forms, headings), CSS styles their colors and layout, and JavaScript responds when users click, type, submit forms, or load live data from an API.',
+        ],
+        comparisonTable: {
+          headers: ['Layer', 'Responsibility', 'Example'],
+          rows: [
+            ['HTML', 'Document structure and semantic elements', '<button id="save">Save</button>'],
+            ['CSS', 'Visual styling, spacing, and responsive layout', 'button { background: teal; }'],
+            ['JavaScript', 'Behavior, state updates, validation, and API calls', 'button.addEventListener("click", saveData)'],
+          ],
+        },
+      },
+      {
+        id: 'browser-vs-nodejs',
+        heading: 'Where JavaScript Runs: Browsers vs Node.js',
+        paragraphs: [
+          'JavaScript itself is standardized by ECMAScript (syntax, variables, functions, Promises). The environment that runs it adds extra APIs: browsers provide the DOM, fetch, and localStorage, whereas Node.js provides filesystem access and HTTP servers.',
+        ],
+        codeExample: {
+          title: 'Core JavaScript runs identically in browsers and Node.js',
+          code: `const lessons = ['variables', 'functions', 'closures'];
+const upper = lessons.map((topic) => topic.toUpperCase());
+console.log(upper.join(' -> '));`,
+          output: `VARIABLES -> FUNCTIONS -> CLOSURES`,
+          explanation:
+            'Pure ECMAScript features like arrays, map, and arrow functions behave identically across Chrome, Firefox, Safari, and Node.js.',
+        },
+      },
+    ],
+    faqs: [
+      {
+        question: 'Is JavaScript the same language as Java?',
+        answer:
+          'No. Java and JavaScript are completely separate languages with different type systems, runtimes, and ecosystems. The similar name was a 1995 marketing decision.',
+      },
+      {
+        question: 'Do I need to install software to start writing JavaScript?',
+        answer:
+          'No. Every modern browser includes a JavaScript engine and Developer Console, and Mastery Lab lets you edit and run JavaScript directly in isolated browser Web Workers.',
+      },
+    ],
+  },
+  {
+    slug: 'javascript-roadmap-for-beginners',
+    title: 'JavaScript Roadmap for Beginners: What to Learn First (And in What Order)',
+    seoTitle: 'JavaScript Roadmap for Beginners: Step-by-Step Learning Order',
+    metaDescription:
+      'Follow a practical 9-stage JavaScript learning roadmap—from variables, loops, and functions to closures, prototypes, Promises, DOM events, and real builds.',
+    directAnswer:
+      'Learn JavaScript in three clear phases: first master core language mechanics (variables, data types, conditions, loops, functions, arrays, and objects), then learn runtime behavior (scope, closures, `this`, prototypes, Promises, and the Event Loop), and finally apply them in DOM and async utility builds.',
+    category: 'Fundamentals',
+    publishedAt: '2026-12-20',
+    updatedAt: '2026-12-20',
+    readingMinutes: 7,
+    keywords: [
+      'javascript roadmap',
+      'how to learn javascript from scratch',
+      'javascript fundamentals',
+      'javascript learning path',
+      'how to master javascript',
+    ],
+    relatedLessonSlugs: [
+      'what-is-programming',
+      'declaration-initialization-assignment',
+      'closures-lexical-env',
+      'callbacks-promises-async-await',
+    ],
+    sections: [
+      {
+        id: 'three-phase-order',
+        heading: 'The Right Order to Learn JavaScript Without Getting Stuck',
+        paragraphs: [
+          'Jumping straight into React or Next.js before understanding closures, array transformations, and Promises is the most common reason beginners feel stuck. Building fundamentals in dependency order makes frameworks dramatically easier.',
+        ],
+        comparisonTable: {
+          headers: ['Phase', 'Core Topics', 'Milestone Goal'],
+          rows: [
+            ['1. Foundations (Stages 1–3)', 'Variables (let/const), data types, operators, if/switch, loops', 'Write small pure functions and trace output line by line'],
+            ['2. Functions & Data (Stages 4–6)', 'Scope, hoisting, closures, map/filter/reduce, objects, prototypes, `this`', 'Build data pipelines and avoid shared mutation bugs'],
+            ['3. Async & Browser (Stages 7–9)', 'Promises, async/await, Event Loop, DOM events, fetch, ES modules', 'Debug real UI widgets and pass automated utility tests'],
+          ],
+        },
+      },
+      {
+        id: 'daily-practice-habit',
+        heading: 'How to Practice Instead of Passively Watching Tutorials',
+        paragraphs: [
+          'For every 10 minutes you spend reading a concept, spend 10 minutes editing code, predicting console output before running it, and testing recall with short quizzes.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'How much JavaScript should I learn before starting React?',
+        answer:
+          'You should be comfortable with let/const, arrow functions, destructuring, spread/rest, array map/filter/reduce, closures, ES modules (import/export), and async/await before learning React.',
+      },
+      {
+        question: 'Should beginners learn TypeScript before JavaScript?',
+        answer:
+          'Learn JavaScript fundamentals first. TypeScript adds a static type layer on top of JavaScript, so understanding JS runtime behavior makes TypeScript errors much easier to read.',
+      },
+    ],
+  },
+  {
+    slug: 'javascript-interview-questions-and-output-challenges',
+    title: 'JavaScript Interview Questions & Output-Based Challenges (With Explanations)',
+    seoTitle: 'JavaScript Interview Questions & Output Challenges With Explanations',
+    metaDescription:
+      'Practice high-signal JavaScript interview questions covering hoisting, closures in loops, Promise vs setTimeout order, `this` binding, and equality coercion.',
+    directAnswer:
+      'Strong JavaScript interviews rarely test memorized trivia—they test whether you can predict output for hoisting, closures, Promise microtasks, object references, and `this` binding, and implement utilities like debounce or deepClone under edge cases.',
+    category: 'Practical Patterns',
+    publishedAt: '2026-12-20',
+    updatedAt: '2026-12-20',
+    readingMinutes: 8,
+    keywords: [
+      'javascript interview questions',
+      'javascript output based questions',
+      'javascript coding practice questions',
+      'frontend interview javascript',
+    ],
+    relatedLessonSlugs: [
+      'hoisting-tdz',
+      'closures-lexical-env',
+      'event-loop-queues',
+      'getters-setters-this',
+    ],
+    sections: [
+      {
+        id: 'loop-closure-question',
+        heading: 'Output Question 1: var vs let Inside a Loop with setTimeout',
+        paragraphs: [
+          'This classic question tests both block scoping and asynchronous timer scheduling. Because var creates one shared function-scoped binding, all three callbacks log 3 after the loop completes.',
+        ],
+        codeExample: {
+          title: 'var shares one binding; let creates one per iteration',
+          code: `for (var i = 0; i < 3; i++) {
+  setTimeout(() => console.log('var:', i), 0);
+}
+for (let j = 0; j < 3; j++) {
+  setTimeout(() => console.log('let:', j), 0);
+}`,
+          output: `var: 3\nvar: 3\nvar: 3\nlet: 0\nlet: 1\nlet: 2`,
+          explanation:
+            'Each iteration of the let loop allocates a fresh lexical environment binding captured by its callback.',
+        },
+      },
+      {
+        id: 'reference-equality',
+        heading: 'Output Question 2: Object References and Strict Equality',
+        paragraphs: [
+          'Primitives compare by value, while objects and arrays compare by memory reference. Two identically shaped object literals are never strictly equal.',
+        ],
+        codeExample: {
+          title: 'Comparing objects by reference vs value',
+          code: `const a = { id: 1 };
+const b = { id: 1 };
+const c = a;
+console.log(a === b, a === c);`,
+          output: `false true`,
+          explanation:
+            'a and b point to two separate heap allocations, while c points to the exact same object reference as a.',
+        },
+      },
+    ],
+    faqs: [
+      {
+        question: 'What JavaScript coding utilities are asked most often in frontend interviews?',
+        answer:
+          'Interviewers frequently ask candidates to implement debounce, throttle, deepClone (handling cycles), EventEmitter, Promise.all, and memoize—all of which you can build and test in Mastery Lab Real-World Builds.',
+      },
+      {
+        question: 'How should I prepare for JavaScript output-prediction questions?',
+        answer:
+          'Trace three things systematically: creation-phase hoisting/TDZ, active lexical scope for closures, and the Event Loop order (sync stack → microtasks → macrotasks).',
+      },
+    ],
+  },
+  {
+    slug: 'how-javascript-executes-code-internally',
+    title: 'How JavaScript Executes Code Internally: Parsing, Execution Context, and the Call Stack',
+    seoTitle: 'How JavaScript Executes Code Internally: Call Stack & Execution Context',
+    metaDescription:
+      'Step inside the JavaScript engine: learn how parsing, Creation Phase, Execution Phase, Lexical Environments, and the Call Stack work together.',
+    directAnswer:
+      'Before running a single statement, the JavaScript engine parses source code into an Abstract Syntax Tree (AST) and creates a Global Execution Context in two phases: the Creation Phase allocates bindings and hoists declarations, and the Execution Phase evaluates expressions line by line on the Call Stack.',
+    category: 'Runtime Internals',
+    publishedAt: '2026-12-20',
+    updatedAt: '2026-12-20',
+    readingMinutes: 7,
+    keywords: [
+      'how javascript works internally',
+      'javascript execution context',
+      'javascript call stack explained',
+      'creation phase vs execution phase javascript',
+    ],
+    relatedLessonSlugs: [
+      'execution-context-call-stack',
+      'hoisting-tdz',
+      'closures-lexical-env',
+    ],
+    sections: [
+      {
+        id: 'two-phases',
+        heading: 'Creation Phase vs Execution Phase',
+        paragraphs: [
+          'Every time the global script starts or a function is invoked, JavaScript pushes a new Execution Context onto the Call Stack. During Creation Phase, function declarations are stored complete with their bodies, var bindings initialize to undefined, and let/const bindings stay uninitialized in the TDZ.',
+        ],
+        codeExample: {
+          title: 'Tracing Call Stack frames during nested function calls',
+          code: `function multiply(a, b) {
+  return a * b;
+}
+
+function square(n) {
+  return multiply(n, n);
+}
+
+console.log(square(4));`,
+          output: `16`,
+          explanation:
+            'Global pushes square(4), square pushes multiply(4, 4), multiply returns 16 and pops, square returns 16 and pops, and Global logs 16.',
+        },
+      },
+      {
+        id: 'stack-vs-heap',
+        heading: 'Call Stack vs Memory Heap',
+        paragraphs: [
+          'The Call Stack tracks active execution frames in Last-In-First-Out order, while the Memory Heap stores objects, arrays, and retained closure environments until the Garbage Collector determines they are no longer reachable from root references.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'What causes a Maximum call stack size exceeded error in JavaScript?',
+        answer:
+          'A stack overflow occurs when recursive function calls keep pushing new frames onto the Call Stack without reaching a base case, exhausting the engine stack limit.',
+      },
+      {
+        question: 'Is JavaScript interpreted or compiled?',
+        answer:
+          'Modern engines like V8 use Just-In-Time (JIT) compilation: they parse code into an AST, run bytecode quickly in an interpreter, and compile hot functions into optimized machine code at runtime.',
+      },
+    ],
+  },
 ];
 
 export function getAllBlogPosts(): BlogPost[] {
@@ -728,5 +1003,12 @@ export function getBlogPostBySlug(slug: string): BlogPost | undefined {
 export function getBlogPostsForLesson(lessonSlug: string): BlogPost[] {
   return BLOG_POSTS.filter((post) =>
     post.relatedLessonSlugs.includes(lessonSlug)
+  );
+}
+
+export function getBlogPostsForLessonSlugs(lessonSlugs: string[]): BlogPost[] {
+  const slugSet = new Set(lessonSlugs);
+  return BLOG_POSTS.filter((post) =>
+    post.relatedLessonSlugs.some((slug) => slugSet.has(slug))
   );
 }

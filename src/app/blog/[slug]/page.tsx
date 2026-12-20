@@ -18,7 +18,12 @@ import {
   getAllBlogPosts,
   getBlogPostBySlug,
 } from '@/content/blog/posts';
-import { canonicalUrl, SITE_NAME } from '@/lib/seo/metadata';
+import { buildPublicMetadata } from '@/lib/seo/metadata';
+import {
+  buildBlogPostingSchema,
+  buildBreadcrumbSchema,
+  buildFaqSchema,
+} from '@/lib/seo/schema';
 
 interface BlogArticlePageProps {
   params: Promise<{ slug: string }>;
@@ -39,29 +44,14 @@ export async function generateMetadata({
 
   const href = `/blog/${post.slug}`;
 
-  return {
+  return buildPublicMetadata({
     title: post.seoTitle,
     description: post.metaDescription,
-    keywords: post.keywords,
-    alternates: {
-      canonical: href,
-    },
-    openGraph: {
-      type: 'article',
-      title: `${post.seoTitle} | ${SITE_NAME}`,
-      description: post.metaDescription,
-      url: canonicalUrl(href),
-      publishedTime: `${post.publishedAt}T00:00:00.000Z`,
-      modifiedTime: `${post.updatedAt}T00:00:00.000Z`,
-      authors: [`${SITE_NAME} Editorial`],
-      tags: post.keywords,
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: post.seoTitle,
-      description: post.metaDescription,
-    },
-  };
+    pathname: href,
+    type: 'article',
+    publishedTime: `${post.publishedAt}T00:00:00.000Z`,
+    modifiedTime: `${post.updatedAt}T00:00:00.000Z`,
+  });
 }
 
 export default async function BlogArticlePage({ params }: BlogArticlePageProps) {
@@ -71,7 +61,7 @@ export default async function BlogArticlePage({ params }: BlogArticlePageProps) 
     notFound();
   }
 
-  const articleUrl = canonicalUrl(`/blog/${post.slug}`);
+  const pathname = `/blog/${post.slug}`;
   const relatedLessons = post.relatedLessonSlugs
     .map((lessonSlug) => getTopicBySlug(lessonSlug))
     .filter((t): t is NonNullable<typeof t> => Boolean(t));
@@ -81,60 +71,20 @@ export default async function BlogArticlePage({ params }: BlogArticlePageProps) 
     .slice(0, 3);
 
   const structuredData = [
-    {
-      '@context': 'https://schema.org',
-      '@type': 'BreadcrumbList',
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: canonicalUrl('/') },
-        { '@type': 'ListItem', position: 2, name: 'Blog', item: canonicalUrl('/blog') },
-        { '@type': 'ListItem', position: 3, name: post.title, item: articleUrl },
-      ],
-    },
-    {
-      '@context': 'https://schema.org',
-      '@type': 'BlogPosting',
+    buildBreadcrumbSchema([
+      { name: 'Home', pathname: '/' },
+      { name: 'Blog', pathname: '/blog' },
+      { name: post.title, pathname },
+    ]),
+    buildBlogPostingSchema({
       headline: post.title,
       description: post.metaDescription,
-      url: articleUrl,
-      mainEntityOfPage: {
-        '@type': 'WebPage',
-        '@id': articleUrl,
-      },
+      pathname,
       datePublished: post.publishedAt,
       dateModified: post.updatedAt,
-      inLanguage: 'en',
-      keywords: post.keywords.join(', '),
-      author: {
-        '@type': 'Organization',
-        name: `${SITE_NAME} Editorial`,
-        url: canonicalUrl('/about'),
-      },
-      publisher: {
-        '@type': 'Organization',
-        name: SITE_NAME,
-        url: canonicalUrl('/'),
-        logo: {
-          '@type': 'ImageObject',
-          url: canonicalUrl('/icon-192.png'),
-        },
-      },
-    },
-    ...(post.faqs.length > 0
-      ? [
-          {
-            '@context': 'https://schema.org',
-            '@type': 'FAQPage',
-            mainEntity: post.faqs.map((faq) => ({
-              '@type': 'Question',
-              name: faq.question,
-              acceptedAnswer: {
-                '@type': 'Answer',
-                text: faq.answer,
-              },
-            })),
-          },
-        ]
-      : []),
+      keywords: post.keywords,
+    }),
+    ...(post.faqs.length > 0 ? [buildFaqSchema(post.faqs)] : []),
   ];
 
   return (
@@ -182,6 +132,38 @@ export default async function BlogArticlePage({ params }: BlogArticlePageProps) 
                 {post.directAnswer}
               </p>
             </div>
+
+            {/* On-Page Table of Contents */}
+            <nav
+              aria-label="Table of contents"
+              className="rounded-md border border-border bg-surface p-4 space-y-2"
+            >
+              <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                On This Page
+              </p>
+              <ol className="grid gap-1.5 text-xs sm:grid-cols-2">
+                {post.sections.map((section, idx) => (
+                  <li key={section.id}>
+                    <a
+                      href={`#${section.id}`}
+                      className="text-muted-foreground transition-colors hover:text-accent hover:underline"
+                    >
+                      {idx + 1}. {section.heading}
+                    </a>
+                  </li>
+                ))}
+                {post.faqs.length > 0 ? (
+                  <li>
+                    <a
+                      href="#faq"
+                      className="text-muted-foreground transition-colors hover:text-accent hover:underline"
+                    >
+                      {post.sections.length + 1}. Frequently Asked Questions
+                    </a>
+                  </li>
+                ) : null}
+              </ol>
+            </nav>
           </header>
 
           {/* Article Sections */}
