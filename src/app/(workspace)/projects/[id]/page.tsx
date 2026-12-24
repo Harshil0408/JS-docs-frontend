@@ -32,7 +32,7 @@ export async function generateMetadata({
 
   const href = `/projects/${detail.project.id}`;
   return buildPublicMetadata({
-    title: `${detail.project.title}: JavaScript Implementation & Tests`,
+    title: `${detail.project.title}: JavaScript Build & Tests`,
     description: detail.project.realWorldProblem,
     pathname: href,
     type: 'article',

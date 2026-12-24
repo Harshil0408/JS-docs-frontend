@@ -42,23 +42,23 @@ import { getPublicSidebarNav } from '@/server/services/curriculum.service';
 
 export const metadata: Metadata = {
   title: {
-    absolute: `${SITE_NAME} — Stop Memorizing Frontend. Start Understanding It.`,
+    absolute: `${SITE_NAME} — Understand JavaScript, Don't Memorize It`,
   },
   description:
-    'Learn JavaScript from first principles. Read editable docs, run code in browser Web Workers, step through runtime visualizers, and retain concepts with spaced recall.',
+    'Learn JavaScript from first principles with editable docs, Web Worker code runners, step-through visualizers, and spaced recall.',
   alternates: {
     canonical: '/',
   },
   openGraph: {
     type: 'website',
-    title: `${SITE_NAME} — Stop Memorizing Frontend. Start Understanding It.`,
+    title: `${SITE_NAME} — Understand JavaScript, Don't Memorize It`,
     description:
       '124 interactive JavaScript lessons, 30 runtime visualizers, 42 coding challenges, 11 real-world builds, and 929 practice questions.',
     url: canonicalUrl('/'),
   },
   twitter: {
     card: 'summary_large_image',
-    title: `${SITE_NAME} — Interactive JavaScript Engineering Lab`,
+    title: `${SITE_NAME} — Interactive JavaScript Lab`,
     description:
       'Read editable JavaScript docs, step through execution visualizers, debug live widgets, and practice with 929 verified questions.',
   },

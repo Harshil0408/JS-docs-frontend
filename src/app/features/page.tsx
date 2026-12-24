@@ -22,7 +22,7 @@ import { getPublicSidebarNav } from '@/server/services/curriculum.service';
 export const metadata: Metadata = {
   title: 'Features & Engineering Workspace',
   description:
-    'Explore Mastery Lab tools: step-by-step execution visualizers, memory reference graphs, interactive async & closure labs, isolated Web Worker challenges, 5-question recall drills, and spaced revision.',
+    'Explore Mastery Lab: execution visualizers, memory graphs, Web Worker code challenges, 5-question recall drills, live bug labs, and spaced revision.',
   alternates: {
     canonical: '/features',
   },

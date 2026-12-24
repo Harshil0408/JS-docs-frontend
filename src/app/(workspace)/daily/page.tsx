@@ -7,7 +7,7 @@ import { buildPublicMetadata } from '@/lib/seo/metadata';
 import { buildBreadcrumbSchema, buildFaqSchema } from '@/lib/seo/schema';
 
 export const metadata: Metadata = buildPublicMetadata({
-  title: 'Daily JavaScript Output Puzzle & 60-Second Brainteaser',
+  title: 'Daily JavaScript Output Puzzle',
   description:
     'Practice one JavaScript output prediction puzzle every day with step-by-step explanations and an inline Web Worker sandbox.',
   pathname: '/daily',

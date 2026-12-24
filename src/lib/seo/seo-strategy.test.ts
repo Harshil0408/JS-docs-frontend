@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import sitemap from '@/app/sitemap';
 import { buildGlobalKeywordMap } from '@/lib/seo/keyword-strategy';
-import { SITE_URL } from '@/lib/seo/metadata';
+import { fitSeoTitle, SITE_NAME, SITE_URL } from '@/lib/seo/metadata';
 
 describe('Global SEO Keyword Mapping & Anti-Cannibalization QA', () => {
   const map = buildGlobalKeywordMap();
@@ -30,10 +30,11 @@ describe('Global SEO Keyword Mapping & Anti-Cannibalization QA', () => {
     expect(duplicates).toEqual([]);
   });
 
-  it('enforces unique page titles and zero raw markdown backticks', () => {
+  it('enforces unique page titles, zero raw markdown backticks, and <=60 char rendered titles', () => {
     const seenTitles = new Map<string, string>();
     const duplicateTitles: string[] = [];
     const backtickTitles: string[] = [];
+    const overlongTitles: string[] = [];
 
     for (const entry of map) {
       const key = entry.pageTitle.trim().toLowerCase();
@@ -47,9 +48,17 @@ describe('Global SEO Keyword Mapping & Anti-Cannibalization QA', () => {
       if (entry.pageTitle.includes('`')) {
         backtickTitles.push(`${entry.url}: ${entry.pageTitle}`);
       }
+      const fitted = fitSeoTitle(entry.pageTitle, 60);
+      const rendered = fitted.useAbsolute
+        ? fitted.text
+        : `${fitted.text} | ${SITE_NAME}`;
+      if (rendered.length > 60) {
+        overlongTitles.push(`${entry.url} (${rendered.length}): ${rendered}`);
+      }
     }
 
     expect(duplicateTitles).toEqual([]);
     expect(backtickTitles).toEqual([]);
+    expect(overlongTitles).toEqual([]);
   });
 });

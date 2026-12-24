@@ -42,7 +42,7 @@ export const BLOG_POSTS: BlogPost[] = [
   {
     slug: 'var-vs-let-vs-const-javascript-hoisting-tdz',
     title: 'var vs let vs const in JavaScript: Scope, Hoisting, and the Temporal Dead Zone',
-    seoTitle: 'var vs let vs const in JavaScript: Scope, Hoisting & TDZ Explained',
+    seoTitle: 'var vs let vs const in JavaScript: Scope, Hoisting & TDZ',
     metaDescription:
       'Learn the exact differences between var, let, and const in JavaScript: block scope, function scope, hoisting, and the Temporal Dead Zone with clear code examples.',
     directAnswer:
@@ -143,7 +143,7 @@ console.log(user.role);
   {
     slug: 'javascript-closures-explained-stale-state-examples',
     title: 'Why Stale Closures Break Timers, Event Listeners, and React State',
-    seoTitle: 'Why Stale Closures Break Timers and React State (With Fixes)',
+    seoTitle: 'Why Stale Closures Break Timers & React State (With Fixes)',
     metaDescription:
       'Understand how JavaScript closures retain lexical environments, why stale state happens in timers and React hooks, and how to fix closure bugs cleanly.',
     directAnswer:
@@ -239,7 +239,7 @@ greet();`,
   {
     slug: 'javascript-event-loop-microtasks-macrotasks-promises',
     title: 'How to Predict JavaScript Event Loop Output: Microtasks vs Macrotasks',
-    seoTitle: 'How to Predict JavaScript Event Loop Output Order (Promises vs setTimeout)',
+    seoTitle: 'JavaScript Event Loop Order: Promises vs setTimeout Guide',
     metaDescription:
       'Master the JavaScript Event Loop, Call Stack, Microtask Queue (Promise.then), and Task Queue (setTimeout) so you can predict async execution order accurately.',
     directAnswer:
@@ -322,7 +322,7 @@ console.log('2: sync end');`,
   {
     slug: 'shallow-copy-vs-deep-copy-javascript-structuredclone',
     title: 'Why Object Spread Mutates Nested State in JavaScript (and When to Use structuredClone)',
-    seoTitle: 'Why Spread Mutates Nested Objects in JavaScript & How to Deep Copy Safely',
+    seoTitle: 'Shallow vs Deep Copy in JavaScript: Fix Nested Mutations',
     metaDescription:
       'Learn the difference between shallow copy and deep copy in JavaScript, why spread {...obj} mutates nested objects, and when to use structuredClone.',
     directAnswer:
@@ -398,7 +398,7 @@ console.log('After deep edit:', original.prefs.theme);`,
   {
     slug: 'javascript-promises-vs-async-await-error-handling',
     title: 'Promises vs async/await in JavaScript: Error Handling, Promise.all, and Race Conditions',
-    seoTitle: 'JavaScript Promises vs async/await: Error Handling & Promise.all Guide',
+    seoTitle: 'JavaScript Promises vs async/await: Error Handling Guide',
     metaDescription:
       'Learn when to use Promises vs async/await in JavaScript, how to avoid sequential await waterfalls with Promise.all, and how to handle errors safely.',
     directAnswer:
@@ -477,7 +477,7 @@ loadDashboard();`,
   {
     slug: 'how-to-implement-debounce-and-throttle-javascript',
     title: 'How to Implement Debounce and Throttle in JavaScript (With Real UI Examples)',
-    seoTitle: 'Debounce vs Throttle in JavaScript: Implementation & Examples',
+    seoTitle: 'Debounce vs Throttle in JavaScript: Code & Examples',
     metaDescription:
       'Learn the difference between debounce and throttle in JavaScript, write both utilities from scratch using closures and timers, and see when to use each.',
     directAnswer:
@@ -565,7 +565,7 @@ logSearch('js');`,
   {
     slug: 'javascript-this-keyword-call-apply-bind-explained',
     title: 'The JavaScript this Keyword Explained: 4 Binding Rules, Arrow Functions, call, apply, and bind',
-    seoTitle: 'JavaScript this Keyword Explained: 4 Rules, Arrow Functions & bind',
+    seoTitle: 'JavaScript this Keyword: 4 Rules, Arrows & bind Explained',
     metaDescription:
       'Master how JavaScript determines `this` at call time: implicit binding, explicit call/apply/bind, new binding, and lexical `this` in arrow functions.',
     directAnswer:
@@ -640,7 +640,7 @@ boundReport();`,
   {
     slug: 'javascript-array-map-filter-reduce-explained',
     title: 'JavaScript Array map, filter, and reduce Explained: When to Use Each (With Pitfalls)',
-    seoTitle: 'JavaScript map, filter, and reduce Explained with Real Examples',
+    seoTitle: 'JavaScript map, filter, and reduce With Real Examples',
     metaDescription:
       'Learn how Array.prototype.map, filter, and reduce work in JavaScript, how they avoid mutating state, and the common mistakes developers make with each.',
     directAnswer:
@@ -718,7 +718,7 @@ console.log(total);`,
   {
     slug: 'what-is-javascript-beginners-guide',
     title: 'What Is JavaScript? A Complete Beginner Guide to How It Runs in Browsers and Node.js',
-    seoTitle: 'What Is JavaScript? Beginner Guide to How It Works & Where It Runs',
+    seoTitle: 'What Is JavaScript? Beginner Guide to How It Works',
     metaDescription:
       'A clear beginner guide explaining what JavaScript is, how browsers and Node.js run it, how it differs from HTML and CSS, and what to learn first.',
     directAnswer:
@@ -789,7 +789,7 @@ console.log(upper.join(' -> '));`,
   {
     slug: 'javascript-roadmap-for-beginners',
     title: 'JavaScript Roadmap for Beginners: What to Learn First (And in What Order)',
-    seoTitle: 'JavaScript Roadmap for Beginners: Step-by-Step Learning Order',
+    seoTitle: 'JavaScript Roadmap for Beginners: Step-by-Step Guide',
     metaDescription:
       'Follow a practical 9-stage JavaScript learning roadmap—from variables, loops, and functions to closures, prototypes, Promises, DOM events, and real builds.',
     directAnswer:
@@ -851,7 +851,7 @@ console.log(upper.join(' -> '));`,
   {
     slug: 'javascript-interview-questions-and-output-challenges',
     title: 'JavaScript Interview Questions & Output-Based Challenges (With Explanations)',
-    seoTitle: 'JavaScript Interview Questions & Output Challenges With Explanations',
+    seoTitle: 'JavaScript Interview Questions & Output Challenges',
     metaDescription:
       'Practice high-signal JavaScript interview questions covering hoisting, closures in loops, Promise vs setTimeout order, `this` binding, and equality coercion.',
     directAnswer:
@@ -926,7 +926,7 @@ console.log(a === b, a === c);`,
   {
     slug: 'how-javascript-executes-code-internally',
     title: 'How JavaScript Executes Code Internally: Parsing, Execution Context, and the Call Stack',
-    seoTitle: 'How JavaScript Executes Code Internally: Call Stack & Execution Context',
+    seoTitle: 'How JavaScript Executes Code: Call Stack & Context Guide',
     metaDescription:
       'Step inside the JavaScript engine: learn how parsing, Creation Phase, Execution Phase, Lexical Environments, and the Call Stack work together.',
     directAnswer:
@@ -993,7 +993,7 @@ console.log(square(4));`,
   {
     slug: 'javascript-event-loop-output-questions-and-answers',
     title: 'JavaScript Event Loop Output Questions & Answers (Promise vs setTimeout Traces)',
-    seoTitle: 'JavaScript Event Loop Output Questions With Step-by-Step Traces',
+    seoTitle: 'JavaScript Event Loop Output Questions & Traces',
     metaDescription:
       'Practice tricky JavaScript Event Loop output questions mixing synchronous logs, Promise.then, async/await, queueMicrotask, and setTimeout with exact traces.',
     directAnswer:
@@ -1074,7 +1074,7 @@ console.log('sync');`,
   {
     slug: 'javascript-hoisting-tricky-output-questions',
     title: 'JavaScript Hoisting & TDZ Output Questions: var, let, Function Declarations & Expressions',
-    seoTitle: 'JavaScript Hoisting Output Questions: var, let, const & Functions',
+    seoTitle: 'JavaScript Hoisting Output Questions: var, let & const',
     metaDescription:
       'Solve tricky JavaScript hoisting output questions covering shadowed variables, function declarations vs expressions, and Temporal Dead Zone ReferenceErrors.',
     directAnswer:
@@ -1165,7 +1165,7 @@ var sayBye = function () {
   {
     slug: 'javascript-equality-double-vs-triple-equals-coercion',
     title: '== vs === in JavaScript: Type Coercion Rules, Truthy/Falsy & Edge Cases',
-    seoTitle: '== vs === in JavaScript: Type Coercion Rules & Surprising Examples',
+    seoTitle: '== vs === in JavaScript: Type Coercion Rules & Examples',
     metaDescription:
       'Understand the exact difference between == (loose equality) and === (strict equality) in JavaScript, including null == undefined, NaN, and Object.is.',
     directAnswer:
@@ -1234,7 +1234,7 @@ console.log(+0 === -0, Object.is(+0, -0));`,
   {
     slug: 'javascript-prototype-chain-and-inheritance-explained',
     title: 'JavaScript Prototype Chain Explained: __proto__, prototype, Object.create, and class',
-    seoTitle: 'JavaScript Prototype Chain Explained: __proto__ vs prototype & class',
+    seoTitle: 'JavaScript Prototype Chain: __proto__, prototype & class',
     metaDescription:
       'Learn how JavaScript property lookup walks the prototype chain, the difference between __proto__ and Function.prototype, and how ES6 class syntax works underneath.',
     directAnswer:
@@ -1303,7 +1303,7 @@ console.log(Object.getPrototypeOf(dog) === animal);`,
   {
     slug: 'javascript-async-race-conditions-abortcontroller-fix',
     title: 'How to Fix Async Race Conditions in JavaScript Search Inputs Using AbortController',
-    seoTitle: 'Fix Async Race Conditions in JavaScript Fetch With AbortController',
+    seoTitle: 'Fix Async Race Conditions in JS Fetch With AbortController',
     metaDescription:
       'Learn why out-of-order fetch responses overwrite newer UI results in JavaScript search boxes and how AbortController cancels stale requests cleanly.',
     directAnswer:
@@ -1372,7 +1372,7 @@ console.log(typeof createLatestSearch);`,
   {
     slug: 'javascript-closure-visualizer-and-examples',
     title: 'How to Visualize JavaScript Closures: Call Stack, Lexical Scope & Retained Heap Memory',
-    seoTitle: 'Visualize JavaScript Closures: Step-by-Step Scope & Heap Guide',
+    seoTitle: 'Visualize JavaScript Closures: Scope & Heap Step-by-Step',
     metaDescription:
       'See exactly what happens in the Call Stack and Heap when a JavaScript closure is created, why variables survive after return, and how to inspect them interactively.',
     directAnswer:

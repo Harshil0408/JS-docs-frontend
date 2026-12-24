@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     template: `%s | ${SITE_NAME}`,
   },
   description:
-    'Interactive frontend engineering platform for mastering JavaScript execution contexts, closures, lexical environments, heap reachability, and functional data pipelines.',
+    'Interactive engineering platform for mastering JavaScript internals: execution contexts, closures, the Event Loop, and real-world builds.',
   keywords: [
     'JavaScript execution context',
     'closures and lexical scope',

@@ -44,9 +44,7 @@ export async function generateMetadata({
 
   const href = getStageHref(stage.slug);
   const hasJs = /javascript|js\b/i.test(stage.title);
-  const title = hasJs
-    ? `${stage.title}: Complete Guide & Capstone`
-    : `${stage.title} in JavaScript: Complete Guide & Capstone`;
+  const title = hasJs ? `${stage.title} Guide` : `${stage.title} in JavaScript`;
   const cleanSubtitle = stripMarkdownPlainText(stage.subtitle);
   const totalStageLessons = stage.modules.reduce(
     (sum, mod) => sum + mod.topics.length,

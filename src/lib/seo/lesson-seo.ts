@@ -41,7 +41,7 @@ const CURATED_TOPIC_SEO: Record<
   }
 > = {
   'closures-lexical-env': {
-    title: 'JavaScript Closures Explained: Lexical Scope, Examples & Visualizer',
+    title: 'JavaScript Closures: Lexical Scope, Examples & Visualizer',
     extraKeywords: [
       'javascript closures explained',
       'what is a closure in javascript',
@@ -60,7 +60,7 @@ const CURATED_TOPIC_SEO: Record<
     ],
   },
   'event-loop-queues': {
-    title: 'JavaScript Event Loop Explained: Microtasks, Macrotasks & Visualizer',
+    title: 'JavaScript Event Loop: Microtasks, Macrotasks & Visualizer',
     extraKeywords: [
       'javascript event loop explained',
       'microtask vs macrotask queue',
@@ -69,7 +69,7 @@ const CURATED_TOPIC_SEO: Record<
     ],
   },
   'callbacks-promises-async-await': {
-    title: 'JavaScript Callbacks, Promises & async/await Explained with Examples',
+    title: 'JavaScript Callbacks, Promises & async/await Explained',
     extraKeywords: [
       'javascript promises explained',
       'async await javascript',
@@ -78,7 +78,7 @@ const CURATED_TOPIC_SEO: Record<
     ],
   },
   'object-creation-prototypes': {
-    title: 'JavaScript Prototypes & Prototype Chain Explained with Examples',
+    title: 'JavaScript Prototypes & Prototype Chain Explained',
     extraKeywords: [
       'javascript prototype chain',
       'prototypal inheritance javascript',
@@ -96,7 +96,7 @@ const CURATED_TOPIC_SEO: Record<
     ],
   },
   'shallow-vs-deep-copy': {
-    title: 'Shallow Copy vs Deep Copy in JavaScript: Reference Visualizer & Guide',
+    title: 'Shallow vs Deep Copy in JavaScript: Reference Visualizer',
     extraKeywords: [
       'shallow copy vs deep copy javascript',
       'deep clone object javascript',
@@ -105,7 +105,7 @@ const CURATED_TOPIC_SEO: Record<
     ],
   },
   'execution-context-call-stack': {
-    title: 'JavaScript Execution Context & Call Stack Explained with Visualizer',
+    title: 'JavaScript Execution Context & Call Stack Visualizer',
     extraKeywords: [
       'javascript execution context',
       'call stack javascript explained',
@@ -118,11 +118,11 @@ const CURATED_TOPIC_SEO: Record<
     extraKeywords: ['what is javascript', 'how javascript works', 'javascript beginner guide'],
   },
   'let-and-const': {
-    title: 'JavaScript let and const: Block Scope, Reassignment & Examples',
+    title: 'JavaScript let & const: Block Scope & Examples',
     extraKeywords: ['let vs const javascript', 'block scope javascript', 'const object mutation'],
   },
   'var-legacy-quirks': {
-    title: 'JavaScript var Explained: Function Scope, Hoisting & Loop Bugs',
+    title: 'JavaScript var: Function Scope, Hoisting & Loop Bugs',
     extraKeywords: ['javascript var explained', 'why avoid var javascript', 'var function scope'],
   },
   'undefined-vs-null': {
@@ -134,7 +134,7 @@ const CURATED_TOPIC_SEO: Record<
     extraKeywords: ['== vs === javascript', 'strict equality javascript', 'type coercion'],
   },
   'nullish-coalescing-and-assignment': {
-    title: 'JavaScript Nullish Coalescing (??) vs Logical OR (||) Explained',
+    title: 'JavaScript Nullish Coalescing (??) vs OR (||) Explained',
     extraKeywords: ['nullish coalescing javascript', '?? vs || javascript'],
   },
   'for-loop': {
@@ -142,7 +142,7 @@ const CURATED_TOPIC_SEO: Record<
     extraKeywords: ['javascript for loop', 'for loop examples javascript'],
   },
   'for-of-and-for-in': {
-    title: 'for...of vs for...in in JavaScript: Differences & When to Use Each',
+    title: 'for...of vs for...in in JavaScript: Key Differences',
     extraKeywords: ['for of vs for in javascript', 'loop over object javascript'],
   },
   'destructuring-shorthand-computed': {
@@ -150,39 +150,39 @@ const CURATED_TOPIC_SEO: Record<
     extraKeywords: ['javascript object destructuring', 'nested destructuring javascript'],
   },
   'slice-splice-concat-flat': {
-    title: 'JavaScript Array slice() vs splice(): Differences & Examples',
+    title: 'JavaScript Array slice() vs splice(): Key Differences',
     extraKeywords: ['slice vs splice javascript', 'array flat concat javascript'],
   },
   'foreach-vs-map': {
-    title: 'JavaScript forEach vs map: Differences, Return Values & Examples',
+    title: 'JavaScript forEach vs map: Differences & Examples',
     extraKeywords: ['foreach vs map javascript', 'when to use map vs foreach'],
   },
   'filter-and-reduce': {
-    title: 'JavaScript Array filter() and reduce() Explained with Examples',
+    title: 'JavaScript Array filter() & reduce() With Examples',
     extraKeywords: ['javascript array filter', 'javascript array reduce examples'],
   },
   'map-vs-object': {
-    title: 'JavaScript Map vs Object: Key Differences & When to Use Each',
+    title: 'JavaScript Map vs Object: When to Use Each',
     extraKeywords: ['javascript map vs object', 'es6 map javascript'],
   },
   'set-vs-array': {
-    title: 'JavaScript Set vs Array: Unique Values & Lookup Performance',
+    title: 'JavaScript Set vs Array: Unique Values & Lookup Speed',
     extraKeywords: ['javascript set vs array', 'remove duplicates array set javascript'],
   },
   'weakmap-and-weakset': {
-    title: 'JavaScript WeakMap & WeakSet Explained: GC & Memory Use Cases',
+    title: 'JavaScript WeakMap & WeakSet: GC & Memory Use Cases',
     extraKeywords: ['weakmap javascript', 'weakmap vs map javascript'],
   },
   'es-modules-import-export': {
-    title: 'JavaScript ES Modules: Named vs Default import/export Guide',
+    title: 'JavaScript ES Modules: Named vs Default import/export',
     extraKeywords: ['javascript es modules', 'import export javascript', 'dynamic import'],
   },
   'built-in-errors-try-catch': {
-    title: 'JavaScript try...catch & Error Handling Explained with Examples',
+    title: 'JavaScript try...catch & Error Handling With Examples',
     extraKeywords: ['javascript try catch', 'javascript error handling'],
   },
   'async-await-and-traps': {
-    title: 'JavaScript async/await Explained: Error Handling & Common Traps',
+    title: 'JavaScript async/await: Error Handling & Common Traps',
     extraKeywords: ['async await javascript', 'async await error handling'],
   },
   'debounce-and-throttle': {
@@ -190,11 +190,11 @@ const CURATED_TOPIC_SEO: Record<
     extraKeywords: ['debounce javascript', 'throttle javascript', 'debounce vs throttle'],
   },
   'events-bubbling-capturing': {
-    title: 'JavaScript Event Bubbling & Capturing Explained with Examples',
+    title: 'JavaScript Event Bubbling & Capturing With Examples',
     extraKeywords: ['event bubbling javascript', 'event capturing', 'stopPropagation'],
   },
   'event-delegation-and-defaults': {
-    title: 'JavaScript Event Delegation Explained: Dynamic Lists & preventDefault',
+    title: 'JavaScript Event Delegation: Lists & preventDefault',
     extraKeywords: ['event delegation javascript', 'preventDefault javascript'],
   },
   'fetch-requests-responses-status': {
@@ -206,7 +206,7 @@ const CURATED_TOPIC_SEO: Record<
     extraKeywords: ['localstorage vs sessionstorage vs cookies', 'web storage api javascript'],
   },
   'generators-yield-for-await': {
-    title: 'JavaScript Generators & yield Explained with Practical Examples',
+    title: 'JavaScript Generators & yield With Practical Examples',
     extraKeywords: ['javascript generators', 'yield keyword javascript'],
   },
   'property-attributes-and-proxies': {
@@ -224,7 +224,7 @@ export function buildLessonSeoTitle(topic: TopicDefinition): string {
   const base = hasJs ? cleanTitle : `${cleanTitle} in JavaScript`;
 
   if (topic.labKind) {
-    return `${base}: Examples & Visualizer`;
+    return `${base}: Examples & Lab`;
   }
 
   const isConceptual =
@@ -232,10 +232,10 @@ export function buildLessonSeoTitle(topic: TopicDefinition): string {
       cleanTitle
     );
   if (isConceptual) {
-    return `${base}: Explained Simply`;
+    return `${base}: Explained`;
   }
 
-  return `${base}: Guide & Practical Examples`;
+  return `${base}: Guide & Examples`;
 }
 
 export function buildLessonSeoDescription(

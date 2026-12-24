@@ -43,8 +43,8 @@ export async function generateMetadata({
   const href = getGroupHref(match.module.id);
   const hasJs = /javascript|js\b/i.test(match.module.title);
   const title = hasJs
-    ? `${match.module.title}: Complete Learning Guide`
-    : `${match.module.title} in JavaScript: Concepts, Examples & Practice`;
+    ? `${match.module.title} Guide`
+    : `${match.module.title} in JavaScript`;
   const cleanDesc = stripMarkdownPlainText(match.module.description);
   const description = `${cleanDesc} Study ${match.module.topics.length} interactive lessons with runnable code, common mistakes, and recall practice.`;
 

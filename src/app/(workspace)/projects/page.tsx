@@ -9,9 +9,9 @@ import {
 import { getPublicProjectSummaries } from '@/server/services/project.service';
 
 export const metadata: Metadata = buildPublicMetadata({
-  title: 'Real-World JavaScript Projects & Utility Builds (11 Tested Labs)',
+  title: 'Real-World JavaScript Projects (11 Tested Labs)',
   description:
-    'Implement 11 real-world JavaScript utilities tested in isolated Web Workers: state store, cycle-safe deep clone, event emitter, LRU memoizer, retry wrapper, and concurrency pool.',
+    'Build 11 real-world JavaScript utilities tested in isolated Web Workers: state store, cycle-safe deep clone, event emitter, LRU memoizer, retry, and pool.',
   pathname: '/projects',
 });
 

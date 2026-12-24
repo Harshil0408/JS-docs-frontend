@@ -14,7 +14,7 @@ import { canonicalUrl, SITE_NAME } from '@/lib/seo/metadata';
 export const metadata: Metadata = {
   title: 'Privacy Policy',
   description:
-    'Understand what personal data Mastery Lab actually collects, why it is processed, retention and erasure practices, India DPDP Act 2023 alignment notes, and your rights.',
+    'See what personal data Mastery Lab collects, how sessions stay secure with zero third-party trackers, retention rules, and your privacy rights.',
   alternates: {
     canonical: '/privacy-policy',
   },

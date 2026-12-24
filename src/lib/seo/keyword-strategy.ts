@@ -11,7 +11,7 @@ import {
   buildLessonKeywords,
   buildLessonSeoTitle,
 } from '@/lib/seo/lesson-seo';
-import { stripMarkdownPlainText } from '@/lib/seo/metadata';
+import { fitSeoTitle, stripMarkdownPlainText } from '@/lib/seo/metadata';
 
 export type SearchIntentType =
   | 'informational'
@@ -116,7 +116,7 @@ export function buildGlobalKeywordMap(): PageKeywordMapEntry[] {
     {
       url: '/',
       pageCategory: 'homepage',
-      pageTitle: 'Mastery Lab — Stop Memorizing Frontend. Start Understanding It.',
+      pageTitle: "Mastery Lab — Understand JavaScript, Don't Memorize It",
       primaryKeyword: 'interactive javascript learning platform free',
       secondaryKeywords: [
         'learn javascript interactively online',
@@ -142,7 +142,7 @@ export function buildGlobalKeywordMap(): PageKeywordMapEntry[] {
     {
       url: '/javascript',
       pageCategory: 'learning-hub',
-      pageTitle: 'JavaScript Tutorial & Roadmap: 124 Interactive Lessons',
+      pageTitle: 'JavaScript Tutorial & Roadmap: 124 Lessons',
       primaryKeyword: 'javascript tutorial and roadmap interactive',
       secondaryKeywords: [
         'complete javascript curriculum online',
@@ -167,7 +167,7 @@ export function buildGlobalKeywordMap(): PageKeywordMapEntry[] {
     {
       url: '/blog',
       pageCategory: 'blog-hub',
-      pageTitle: 'JavaScript Engineering Blog — Deep Guides, Internals & Interview Prep',
+      pageTitle: 'JavaScript Engineering Blog & Guides',
       primaryKeyword: 'javascript engineering blog and deep guides',
       secondaryKeywords: [
         'javascript internals articles',
@@ -191,7 +191,7 @@ export function buildGlobalKeywordMap(): PageKeywordMapEntry[] {
     {
       url: '/projects',
       pageCategory: 'projects-hub',
-      pageTitle: 'Real-World JavaScript Projects & Utility Builds (11 Tested Labs)',
+      pageTitle: 'Real-World JavaScript Projects (11 Tested Labs)',
       primaryKeyword: 'real world javascript projects with automated tests',
       secondaryKeywords: [
         'javascript utility coding challenges',
@@ -215,7 +215,7 @@ export function buildGlobalKeywordMap(): PageKeywordMapEntry[] {
     {
       url: '/daily',
       pageCategory: 'practice-tool',
-      pageTitle: 'Daily JavaScript Output Puzzle & 60-Second Brainteaser',
+      pageTitle: 'Daily JavaScript Output Puzzle',
       primaryKeyword: 'daily javascript output puzzle online',
       secondaryKeywords: [
         'javascript brainteaser of the day',
@@ -239,7 +239,7 @@ export function buildGlobalKeywordMap(): PageKeywordMapEntry[] {
     {
       url: '/feed',
       pageCategory: 'practice-tool',
-      pageTitle: 'JavaScript Quick-Fire Practice & 60-Second Blitz Quiz',
+      pageTitle: 'JavaScript Quick-Fire Quiz & 60s Blitz',
       primaryKeyword: 'javascript quick fire quiz and 60 second blitz',
       secondaryKeywords: [
         'timed javascript quiz online free',
@@ -263,7 +263,7 @@ export function buildGlobalKeywordMap(): PageKeywordMapEntry[] {
     {
       url: '/bug-lab',
       pageCategory: 'practice-tool',
-      pageTitle: 'JavaScript Live Bug Lab: Debug Stale Closures & Async Widgets',
+      pageTitle: 'JavaScript Live Bug Lab: Debug Real Widgets',
       primaryKeyword: 'interactive javascript debugging lab online',
       secondaryKeywords: [
         'fix broken javascript widgets practice',
@@ -405,9 +405,9 @@ export function buildGlobalKeywordMap(): PageKeywordMapEntry[] {
     entries.push({
       url: getStageHref(stage.slug),
       pageCategory: 'stage-hub',
-      pageTitle: hasJs
-        ? `${cleanTitle}: Complete Guide & Capstone`
-        : `${cleanTitle} in JavaScript: Complete Guide & Capstone`,
+      pageTitle: fitSeoTitle(
+        hasJs ? `${cleanTitle} Guide` : `${cleanTitle} in JavaScript`
+      ).text,
       primaryKeyword: `${cleanTitle.toLowerCase()} javascript stage guide`,
       secondaryKeywords: stage.modules.map((m) => `${m.title.toLowerCase()} javascript`),
       longTailModifiers: [
@@ -438,9 +438,9 @@ export function buildGlobalKeywordMap(): PageKeywordMapEntry[] {
       entries.push({
         url: getGroupHref(group.id),
         pageCategory: 'group-hub',
-        pageTitle: hasJs
-          ? `${cleanTitle}: Complete Learning Guide`
-          : `${cleanTitle} in JavaScript: Concepts, Examples & Practice`,
+        pageTitle: fitSeoTitle(
+          hasJs ? `${cleanTitle} Guide` : `${cleanTitle} in JavaScript`
+        ).text,
         primaryKeyword: `${cleanTitle.toLowerCase()} javascript learning guide`,
         secondaryKeywords: group.topics
           .slice(0, 5)
@@ -474,7 +474,7 @@ export function buildGlobalKeywordMap(): PageKeywordMapEntry[] {
     entries.push({
       url: getTopicHref(topic),
       pageCategory: 'concept-lesson',
-      pageTitle: seoTitle,
+      pageTitle: fitSeoTitle(seoTitle).text,
       primaryKeyword: `${stripMarkdownPlainText(topic.title).toLowerCase()} javascript lesson`,
       secondaryKeywords: Array.from(new Set([...kwList.slice(0, 4), ...combos.secondary])).slice(0, 6),
       longTailModifiers: combos.longTail,
@@ -496,7 +496,7 @@ export function buildGlobalKeywordMap(): PageKeywordMapEntry[] {
     entries.push({
       url: `/blog/${post.slug}`,
       pageCategory: 'blog-article',
-      pageTitle: post.seoTitle,
+      pageTitle: fitSeoTitle(post.seoTitle).text,
       primaryKeyword: post.keywords[0] ?? post.slug.replace(/-/g, ' '),
       secondaryKeywords: post.keywords.slice(1),
       longTailModifiers: [
@@ -522,7 +522,7 @@ export function buildGlobalKeywordMap(): PageKeywordMapEntry[] {
     entries.push({
       url: `/projects/${proj.id}`,
       pageCategory: 'project-build',
-      pageTitle: `${cleanTitle}: JavaScript Implementation & Tests`,
+      pageTitle: fitSeoTitle(`${cleanTitle}: JavaScript Build & Tests`).text,
       primaryKeyword: `implement ${cleanTitle.toLowerCase()} in javascript`,
       secondaryKeywords: [
         `${cleanTitle.toLowerCase()} javascript tutorial`,

@@ -22,9 +22,9 @@ import {
 } from '@/lib/seo/schema';
 
 export const metadata: Metadata = buildPublicMetadata({
-  title: 'JavaScript Tutorial & Roadmap: 124 Interactive Lessons',
+  title: 'JavaScript Tutorial & Roadmap: 124 Lessons',
   description:
-    'Learn JavaScript from zero to engine internals across 9 stages, 21 concept groups, and 124 lessons with inline Web Worker code execution, visualizers, and practice.',
+    'Learn JavaScript from zero to engine internals across 9 stages, 21 concept groups, and 124 lessons with inline Web Worker execution, visualizers, and practice.',
   pathname: '/javascript',
 });
 

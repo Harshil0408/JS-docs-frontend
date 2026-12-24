@@ -29,6 +29,33 @@ export function truncateSeoText(input: string, maxLen: number): string {
   return `${(lastSpace > 40 ? sliced.slice(0, lastSpace) : sliced).trim()}…`;
 }
 
+const BRAND_SUFFIX_LENGTH = ` | ${SITE_NAME}`.length; // 14 chars
+
+/**
+ * Fits a title cleanly within Google's 60-character display budget.
+ * - Titles <= 46 chars use the root template (`%s | Mastery Lab`, total <= 60).
+ * - Longer titles use `{ absolute }` and trim at a clean word boundary <= 60 chars
+ *   so the brand suffix never pushes the rendered `<title>` past 60 chars.
+ */
+export function fitSeoTitle(
+  input: string,
+  maxLen = 60
+): { text: string; useAbsolute: boolean } {
+  const clean = stripMarkdownPlainText(input);
+  if (clean.length <= maxLen - BRAND_SUFFIX_LENGTH) {
+    return { text: clean, useAbsolute: false };
+  }
+  if (clean.length <= maxLen) {
+    return { text: clean, useAbsolute: true };
+  }
+  const sliced = clean.slice(0, maxLen);
+  const lastSpace = sliced.lastIndexOf(' ');
+  const trimmed = (lastSpace > 24 ? sliced.slice(0, lastSpace) : sliced)
+    .replace(/[:\-–—,&|\s]+$/, '')
+    .trim();
+  return { text: trimmed, useAbsolute: true };
+}
+
 export interface BuildPublicMetadataInput {
   title: string;
   description: string;
@@ -43,18 +70,17 @@ export interface BuildPublicMetadataInput {
 
 /**
  * Reusable Next.js Metadata builder for public, indexable pages.
- * Ensures consistent canonical URLs, Open Graph, Twitter cards, and robots directives.
+ * Ensures rendered `<title>` stays <= 60 chars and `<meta name="description">` <= 158 chars.
  */
 export function buildPublicMetadata(input: BuildPublicMetadataInput): Metadata {
-  const cleanTitle = stripMarkdownPlainText(input.title);
-  const cleanDescription = truncateSeoText(input.description, 160);
+  const fitted = fitSeoTitle(input.title, 60);
+  const useAbsolute = Boolean(input.absoluteTitle) || fitted.useAbsolute;
+  const cleanDescription = truncateSeoText(input.description, 158);
   const fullUrl = canonicalUrl(input.pathname);
-  const ogTitle = input.absoluteTitle
-    ? cleanTitle
-    : `${cleanTitle} | ${SITE_NAME}`;
+  const ogTitle = useAbsolute ? fitted.text : `${fitted.text} | ${SITE_NAME}`;
 
   return {
-    title: input.absoluteTitle ? { absolute: cleanTitle } : cleanTitle,
+    title: useAbsolute ? { absolute: fitted.text } : fitted.text,
     description: cleanDescription,
     ...(input.keywords && input.keywords.length > 0
       ? { keywords: input.keywords }

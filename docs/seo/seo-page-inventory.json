@@ -20,7 +20,7 @@
     {
       "url": "/",
       "category": "homepage",
-      "title": "Mastery Lab — Stop Memorizing Frontend. Start Understanding It.",
+      "title": "Mastery Lab — Understand JavaScript, Don't Memorize It",
       "primaryKeyword": "interactive javascript learning platform free",
       "searchIntent": "commercial-investigation",
       "status": "optimized"
@@ -28,7 +28,7 @@
     {
       "url": "/javascript",
       "category": "learning-hub",
-      "title": "JavaScript Tutorial & Roadmap: 124 Interactive Lessons",
+      "title": "JavaScript Tutorial & Roadmap: 124 Lessons",
       "primaryKeyword": "javascript tutorial and roadmap interactive",
       "searchIntent": "informational",
       "status": "optimized"
@@ -36,7 +36,7 @@
     {
       "url": "/blog",
       "category": "blog-hub",
-      "title": "JavaScript Engineering Blog — Deep Guides, Internals & Interview Prep",
+      "title": "JavaScript Engineering Blog & Guides",
       "primaryKeyword": "javascript engineering blog and deep guides",
       "searchIntent": "informational",
       "status": "optimized"
@@ -44,7 +44,7 @@
     {
       "url": "/projects",
       "category": "projects-hub",
-      "title": "Real-World JavaScript Projects & Utility Builds (11 Tested Labs)",
+      "title": "Real-World JavaScript Projects (11 Tested Labs)",
       "primaryKeyword": "real world javascript projects with automated tests",
       "searchIntent": "commercial-investigation",
       "status": "optimized"
@@ -52,7 +52,7 @@
     {
       "url": "/daily",
       "category": "practice-tool",
-      "title": "Daily JavaScript Output Puzzle & 60-Second Brainteaser",
+      "title": "Daily JavaScript Output Puzzle",
       "primaryKeyword": "daily javascript output puzzle online",
       "searchIntent": "transactional",
       "status": "optimized"
@@ -60,7 +60,7 @@
     {
       "url": "/feed",
       "category": "practice-tool",
-      "title": "JavaScript Quick-Fire Practice & 60-Second Blitz Quiz",
+      "title": "JavaScript Quick-Fire Quiz & 60s Blitz",
       "primaryKeyword": "javascript quick fire quiz and 60 second blitz",
       "searchIntent": "transactional",
       "status": "optimized"
@@ -68,7 +68,7 @@
     {
       "url": "/bug-lab",
       "category": "practice-tool",
-      "title": "JavaScript Live Bug Lab: Debug Stale Closures & Async Widgets",
+      "title": "JavaScript Live Bug Lab: Debug Real Widgets",
       "primaryKeyword": "interactive javascript debugging lab online",
       "searchIntent": "transactional",
       "status": "optimized"
@@ -132,7 +132,7 @@
     {
       "url": "/javascript/stages/stage-1",
       "category": "stage-hub",
-      "title": "Stage 1: Programming & JavaScript Foundations: Complete Guide & Capstone",
+      "title": "Stage 1: Programming & JavaScript Foundations Guide",
       "primaryKeyword": "stage 1: programming & javascript foundations javascript stage guide",
       "searchIntent": "informational",
       "status": "optimized"
@@ -140,7 +140,7 @@
     {
       "url": "/javascript/stages/stage-2",
       "category": "stage-hub",
-      "title": "Stage 2: Variables, Core Data Types & Conversions in JavaScript: Complete Guide & Capstone",
+      "title": "Stage 2: Variables, Core Data Types & Conversions in",
       "primaryKeyword": "stage 2: variables, core data types & conversions javascript stage guide",
       "searchIntent": "informational",
       "status": "optimized"
@@ -148,7 +148,7 @@
     {
       "url": "/javascript/stages/stage-3",
       "category": "stage-hub",
-      "title": "Stage 3: Operators & Control Flow in JavaScript: Complete Guide & Capstone",
+      "title": "Stage 3: Operators & Control Flow in JavaScript",
       "primaryKeyword": "stage 3: operators & control flow javascript stage guide",
       "searchIntent": "informational",
       "status": "optimized"
@@ -156,7 +156,7 @@
     {
       "url": "/javascript/stages/stage-4",
       "category": "stage-hub",
-      "title": "Stage 4: Objects, Arrays, Functions & Collections in JavaScript: Complete Guide & Capstone",
+      "title": "Stage 4: Objects, Arrays, Functions & Collections in",
       "primaryKeyword": "stage 4: objects, arrays, functions & collections javascript stage guide",
       "searchIntent": "informational",
       "status": "optimized"
@@ -164,7 +164,7 @@
     {
       "url": "/javascript/stages/stage-5",
       "category": "stage-hub",
-      "title": "Stage 5: Memory, Execution Internals & Closures in JavaScript: Complete Guide & Capstone",
+      "title": "Stage 5: Memory, Execution Internals & Closures in",
       "primaryKeyword": "stage 5: memory, execution internals & closures javascript stage guide",
       "searchIntent": "informational",
       "status": "optimized"
@@ -172,7 +172,7 @@
     {
       "url": "/javascript/stages/stage-6",
       "category": "stage-hub",
-      "title": "Stage 6: OOP, Prototypes, Modules, Iterators & Errors in JavaScript: Complete Guide & Capstone",
+      "title": "Stage 6: OOP, Prototypes, Modules, Iterators & Errors in",
       "primaryKeyword": "stage 6: oop, prototypes, modules, iterators & errors javascript stage guide",
       "searchIntent": "informational",
       "status": "optimized"
@@ -180,7 +180,7 @@
     {
       "url": "/javascript/stages/stage-7",
       "category": "stage-hub",
-      "title": "Stage 7: Asynchronous JavaScript & Event Loop Internals: Complete Guide & Capstone",
+      "title": "Stage 7: Asynchronous JavaScript & Event Loop Internals",
       "primaryKeyword": "stage 7: asynchronous javascript & event loop internals javascript stage guide",
       "searchIntent": "informational",
       "status": "optimized"
@@ -188,7 +188,7 @@
     {
       "url": "/javascript/stages/stage-8",
       "category": "stage-hub",
-      "title": "Stage 8: Browser DOM, Events, Storage, Network & Platform Built-Ins in JavaScript: Complete Guide & Capstone",
+      "title": "Stage 8: Browser DOM, Events, Storage, Network & Platform",
       "primaryKeyword": "stage 8: browser dom, events, storage, network & platform built-ins javascript stage guide",
       "searchIntent": "informational",
       "status": "optimized"
@@ -196,7 +196,7 @@
     {
       "url": "/javascript/stages/stage-9",
       "category": "stage-hub",
-      "title": "Stage 9: Production JS Engineering & ECMAScript Spec Internals: Complete Guide & Capstone",
+      "title": "Stage 9: Production JS Engineering & ECMAScript Spec",
       "primaryKeyword": "stage 9: production js engineering & ecmascript spec internals javascript stage guide",
       "searchIntent": "informational",
       "status": "optimized"
@@ -204,7 +204,7 @@
     {
       "url": "/javascript/groups/js-foundations-intro",
       "category": "group-hub",
-      "title": "How Programming & Computers Work in JavaScript: Concepts, Examples & Practice",
+      "title": "How Programming & Computers Work in JavaScript",
       "primaryKeyword": "how programming & computers work javascript learning guide",
       "searchIntent": "informational",
       "status": "optimized"
@@ -212,7 +212,7 @@
     {
       "url": "/javascript/groups/js-runtime-setup",
       "category": "group-hub",
-      "title": "Introduction to JavaScript & Runtimes: Complete Learning Guide",
+      "title": "Introduction to JavaScript & Runtimes Guide",
       "primaryKeyword": "introduction to javascript & runtimes javascript learning guide",
       "searchIntent": "informational",
       "status": "optimized"
@@ -220,7 +220,7 @@
     {
       "url": "/javascript/groups/js-syntax",
       "category": "group-hub",
-      "title": "JavaScript Syntax & Program Structure: Complete Learning Guide",
+      "title": "JavaScript Syntax & Program Structure Guide",
       "primaryKeyword": "javascript syntax & program structure javascript learning guide",
       "searchIntent": "informational",
       "status": "optimized"
@@ -228,7 +228,7 @@
     {
       "url": "/javascript/groups/js-variables",
       "category": "group-hub",
-      "title": "Variables & Bindings in JavaScript: Concepts, Examples & Practice",
+      "title": "Variables & Bindings in JavaScript",
       "primaryKeyword": "variables & bindings javascript learning guide",
       "searchIntent": "informational",
       "status": "optimized"
@@ -236,7 +236,7 @@
     {
       "url": "/javascript/groups/js-data-types",
       "category": "group-hub",
-      "title": "Core Data Types, Strings, Numbers & Conversions in JavaScript: Concepts, Examples & Practice",
+      "title": "Core Data Types, Strings, Numbers & Conversions in",
       "primaryKeyword": "core data types, strings, numbers & conversions javascript learning guide",
       "searchIntent": "informational",
       "status": "optimized"
@@ -244,7 +244,7 @@
     {
       "url": "/javascript/groups/js-ops",
       "category": "group-hub",
-      "title": "Operators & Expressions in JavaScript: Concepts, Examples & Practice",
+      "title": "Operators & Expressions in JavaScript",
       "primaryKeyword": "operators & expressions javascript learning guide",
       "searchIntent": "informational",
       "status": "optimized"
@@ -252,7 +252,7 @@
     {
       "url": "/javascript/groups/js-flow",
       "category": "group-hub",
-      "title": "Control Flow & Iteration in JavaScript: Concepts, Examples & Practice",
+      "title": "Control Flow & Iteration in JavaScript",
       "primaryKeyword": "control flow & iteration javascript learning guide",
       "searchIntent": "informational",
       "status": "optimized"
@@ -260,7 +260,7 @@
     {
       "url": "/javascript/groups/js-objects",
       "category": "group-hub",
-      "title": "Objects & Record Utilities in JavaScript: Concepts, Examples & Practice",
+      "title": "Objects & Record Utilities in JavaScript",
       "primaryKeyword": "objects & record utilities javascript learning guide",
       "searchIntent": "informational",
       "status": "optimized"
@@ -268,7 +268,7 @@
     {
       "url": "/javascript/groups/js-arrays",
       "category": "group-hub",
-      "title": "Arrays & Declarative Pipelines in JavaScript: Concepts, Examples & Practice",
+      "title": "Arrays & Declarative Pipelines in JavaScript",
       "primaryKeyword": "arrays & declarative pipelines javascript learning guide",
       "searchIntent": "informational",
       "status": "optimized"
@@ -276,7 +276,7 @@
     {
       "url": "/javascript/groups/js-functions",
       "category": "group-hub",
-      "title": "Functions, Parameters & Pure Architecture in JavaScript: Concepts, Examples & Practice",
+      "title": "Functions, Parameters & Pure Architecture in JavaScript",
       "primaryKeyword": "functions, parameters & pure architecture javascript learning guide",
       "searchIntent": "informational",
       "status": "optimized"
@@ -284,7 +284,7 @@
     {
       "url": "/javascript/groups/js-collections",
       "category": "group-hub",
-      "title": "Map, Set & Weak Collections in JavaScript: Concepts, Examples & Practice",
+      "title": "Map, Set & Weak Collections in JavaScript",
       "primaryKeyword": "map, set & weak collections javascript learning guide",
       "searchIntent": "informational",
       "status": "optimized"
@@ -292,7 +292,7 @@
     {
       "url": "/javascript/groups/js-memory-references",
       "category": "group-hub",
-      "title": "Memory, References, Cloning & Garbage Collection in JavaScript: Concepts, Examples & Practice",
+      "title": "Memory, References, Cloning & Garbage Collection in",
       "primaryKeyword": "memory, references, cloning & garbage collection javascript learning guide",
       "searchIntent": "informational",
       "status": "optimized"
@@ -300,7 +300,7 @@
     {
       "url": "/javascript/groups/js-execution-internals",
       "category": "group-hub",
-      "title": "Execution Context, Call Stack, Hoisting & Scope in JavaScript: Concepts, Examples & Practice",
+      "title": "Execution Context, Call Stack, Hoisting & Scope in",
       "primaryKeyword": "execution context, call stack, hoisting & scope javascript learning guide",
       "searchIntent": "informational",
       "status": "optimized"
@@ -308,7 +308,7 @@
     {
       "url": "/javascript/groups/js-closures-functional",
       "category": "group-hub",
-      "title": "Closures, IIFEs, Currying & Composition in JavaScript: Concepts, Examples & Practice",
+      "title": "Closures, IIFEs, Currying & Composition in JavaScript",
       "primaryKeyword": "closures, iifes, currying & composition javascript learning guide",
       "searchIntent": "informational",
       "status": "optimized"
@@ -316,7 +316,7 @@
     {
       "url": "/javascript/groups/js-oop",
       "category": "group-hub",
-      "title": "Prototypes, this, Classes & Descriptors in JavaScript: Concepts, Examples & Practice",
+      "title": "Prototypes, this, Classes & Descriptors in JavaScript",
       "primaryKeyword": "prototypes, this, classes & descriptors javascript learning guide",
       "searchIntent": "informational",
       "status": "optimized"
@@ -324,7 +324,7 @@
     {
       "url": "/javascript/groups/js-modules-iterators-errors",
       "category": "group-hub",
-      "title": "Modules, Iterators, Generators & Error Handling in JavaScript: Concepts, Examples & Practice",
+      "title": "Modules, Iterators, Generators & Error Handling in",
       "primaryKeyword": "modules, iterators, generators & error handling javascript learning guide",
       "searchIntent": "informational",
       "status": "optimized"
@@ -332,7 +332,7 @@
     {
       "url": "/javascript/groups/js-async",
       "category": "group-hub",
-      "title": "Event Loop, Promises, async/await & Resilience in JavaScript: Concepts, Examples & Practice",
+      "title": "Event Loop, Promises, async/await & Resilience in JavaScript",
       "primaryKeyword": "event loop, promises, async/await & resilience javascript learning guide",
       "searchIntent": "informational",
       "status": "optimized"
@@ -340,7 +340,7 @@
     {
       "url": "/javascript/groups/js-dom",
       "category": "group-hub",
-      "title": "Browser DOM, Events, Storage, Timers & Workers in JavaScript: Concepts, Examples & Practice",
+      "title": "Browser DOM, Events, Storage, Timers & Workers in JavaScript",
       "primaryKeyword": "browser dom, events, storage, timers & workers javascript learning guide",
       "searchIntent": "informational",
       "status": "optimized"
@@ -348,7 +348,7 @@
     {
       "url": "/javascript/groups/js-network",
       "category": "group-hub",
-      "title": "Network, CORS, URLs, RegExp, Dates/Intl & Binary Buffers in JavaScript: Concepts, Examples & Practice",
+      "title": "Network, CORS, URLs, RegExp, Dates/Intl & Binary Buffers in",
       "primaryKeyword": "network, cors, urls, regexp, dates/intl & binary buffers javascript learning guide",
       "searchIntent": "informational",
       "status": "optimized"
@@ -356,7 +356,7 @@
     {
       "url": "/javascript/groups/js-engineering",
       "category": "group-hub",
-      "title": "JS Security, Debugging, Testing, Performance & Architecture: Complete Learning Guide",
+      "title": "JS Security, Debugging, Testing, Performance & Architecture",
       "primaryKeyword": "js security, debugging, testing, performance & architecture javascript learning guide",
       "searchIntent": "informational",
       "status": "optimized"
@@ -364,7 +364,7 @@
     {
       "url": "/javascript/groups/js-internals",
       "category": "group-hub",
-      "title": "ECMAScript Internals, Proxies, Symbols, Engines & Spec Evolution in JavaScript: Concepts, Examples & Practice",
+      "title": "ECMAScript Internals, Proxies, Symbols, Engines & Spec",
       "primaryKeyword": "ecmascript internals, proxies, symbols, engines & spec evolution javascript learning guide",
       "searchIntent": "informational",
       "status": "optimized"
@@ -372,7 +372,7 @@
     {
       "url": "/javascript/what-is-programming",
       "category": "concept-lesson",
-      "title": "What Is Programming, Algorithms & Logic? in JavaScript: Explained Simply",
+      "title": "What Is Programming, Algorithms & Logic? in JavaScript",
       "primaryKeyword": "what is programming, algorithms & logic? javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -380,7 +380,7 @@
     {
       "url": "/javascript/languages-and-execution",
       "category": "concept-lesson",
-      "title": "Source Code, Machine Code & Compiled vs. Interpreted in JavaScript: Guide & Practical Examples",
+      "title": "Source Code, Machine Code & Compiled vs. Interpreted in",
       "primaryKeyword": "source code, machine code & compiled vs. interpreted javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -388,7 +388,7 @@
     {
       "url": "/javascript/pseudocode-flowcharts-ipo",
       "category": "concept-lesson",
-      "title": "Input, Processing, Output, Pseudocode & Flowcharts in JavaScript: Explained Simply",
+      "title": "Input, Processing, Output, Pseudocode & Flowcharts in",
       "primaryKeyword": "input, processing, output, pseudocode & flowcharts javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -396,7 +396,7 @@
     {
       "url": "/javascript/core-building-blocks",
       "category": "concept-lesson",
-      "title": "Building Blocks: Data, Instructions, Expressions & Control in JavaScript: Guide & Practical Examples",
+      "title": "Building Blocks: Data, Instructions, Expressions & Control",
       "primaryKeyword": "building blocks: data, instructions, expressions & control javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -412,7 +412,7 @@
     {
       "url": "/javascript/js-vs-ecmascript",
       "category": "concept-lesson",
-      "title": "JavaScript vs. ECMAScript vs. Java: Guide & Practical Examples",
+      "title": "JavaScript vs. ECMAScript vs. Java: Guide & Examples",
       "primaryKeyword": "javascript vs. ecmascript vs. java javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -420,7 +420,7 @@
     {
       "url": "/javascript/engines-and-runtimes",
       "category": "concept-lesson",
-      "title": "JS Engines & Runtimes: Browser vs. Node.js: Explained Simply",
+      "title": "JS Engines & Runtimes: Browser vs. Node.js: Explained",
       "primaryKeyword": "js engines & runtimes: browser vs. node.js javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -428,7 +428,7 @@
     {
       "url": "/javascript/tools-and-first-file",
       "category": "concept-lesson",
-      "title": "Code Editor Setup, Running JS in Browser Console & Node.js: Guide & Practical Examples",
+      "title": "Code Editor Setup, Running JS in Browser Console & Node.js",
       "primaryKeyword": "code editor setup, running js in browser console & node.js javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -436,7 +436,7 @@
     {
       "url": "/javascript/html-script-async-defer",
       "category": "concept-lesson",
-      "title": "Loading JavaScript in HTML: <script>, async & defer: Guide & Practical Examples",
+      "title": "Loading JavaScript in HTML: <script>, async & defer: Guide",
       "primaryKeyword": "loading javascript in html: <script>, async & defer javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -444,7 +444,7 @@
     {
       "url": "/javascript/devtools-terminal-npm",
       "category": "concept-lesson",
-      "title": "Browser DevTools, Console & Intro to Terminal / npm in JavaScript: Guide & Practical Examples",
+      "title": "Browser DevTools, Console & Intro to Terminal / npm in",
       "primaryKeyword": "browser devtools, console & intro to terminal / npm javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -452,7 +452,7 @@
     {
       "url": "/javascript/statements-vs-expressions",
       "category": "concept-lesson",
-      "title": "Syntax Rules: Statements vs. Expressions in JavaScript: Guide & Practical Examples",
+      "title": "Syntax Rules: Statements vs. Expressions in JavaScript",
       "primaryKeyword": "syntax rules: statements vs. expressions javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -460,7 +460,7 @@
     {
       "url": "/javascript/identifiers-keywords-comments",
       "category": "concept-lesson",
-      "title": "Identifiers, Reserved Keywords, Case & Comments in JavaScript: Guide & Practical Examples",
+      "title": "Identifiers, Reserved Keywords, Case & Comments in",
       "primaryKeyword": "identifiers, reserved keywords, case & comments javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -468,7 +468,7 @@
     {
       "url": "/javascript/semicolons-and-asi",
       "category": "concept-lesson",
-      "title": "Semicolons, Whitespace & Automatic Semicolon Insertion (ASI) in JavaScript: Guide & Practical Examples",
+      "title": "Semicolons, Whitespace & Automatic Semicolon Insertion",
       "primaryKeyword": "semicolons, whitespace & automatic semicolon insertion (asi) javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -476,7 +476,7 @@
     {
       "url": "/javascript/strict-mode",
       "category": "concept-lesson",
-      "title": "Strict Mode (\"use strict\") & Silent Error Guards in JavaScript: Guide & Practical Examples",
+      "title": "Strict Mode (\"use strict\") & Silent Error Guards in",
       "primaryKeyword": "strict mode (\"use strict\") & silent error guards javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -484,7 +484,7 @@
     {
       "url": "/javascript/syntax-runtime-logic-errors",
       "category": "concept-lesson",
-      "title": "Syntax, Runtime & Logical Errors: First Debugging Habits in JavaScript: Explained Simply",
+      "title": "Syntax, Runtime & Logical Errors: First Debugging Habits in",
       "primaryKeyword": "syntax, runtime & logical errors: first debugging habits javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -492,7 +492,7 @@
     {
       "url": "/javascript/declaration-initialization-assignment",
       "category": "concept-lesson",
-      "title": "Variables: Declaration, Initialization & Reassignment in JavaScript: Guide & Practical Examples",
+      "title": "Variables: Declaration, Initialization & Reassignment in",
       "primaryKeyword": "variables: declaration, initialization & reassignment javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -500,7 +500,7 @@
     {
       "url": "/javascript/naming-conventions",
       "category": "concept-lesson",
-      "title": "Naming Rules, camelCase & Clear Variable Names in JavaScript: Guide & Practical Examples",
+      "title": "Naming Rules, camelCase & Clear Variable Names in",
       "primaryKeyword": "naming rules, camelcase & clear variable names javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -508,7 +508,7 @@
     {
       "url": "/javascript/let-and-const",
       "category": "concept-lesson",
-      "title": "JavaScript let and const: Block Scope, Reassignment & Examples",
+      "title": "JavaScript let & const: Block Scope & Examples",
       "primaryKeyword": "modern declarations: let vs. const javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -516,7 +516,7 @@
     {
       "url": "/javascript/var-legacy-quirks",
       "category": "concept-lesson",
-      "title": "JavaScript var Explained: Function Scope, Hoisting & Loop Bugs",
+      "title": "JavaScript var: Function Scope, Hoisting & Loop Bugs",
       "primaryKeyword": "legacy var: function scope & why modern js avoids it javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -524,7 +524,7 @@
     {
       "url": "/javascript/var-let-const",
       "category": "concept-lesson",
-      "title": "var, let, and const Semantics in JavaScript: Examples & Visualizer",
+      "title": "var, let, and const Semantics in JavaScript: Examples & Lab",
       "primaryKeyword": "var, let, and const semantics javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -532,7 +532,7 @@
     {
       "url": "/javascript/dynamic-typing-and-typeof",
       "category": "concept-lesson",
-      "title": "What Is a Data Type? Dynamic Typing & typeof Quirks in JavaScript: Explained Simply",
+      "title": "What Is a Data Type? Dynamic Typing & typeof Quirks in",
       "primaryKeyword": "what is a data type? dynamic typing & typeof quirks javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -540,7 +540,7 @@
     {
       "url": "/javascript/string-basics-immutability",
       "category": "concept-lesson",
-      "title": "Strings: Quotes, Escaping, Indexing, Length & Immutability in JavaScript: Guide & Practical Examples",
+      "title": "Strings: Quotes, Escaping, Indexing, Length & Immutability",
       "primaryKeyword": "strings: quotes, escaping, indexing, length & immutability javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -548,7 +548,7 @@
     {
       "url": "/javascript/template-literals",
       "category": "concept-lesson",
-      "title": "Template Literals, Interpolation & Multi-Line Strings in JavaScript: Guide & Practical Examples",
+      "title": "Template Literals, Interpolation & Multi-Line Strings in",
       "primaryKeyword": "template literals, interpolation & multi-line strings javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -556,7 +556,7 @@
     {
       "url": "/javascript/string-search-and-slice",
       "category": "concept-lesson",
-      "title": "Searching & Extracting Strings (includes, indexOf, slice) in JavaScript: Guide & Practical Examples",
+      "title": "Searching & Extracting Strings (includes, indexOf, slice)",
       "primaryKeyword": "searching & extracting strings (includes, indexof, slice) javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -564,7 +564,7 @@
     {
       "url": "/javascript/string-transform-split",
       "category": "concept-lesson",
-      "title": "Formatting Strings (trim, Case Conversion, replace, split) in JavaScript: Guide & Practical Examples",
+      "title": "Formatting Strings (trim, Case Conversion, replace, split)",
       "primaryKeyword": "formatting strings (trim, case conversion, replace, split) javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -572,7 +572,7 @@
     {
       "url": "/javascript/number-and-precision",
       "category": "concept-lesson",
-      "title": "Numbers: Integers, Floats & IEEE-754 Floating-Point Precision in JavaScript: Guide & Practical Examples",
+      "title": "Numbers: Integers, Floats & IEEE-754 Floating-Point",
       "primaryKeyword": "numbers: integers, floats & ieee-754 floating-point precision javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -580,7 +580,7 @@
     {
       "url": "/javascript/nan-infinity-and-parsing",
       "category": "concept-lesson",
-      "title": "NaN, Infinity, Parsing (Number(), parseInt) & Type Guards in JavaScript: Guide & Practical Examples",
+      "title": "NaN, Infinity, Parsing (Number(), parseInt) & Type Guards",
       "primaryKeyword": "nan, infinity, parsing (number(), parseint) & type guards javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -588,7 +588,7 @@
     {
       "url": "/javascript/math-rounding-random",
       "category": "concept-lesson",
-      "title": "The Math Object, Rounding Methods & Random Numbers in JavaScript: Guide & Practical Examples",
+      "title": "The Math Object, Rounding Methods & Random Numbers in",
       "primaryKeyword": "the math object, rounding methods & random numbers javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -596,7 +596,7 @@
     {
       "url": "/javascript/bigint",
       "category": "concept-lesson",
-      "title": "BigInt: Arbitrary-Precision Integers, Rules & Limitations in JavaScript: Guide & Practical Examples",
+      "title": "BigInt: Arbitrary-Precision Integers, Rules & Limitations",
       "primaryKeyword": "bigint: arbitrary-precision integers, rules & limitations javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -604,7 +604,7 @@
     {
       "url": "/javascript/boolean-fundamentals",
       "category": "concept-lesson",
-      "title": "Booleans: true, false & Logical Expressions in JavaScript: Guide & Practical Examples",
+      "title": "Booleans: true, false & Logical Expressions in JavaScript",
       "primaryKeyword": "booleans: true, false & logical expressions javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -620,7 +620,7 @@
     {
       "url": "/javascript/symbols-fundamentals",
       "category": "concept-lesson",
-      "title": "Symbol: Guaranteed Unique Keys & Well-Known Symbols in JavaScript: Guide & Practical Examples",
+      "title": "Symbol: Guaranteed Unique Keys & Well-Known Symbols in",
       "primaryKeyword": "symbol: guaranteed unique keys & well-known symbols javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -628,7 +628,7 @@
     {
       "url": "/javascript/type-conversion-truthy-falsy",
       "category": "concept-lesson",
-      "title": "Explicit Conversion, Implicit Coercion & Truthy/Falsy Rules in JavaScript: Guide & Practical Examples",
+      "title": "Explicit Conversion, Implicit Coercion & Truthy/Falsy Rules",
       "primaryKeyword": "explicit conversion, implicit coercion & truthy/falsy rules javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -636,7 +636,7 @@
     {
       "url": "/javascript/arithmetic-and-assignment",
       "category": "concept-lesson",
-      "title": "Arithmetic (+ - * / % ), Compound Assignment & ++ in JavaScript: Guide & Practical Examples",
+      "title": "Arithmetic (+ - * / % ), Compound Assignment & ++ in",
       "primaryKeyword": "arithmetic (+ - * / % ), compound assignment & ++ javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -644,7 +644,7 @@
     {
       "url": "/javascript/precedence-associativity",
       "category": "concept-lesson",
-      "title": "Operator Precedence & Associativity Without Guesswork in JavaScript: Guide & Practical Examples",
+      "title": "Operator Precedence & Associativity Without Guesswork in",
       "primaryKeyword": "operator precedence & associativity without guesswork javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -660,7 +660,7 @@
     {
       "url": "/javascript/logical-and-short-circuit",
       "category": "concept-lesson",
-      "title": "Logical Operators (&&, ||, !) & Short-Circuit Evaluation in JavaScript: Guide & Practical Examples",
+      "title": "Logical Operators (&&, ||, !) & Short-Circuit Evaluation in",
       "primaryKeyword": "logical operators (&&, ||, !) & short-circuit evaluation javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -668,7 +668,7 @@
     {
       "url": "/javascript/nullish-coalescing-and-assignment",
       "category": "concept-lesson",
-      "title": "JavaScript Nullish Coalescing (??) vs Logical OR (||) Explained",
+      "title": "JavaScript Nullish Coalescing (??) vs OR (||) Explained",
       "primaryKeyword": "nullish coalescing (??) & logical assignment (??=, ||=, &&=) javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -676,7 +676,7 @@
     {
       "url": "/javascript/ternary-typeof-in-instanceof",
       "category": "concept-lesson",
-      "title": "Conditional Ternary (?:), typeof, in & instanceof in JavaScript: Guide & Practical Examples",
+      "title": "Conditional Ternary (?:), typeof, in & instanceof in",
       "primaryKeyword": "conditional ternary (?:), typeof, in & instanceof javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -684,7 +684,7 @@
     {
       "url": "/javascript/if-else-conditionals",
       "category": "concept-lesson",
-      "title": "if, else if & else: Ordered Decision Branches in JavaScript: Examples & Visualizer",
+      "title": "if, else if & else: Ordered Decision Branches in",
       "primaryKeyword": "if, else if & else: ordered decision branches javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -692,7 +692,7 @@
     {
       "url": "/javascript/switch-statements",
       "category": "concept-lesson",
-      "title": "switch, Strict Matching & Intentional vs Buggy Fallthrough in JavaScript: Guide & Practical Examples",
+      "title": "switch, Strict Matching & Intentional vs Buggy Fallthrough",
       "primaryKeyword": "switch, strict matching & intentional vs buggy fallthrough javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -700,7 +700,7 @@
     {
       "url": "/javascript/guard-clauses-early-return",
       "category": "concept-lesson",
-      "title": "Guard Clauses & Early return for Flat Readable Functions in JavaScript: Guide & Practical Examples",
+      "title": "Guard Clauses & Early return for Flat Readable Functions in",
       "primaryKeyword": "guard clauses & early return for flat readable functions javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -716,7 +716,7 @@
     {
       "url": "/javascript/while-do-while",
       "category": "concept-lesson",
-      "title": "while vs do...while: Condition-Driven & Guaranteed-First Iteration in JavaScript: Guide & Practical Examples",
+      "title": "while vs do...while: Condition-Driven & Guaranteed-First",
       "primaryKeyword": "while vs do...while: condition-driven & guaranteed-first iteration javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -724,7 +724,7 @@
     {
       "url": "/javascript/for-of-and-for-in",
       "category": "concept-lesson",
-      "title": "for...of vs for...in in JavaScript: Differences & When to Use Each",
+      "title": "for...of vs for...in in JavaScript: Key Differences",
       "primaryKeyword": "for...of (iterable values) vs for...in (enumerable object keys) javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -732,7 +732,7 @@
     {
       "url": "/javascript/break-continue-infinite-loops",
       "category": "concept-lesson",
-      "title": "Loop Control (break, continue), Labeled Exits & Preventing Infinite Loops in JavaScript: Guide & Practical Examples",
+      "title": "Loop Control (break, continue), Labeled Exits & Preventing",
       "primaryKeyword": "loop control (break, continue), labeled exits & preventing infinite loops javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -740,7 +740,7 @@
     {
       "url": "/javascript/literals-and-properties",
       "category": "concept-lesson",
-      "title": "Object Literals, Dot vs Bracket Keys & Property Manipulation in JavaScript: Guide & Practical Examples",
+      "title": "Object Literals, Dot vs Bracket Keys & Property",
       "primaryKeyword": "object literals, dot vs bracket keys & property manipulation javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -748,7 +748,7 @@
     {
       "url": "/javascript/nested-methods-optional-chaining",
       "category": "concept-lesson",
-      "title": "Nested Objects, Methods & Optional Chaining (?.) in JavaScript: Guide & Practical Examples",
+      "title": "Nested Objects, Methods & Optional Chaining (?.) in",
       "primaryKeyword": "nested objects, methods & optional chaining (?.) javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -764,7 +764,7 @@
     {
       "url": "/javascript/utilities-keys-values-entries",
       "category": "concept-lesson",
-      "title": "Object.keys/values/entries, fromEntries, hasOwn & freeze in JavaScript: Guide & Practical Examples",
+      "title": "Object.keys/values/entries, fromEntries, hasOwn & freeze in",
       "primaryKeyword": "object.keys/values/entries, fromentries, hasown & freeze javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -772,7 +772,7 @@
     {
       "url": "/javascript/basics-indexing-mutability",
       "category": "concept-lesson",
-      "title": "Arrays: Indexing, .at(-1), Tail vs Front & Writability of .length in JavaScript: Guide & Practical Examples",
+      "title": "Arrays: Indexing, .at(-1), Tail vs Front & Writability of",
       "primaryKeyword": "arrays: indexing, .at(-1), tail vs front & writability of .length javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -780,7 +780,7 @@
     {
       "url": "/javascript/destructuring-spread-like",
       "category": "concept-lesson",
-      "title": "Array Destructuring, Spread, Sparse Holes & Array.from / isArray in JavaScript: Guide & Practical Examples",
+      "title": "Array Destructuring, Spread, Sparse Holes & Array.from /",
       "primaryKeyword": "array destructuring, spread, sparse holes & array.from / isarray javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -788,7 +788,7 @@
     {
       "url": "/javascript/slice-splice-concat-flat",
       "category": "concept-lesson",
-      "title": "JavaScript Array slice() vs splice(): Differences & Examples",
+      "title": "JavaScript Array slice() vs splice(): Key Differences",
       "primaryKeyword": "pure slice/concat/flat/flatmap vs mutating splice & fill javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -796,7 +796,7 @@
     {
       "url": "/javascript/searching-and-testing",
       "category": "concept-lesson",
-      "title": "Searching & Predicates (includes, find, findLast, some, every) in JavaScript: Guide & Practical Examples",
+      "title": "Searching & Predicates (includes, find, findLast, some",
       "primaryKeyword": "searching & predicates (includes, find, findlast, some, every) javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -804,7 +804,7 @@
     {
       "url": "/javascript/foreach-vs-map",
       "category": "concept-lesson",
-      "title": "JavaScript forEach vs map: Differences, Return Values & Examples",
+      "title": "JavaScript forEach vs map: Differences & Examples",
       "primaryKeyword": "foreach (side effects) vs map (declarative 1-to-1 transforms) javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -812,7 +812,7 @@
     {
       "url": "/javascript/filter-and-reduce",
       "category": "concept-lesson",
-      "title": "JavaScript Array filter() and reduce() Explained with Examples",
+      "title": "JavaScript Array filter() & reduce() With Examples",
       "primaryKeyword": "subsetting (filter) & folding (reduce / reduceright) safely javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -820,7 +820,7 @@
     {
       "url": "/javascript/sorting-and-es2023-immutable",
       "category": "concept-lesson",
-      "title": "Sorting (.sort Traps) & ES2023 Copy-on-Write (toSorted, toReversed, with) in JavaScript: Guide & Practical Examples",
+      "title": "Sorting (.sort Traps) & ES2023 Copy-on-Write (toSorted",
       "primaryKeyword": "sorting (.sort traps) & es2023 copy-on-write (tosorted, toreversed, with) javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -828,7 +828,7 @@
     {
       "url": "/javascript/declaration-params-return",
       "category": "concept-lesson",
-      "title": "Functions: Declarations, Parameters, return vs console.log & Local Scope in JavaScript: Guide & Practical Examples",
+      "title": "Functions: Declarations, Parameters, return vs console.log",
       "primaryKeyword": "functions: declarations, parameters, return vs console.log & local scope javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -836,7 +836,7 @@
     {
       "url": "/javascript/default-and-rest-params",
       "category": "concept-lesson",
-      "title": "Default Parameters (=) & Rest Parameters (...args) in JavaScript: Guide & Practical Examples",
+      "title": "Default Parameters (=) & Rest Parameters (...args) in",
       "primaryKeyword": "default parameters (=) & rest parameters (...args) javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -844,7 +844,7 @@
     {
       "url": "/javascript/function-forms",
       "category": "concept-lesson",
-      "title": "Declarations, Expressions & Arrow Functions in JavaScript: Examples & Visualizer",
+      "title": "Declarations, Expressions & Arrow Functions in JavaScript",
       "primaryKeyword": "declarations, expressions & arrow functions javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -852,7 +852,7 @@
     {
       "url": "/javascript/callbacks-hof",
       "category": "concept-lesson",
-      "title": "Callbacks & Higher-Order Functions in JavaScript: Examples & Visualizer",
+      "title": "Callbacks & Higher-Order Functions in JavaScript: Examples",
       "primaryKeyword": "callbacks & higher-order functions javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -860,7 +860,7 @@
     {
       "url": "/javascript/pure-functions-side-effects",
       "category": "concept-lesson",
-      "title": "Pure Functions & Side Effects in JavaScript: Examples & Visualizer",
+      "title": "Pure Functions & Side Effects in JavaScript: Examples & Lab",
       "primaryKeyword": "pure functions & side effects javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -868,7 +868,7 @@
     {
       "url": "/javascript/recursion-fundamentals",
       "category": "concept-lesson",
-      "title": "Recursion: Base Case, Recursive Step & Tree Traversal in JavaScript: Guide & Practical Examples",
+      "title": "Recursion: Base Case, Recursive Step & Tree Traversal in",
       "primaryKeyword": "recursion: base case, recursive step & tree traversal javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -876,7 +876,7 @@
     {
       "url": "/javascript/map-vs-object",
       "category": "concept-lesson",
-      "title": "JavaScript Map vs Object: Key Differences & When to Use Each",
+      "title": "JavaScript Map vs Object: When to Use Each",
       "primaryKeyword": "map: non-string keys, prototype safety & choosing map vs {} javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -884,7 +884,7 @@
     {
       "url": "/javascript/set-vs-array",
       "category": "concept-lesson",
-      "title": "JavaScript Set vs Array: Unique Values & Lookup Performance",
+      "title": "JavaScript Set vs Array: Unique Values & Lookup Speed",
       "primaryKeyword": "set: unique collections, o(1) .has() & deduplicating arrays javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -892,7 +892,7 @@
     {
       "url": "/javascript/weakmap-and-weakset",
       "category": "concept-lesson",
-      "title": "JavaScript WeakMap & WeakSet Explained: GC & Memory Use Cases",
+      "title": "JavaScript WeakMap & WeakSet: GC & Memory Use Cases",
       "primaryKeyword": "weakmap & weakset: leak-free object metadata & gc cleanup javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -900,7 +900,7 @@
     {
       "url": "/javascript/primitive-vs-reference",
       "category": "concept-lesson",
-      "title": "Primitive vs. Reference Types in JavaScript: Examples & Visualizer",
+      "title": "Primitive vs. Reference Types in JavaScript: Examples & Lab",
       "primaryKeyword": "primitive vs. reference types javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -908,7 +908,7 @@
     {
       "url": "/javascript/object-references-mutation",
       "category": "concept-lesson",
-      "title": "Object References, Aliasing & Mutation in JavaScript: Examples & Visualizer",
+      "title": "Object References, Aliasing & Mutation in JavaScript",
       "primaryKeyword": "object references, aliasing & mutation javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -916,7 +916,7 @@
     {
       "url": "/javascript/pass-by-value",
       "category": "concept-lesson",
-      "title": "Pass-by-Value & Function Arguments in JavaScript: Examples & Visualizer",
+      "title": "Pass-by-Value & Function Arguments in JavaScript: Examples",
       "primaryKeyword": "pass-by-value & function arguments javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -924,7 +924,7 @@
     {
       "url": "/javascript/shallow-copy",
       "category": "concept-lesson",
-      "title": "Shallow Copy: Spread & Object.assign() in JavaScript: Examples & Visualizer",
+      "title": "Shallow Copy: Spread & Object.assign() in JavaScript",
       "primaryKeyword": "shallow copy: spread & object.assign() javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -932,7 +932,7 @@
     {
       "url": "/javascript/deep-copy-structured-clone",
       "category": "concept-lesson",
-      "title": "Deep Copy & structuredClone() in JavaScript: Examples & Visualizer",
+      "title": "Deep Copy & structuredClone() in JavaScript: Examples & Lab",
       "primaryKeyword": "deep copy & structuredclone() javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -940,7 +940,7 @@
     {
       "url": "/javascript/garbage-collection",
       "category": "concept-lesson",
-      "title": "Garbage Collection & Reachability in JavaScript: Examples & Visualizer",
+      "title": "Garbage Collection & Reachability in JavaScript: Examples",
       "primaryKeyword": "garbage collection & reachability javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -948,7 +948,7 @@
     {
       "url": "/javascript/execution-contexts",
       "category": "concept-lesson",
-      "title": "Global & Function Execution Contexts in JavaScript: Examples & Visualizer",
+      "title": "Global & Function Execution Contexts in JavaScript",
       "primaryKeyword": "global & function execution contexts javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -956,7 +956,7 @@
     {
       "url": "/javascript/creation-execution-phases",
       "category": "concept-lesson",
-      "title": "Memory Creation vs. Execution Phase in JavaScript: Examples & Visualizer",
+      "title": "Memory Creation vs. Execution Phase in JavaScript: Examples",
       "primaryKeyword": "memory creation vs. execution phase javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -964,7 +964,7 @@
     {
       "url": "/javascript/call-stack",
       "category": "concept-lesson",
-      "title": "Call Stack & Frame Lifecycle in JavaScript: Examples & Visualizer",
+      "title": "Call Stack & Frame Lifecycle in JavaScript: Examples & Lab",
       "primaryKeyword": "call stack & frame lifecycle javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -980,7 +980,7 @@
     {
       "url": "/javascript/lexical-scope-chain",
       "category": "concept-lesson",
-      "title": "Lexical Scope & Scope Chain in JavaScript: Examples & Visualizer",
+      "title": "Lexical Scope & Scope Chain in JavaScript: Examples & Lab",
       "primaryKeyword": "lexical scope & scope chain javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -988,7 +988,7 @@
     {
       "url": "/javascript/closures-lexical-env",
       "category": "concept-lesson",
-      "title": "JavaScript Closures Explained: Lexical Scope, Examples & Visualizer",
+      "title": "JavaScript Closures: Lexical Scope, Examples & Visualizer",
       "primaryKeyword": "closures & captured lexical environments javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -996,7 +996,7 @@
     {
       "url": "/javascript/iife-modules",
       "category": "concept-lesson",
-      "title": "IIFEs & Module Scope Patterns in JavaScript: Examples & Visualizer",
+      "title": "IIFEs & Module Scope Patterns in JavaScript: Examples & Lab",
       "primaryKeyword": "iifes & module scope patterns javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1004,7 +1004,7 @@
     {
       "url": "/javascript/currying-partial-application",
       "category": "concept-lesson",
-      "title": "Currying & Partial Application in JavaScript: Examples & Visualizer",
+      "title": "Currying & Partial Application in JavaScript: Examples & Lab",
       "primaryKeyword": "currying & partial application javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1012,7 +1012,7 @@
     {
       "url": "/javascript/function-composition",
       "category": "concept-lesson",
-      "title": "Function Composition Pipelines in JavaScript: Examples & Visualizer",
+      "title": "Function Composition Pipelines in JavaScript: Examples & Lab",
       "primaryKeyword": "function composition pipelines javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1020,7 +1020,7 @@
     {
       "url": "/javascript/object-creation-prototypes",
       "category": "concept-lesson",
-      "title": "JavaScript Prototypes & Prototype Chain Explained with Examples",
+      "title": "JavaScript Prototypes & Prototype Chain Explained",
       "primaryKeyword": "object creation, prototypes & inheritance javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1028,7 +1028,7 @@
     {
       "url": "/javascript/constructors-classes-static",
       "category": "concept-lesson",
-      "title": "Constructors, Classes, Inheritance & Static Methods in JavaScript: Examples & Visualizer",
+      "title": "Constructors, Classes, Inheritance & Static Methods in",
       "primaryKeyword": "constructors, classes, inheritance & static methods javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1036,7 +1036,7 @@
     {
       "url": "/javascript/getters-setters-and-descriptors",
       "category": "concept-lesson",
-      "title": "Getters, Setters & Property Descriptors (defineProperty) in JavaScript: Guide & Practical Examples",
+      "title": "Getters, Setters & Property Descriptors (defineProperty) in",
       "primaryKeyword": "getters, setters & property descriptors (defineproperty) javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1052,7 +1052,7 @@
     {
       "url": "/javascript/call-apply-bind",
       "category": "concept-lesson",
-      "title": "Controlling this with call(), apply() & bind() in JavaScript: Examples & Visualizer",
+      "title": "Controlling this with call(), apply() & bind() in",
       "primaryKeyword": "controlling this with call(), apply() & bind() javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1060,7 +1060,7 @@
     {
       "url": "/javascript/composition-vs-inheritance",
       "category": "concept-lesson",
-      "title": "Composition vs Inheritance & Shallow Architecture Trade-Offs in JavaScript: Explained Simply",
+      "title": "Composition vs Inheritance & Shallow Architecture",
       "primaryKeyword": "composition vs inheritance & shallow architecture trade-offs javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1068,7 +1068,7 @@
     {
       "url": "/javascript/es-modules-import-export",
       "category": "concept-lesson",
-      "title": "JavaScript ES Modules: Named vs Default import/export Guide",
+      "title": "JavaScript ES Modules: Named vs Default import/export",
       "primaryKeyword": "es modules: named vs default exports, live bindings & dynamic import() javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1076,7 +1076,7 @@
     {
       "url": "/javascript/commonjs-vs-esm-circular",
       "category": "concept-lesson",
-      "title": "CommonJS vs ES Modules & Circular Dependency Resolution: Guide & Practical Examples",
+      "title": "CommonJS vs ES Modules & Circular Dependency Resolution",
       "primaryKeyword": "commonjs vs es modules & circular dependency resolution javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1084,7 +1084,7 @@
     {
       "url": "/javascript/iterable-and-iterator-protocol",
       "category": "concept-lesson",
-      "title": "Iterable & Iterator Protocols (Symbol.iterator & Lazy Cursors) in JavaScript: Guide & Practical Examples",
+      "title": "Iterable & Iterator Protocols (Symbol.iterator & Lazy",
       "primaryKeyword": "iterable & iterator protocols (symbol.iterator & lazy cursors) javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1092,7 +1092,7 @@
     {
       "url": "/javascript/generators-yield-for-await",
       "category": "concept-lesson",
-      "title": "JavaScript Generators & yield Explained with Practical Examples",
+      "title": "JavaScript Generators & yield With Practical Examples",
       "primaryKeyword": "generators (function*, yield, yield*) & for await...of javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1100,7 +1100,7 @@
     {
       "url": "/javascript/built-in-errors-try-catch",
       "category": "concept-lesson",
-      "title": "JavaScript try...catch & Error Handling Explained with Examples",
+      "title": "JavaScript try...catch & Error Handling With Examples",
       "primaryKeyword": "built-in errors & resilient try / catch / finally boundaries javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1108,7 +1108,7 @@
     {
       "url": "/javascript/custom-errors-cause-propagation",
       "category": "concept-lesson",
-      "title": "Custom Error Classes, { cause } Chaining & Propagation Design in JavaScript: Guide & Practical Examples",
+      "title": "Custom Error Classes, { cause } Chaining & Propagation",
       "primaryKeyword": "custom error classes, { cause } chaining & propagation design javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1116,7 +1116,7 @@
     {
       "url": "/javascript/sync-vs-async-callbacks-hell",
       "category": "concept-lesson",
-      "title": "Sync vs Host Async Callbacks, Error-First Convention & Promise Evolution in JavaScript: Guide & Practical Examples",
+      "title": "Sync vs Host Async Callbacks, Error-First Convention",
       "primaryKeyword": "sync vs host async callbacks, error-first convention & promise evolution javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1124,7 +1124,7 @@
     {
       "url": "/javascript/callbacks-promises-async-await",
       "category": "concept-lesson",
-      "title": "JavaScript Callbacks, Promises & async/await Explained with Examples",
+      "title": "JavaScript Callbacks, Promises & async/await Explained",
       "primaryKeyword": "timers, callbacks, promises & async/await javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1132,7 +1132,7 @@
     {
       "url": "/javascript/event-loop-queues",
       "category": "concept-lesson",
-      "title": "JavaScript Event Loop Explained: Microtasks, Macrotasks & Visualizer",
+      "title": "JavaScript Event Loop: Microtasks, Macrotasks & Visualizer",
       "primaryKeyword": "event loop, call stack, microtasks & task queues javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1140,7 +1140,7 @@
     {
       "url": "/javascript/async-await-and-traps",
       "category": "concept-lesson",
-      "title": "JavaScript async/await Explained: Error Handling & Common Traps",
+      "title": "JavaScript async/await: Error Handling & Common Traps",
       "primaryKeyword": "async / await deep dive: waterfalls, foreach & return await in try/catch javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1148,7 +1148,7 @@
     {
       "url": "/javascript/promise-combinators",
       "category": "concept-lesson",
-      "title": "Promise.all, race, allSettled & any in JavaScript: Examples & Visualizer",
+      "title": "Promise.all, race, allSettled & any in JavaScript: Examples",
       "primaryKeyword": "promise.all, race, allsettled & any javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1156,7 +1156,7 @@
     {
       "url": "/javascript/abort-timeouts-concurrency-retries",
       "category": "concept-lesson",
-      "title": "AbortController, Timeouts, Concurrency & Retries in JavaScript: Examples & Visualizer",
+      "title": "AbortController, Timeouts, Concurrency & Retries in",
       "primaryKeyword": "abortcontroller, timeouts, concurrency & retries javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1164,7 +1164,7 @@
     {
       "url": "/javascript/race-conditions-dedup-sequential-parallel",
       "category": "concept-lesson",
-      "title": "Race Conditions, Deduplication & Async Ordering in JavaScript: Examples & Visualizer",
+      "title": "Race Conditions, Deduplication & Async Ordering in",
       "primaryKeyword": "race conditions, deduplication & async ordering javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1180,7 +1180,7 @@
     {
       "url": "/javascript/document-dom-tree-traversal",
       "category": "concept-lesson",
-      "title": "DOM Tree, querySelector & Live vs Static Node Collections in JavaScript: Guide & Practical Examples",
+      "title": "DOM Tree, querySelector & Live vs Static Node Collections",
       "primaryKeyword": "dom tree, queryselector & live vs static node collections javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1188,7 +1188,7 @@
     {
       "url": "/javascript/dom-creation-mutation-xss-safety",
       "category": "concept-lesson",
-      "title": "Creating DOM Nodes, textContent vs innerHTML & XSS Safety in JavaScript: Guide & Practical Examples",
+      "title": "Creating DOM Nodes, textContent vs innerHTML & XSS Safety",
       "primaryKeyword": "creating dom nodes, textcontent vs innerhtml & xss safety javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1196,7 +1196,7 @@
     {
       "url": "/javascript/events-bubbling-capturing",
       "category": "concept-lesson",
-      "title": "JavaScript Event Bubbling & Capturing Explained with Examples",
+      "title": "JavaScript Event Bubbling & Capturing With Examples",
       "primaryKeyword": "dom events: capturing, target, bubbling & target vs currenttarget javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1204,7 +1204,7 @@
     {
       "url": "/javascript/event-delegation-and-defaults",
       "category": "concept-lesson",
-      "title": "JavaScript Event Delegation Explained: Dynamic Lists & preventDefault",
+      "title": "JavaScript Event Delegation: Lists & preventDefault",
       "primaryKeyword": "event delegation, closest(), preventdefault & stoppropagation javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1220,7 +1220,7 @@
     {
       "url": "/javascript/timers-raf-and-web-workers",
       "category": "concept-lesson",
-      "title": "Timer Drift, requestAnimationFrame, Observers & Web Workers in JavaScript: Guide & Practical Examples",
+      "title": "Timer Drift, requestAnimationFrame, Observers & Web Workers",
       "primaryKeyword": "timer drift, requestanimationframe, observers & web workers javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1236,7 +1236,7 @@
     {
       "url": "/javascript/cors-json-serialization-pitfalls",
       "category": "concept-lesson",
-      "title": "Same-Origin Policy, CORS Headers & JSON Serialization Pitfalls in JavaScript: Guide & Practical Examples",
+      "title": "Same-Origin Policy, CORS Headers & JSON Serialization",
       "primaryKeyword": "same-origin policy, cors headers & json serialization pitfalls javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1244,7 +1244,7 @@
     {
       "url": "/javascript/urls-searchparams-formdata",
       "category": "concept-lesson",
-      "title": "URL, URLSearchParams & FormData Multipart Uploads in JavaScript: Guide & Practical Examples",
+      "title": "URL, URLSearchParams & FormData Multipart Uploads in",
       "primaryKeyword": "url, urlsearchparams & formdata multipart uploads javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1252,7 +1252,7 @@
     {
       "url": "/javascript/regex-fundamentals-and-pitfalls",
       "category": "concept-lesson",
-      "title": "Regular Expressions: Anchors, /g lastIndex Trap, matchAll & ReDoS in JavaScript: Guide & Practical Examples",
+      "title": "Regular Expressions: Anchors, /g lastIndex Trap, matchAll",
       "primaryKeyword": "regular expressions: anchors, /g lastindex trap, matchall & redos javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1260,7 +1260,7 @@
     {
       "url": "/javascript/dates-intl-localization",
       "category": "concept-lesson",
-      "title": "Dates, UTC Pitfalls, Immutability & Formatting With Intl in JavaScript: Guide & Practical Examples",
+      "title": "Dates, UTC Pitfalls, Immutability & Formatting With Intl in",
       "primaryKeyword": "dates, utc pitfalls, immutability & formatting with intl javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1268,7 +1268,7 @@
     {
       "url": "/javascript/typed-arrays-buffers-intro",
       "category": "concept-lesson",
-      "title": "Binary Basics: ArrayBuffer, Uint8Array, subarray() & TextEncoder in JavaScript: Guide & Practical Examples",
+      "title": "Binary Basics: ArrayBuffer, Uint8Array, subarray()",
       "primaryKeyword": "binary basics: arraybuffer, uint8array, subarray() & textencoder javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1276,7 +1276,7 @@
     {
       "url": "/javascript/security-xss-prototype-pollution-eval",
       "category": "concept-lesson",
-      "title": "Security: XSS Sinks, Prototype Pollution, eval & CSP in JavaScript: Guide & Practical Examples",
+      "title": "Security: XSS Sinks, Prototype Pollution, eval & CSP in",
       "primaryKeyword": "security: xss sinks, prototype pollution, eval & csp javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1284,7 +1284,7 @@
     {
       "url": "/javascript/debugging-devtools-breakpoints-profiling",
       "category": "concept-lesson",
-      "title": "Debugging Workflows, Source Maps & Conditional Breakpoints in JavaScript: Guide & Practical Examples",
+      "title": "Debugging Workflows, Source Maps & Conditional Breakpoints",
       "primaryKeyword": "debugging workflows, source maps & conditional breakpoints javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1292,7 +1292,7 @@
     {
       "url": "/javascript/testing-unit-mocking-boundaries",
       "category": "concept-lesson",
-      "title": "Unit Testing, Clock/Network Injection & Test Isolation in JavaScript: Guide & Practical Examples",
+      "title": "Unit Testing, Clock/Network Injection & Test Isolation in",
       "primaryKeyword": "unit testing, clock/network injection & test isolation javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1300,7 +1300,7 @@
     {
       "url": "/javascript/performance-dom-paint-memory-leaks",
       "category": "concept-lesson",
-      "title": "Performance: Long Tasks, Layout Thrashing & Memory Retention in JavaScript: Guide & Practical Examples",
+      "title": "Performance: Long Tasks, Layout Thrashing & Memory",
       "primaryKeyword": "performance: long tasks, layout thrashing & memory retention javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1308,7 +1308,7 @@
     {
       "url": "/javascript/functional-patterns-and-immutability",
       "category": "concept-lesson",
-      "title": "Immutable Updates, Structural Sharing & ES2023 Copy Methods in JavaScript: Guide & Practical Examples",
+      "title": "Immutable Updates, Structural Sharing & ES2023 Copy Methods",
       "primaryKeyword": "immutable updates, structural sharing & es2023 copy methods javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1316,7 +1316,7 @@
     {
       "url": "/javascript/event-emitter-pub-sub-architecture",
       "category": "concept-lesson",
-      "title": "Pub/Sub Event Bus Architecture (on, off, once, emit) in JavaScript: Explained Simply",
+      "title": "Pub/Sub Event Bus Architecture (on, off, once, emit) in",
       "primaryKeyword": "pub/sub event bus architecture (on, off, once, emit) javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1324,7 +1324,7 @@
     {
       "url": "/javascript/strict-mode-and-sloppy-quirks",
       "category": "concept-lesson",
-      "title": "Strict Mode Semantics vs Legacy Sloppy-Mode Quirks in JavaScript: Guide & Practical Examples",
+      "title": "Strict Mode Semantics vs Legacy Sloppy-Mode Quirks in",
       "primaryKeyword": "strict mode semantics vs legacy sloppy-mode quirks javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1340,7 +1340,7 @@
     {
       "url": "/javascript/symbols-well-known-hooks",
       "category": "concept-lesson",
-      "title": "Well-Known Symbols (Symbol.toPrimitive, toStringTag, Registry) in JavaScript: Guide & Practical Examples",
+      "title": "Well-Known Symbols (Symbol.toPrimitive, toStringTag",
       "primaryKeyword": "well-known symbols (symbol.toprimitive, tostringtag, registry) javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1348,7 +1348,7 @@
     {
       "url": "/javascript/realms-engines-jit-hidden-classes",
       "category": "concept-lesson",
-      "title": "Realms, Engine Bytecode vs JIT & Consistent Object Shapes in JavaScript: Explained Simply",
+      "title": "Realms, Engine Bytecode vs JIT & Consistent Object Shapes",
       "primaryKeyword": "realms, engine bytecode vs jit & consistent object shapes javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1356,7 +1356,7 @@
     {
       "url": "/javascript/ecmascript-spec-and-tc39-stages",
       "category": "concept-lesson",
-      "title": "ECMAScript Spec Operations, TC39 Stages 0–4 & Spec Boundaries: Guide & Practical Examples",
+      "title": "ECMAScript Spec Operations, TC39 Stages 0–4 & Spec",
       "primaryKeyword": "ecmascript spec operations, tc39 stages 0–4 & spec boundaries javascript lesson",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1364,7 +1364,7 @@
     {
       "url": "/blog/var-vs-let-vs-const-javascript-hoisting-tdz",
       "category": "blog-article",
-      "title": "var vs let vs const in JavaScript: Scope, Hoisting & TDZ Explained",
+      "title": "var vs let vs const in JavaScript: Scope, Hoisting & TDZ",
       "primaryKeyword": "var vs let vs const javascript",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1372,7 +1372,7 @@
     {
       "url": "/blog/javascript-closures-explained-stale-state-examples",
       "category": "blog-article",
-      "title": "Why Stale Closures Break Timers and React State (With Fixes)",
+      "title": "Why Stale Closures Break Timers & React State (With Fixes)",
       "primaryKeyword": "javascript closures explained",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1380,7 +1380,7 @@
     {
       "url": "/blog/javascript-event-loop-microtasks-macrotasks-promises",
       "category": "blog-article",
-      "title": "How to Predict JavaScript Event Loop Output Order (Promises vs setTimeout)",
+      "title": "JavaScript Event Loop Order: Promises vs setTimeout Guide",
       "primaryKeyword": "javascript event loop explained",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1388,7 +1388,7 @@
     {
       "url": "/blog/shallow-copy-vs-deep-copy-javascript-structuredclone",
       "category": "blog-article",
-      "title": "Why Spread Mutates Nested Objects in JavaScript & How to Deep Copy Safely",
+      "title": "Shallow vs Deep Copy in JavaScript: Fix Nested Mutations",
       "primaryKeyword": "shallow copy vs deep copy javascript",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1396,7 +1396,7 @@
     {
       "url": "/blog/javascript-promises-vs-async-await-error-handling",
       "category": "blog-article",
-      "title": "JavaScript Promises vs async/await: Error Handling & Promise.all Guide",
+      "title": "JavaScript Promises vs async/await: Error Handling Guide",
       "primaryKeyword": "promises vs async await javascript",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1404,7 +1404,7 @@
     {
       "url": "/blog/how-to-implement-debounce-and-throttle-javascript",
       "category": "blog-article",
-      "title": "Debounce vs Throttle in JavaScript: Implementation & Examples",
+      "title": "Debounce vs Throttle in JavaScript: Code & Examples",
       "primaryKeyword": "debounce vs throttle javascript",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1412,7 +1412,7 @@
     {
       "url": "/blog/javascript-this-keyword-call-apply-bind-explained",
       "category": "blog-article",
-      "title": "JavaScript this Keyword Explained: 4 Rules, Arrow Functions & bind",
+      "title": "JavaScript this Keyword: 4 Rules, Arrows & bind Explained",
       "primaryKeyword": "javascript this keyword explained",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1420,7 +1420,7 @@
     {
       "url": "/blog/javascript-array-map-filter-reduce-explained",
       "category": "blog-article",
-      "title": "JavaScript map, filter, and reduce Explained with Real Examples",
+      "title": "JavaScript map, filter, and reduce With Real Examples",
       "primaryKeyword": "javascript map filter reduce explained",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1428,7 +1428,7 @@
     {
       "url": "/blog/what-is-javascript-beginners-guide",
       "category": "blog-article",
-      "title": "What Is JavaScript? Beginner Guide to How It Works & Where It Runs",
+      "title": "What Is JavaScript? Beginner Guide to How It Works",
       "primaryKeyword": "what is javascript",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1436,7 +1436,7 @@
     {
       "url": "/blog/javascript-roadmap-for-beginners",
       "category": "blog-article",
-      "title": "JavaScript Roadmap for Beginners: Step-by-Step Learning Order",
+      "title": "JavaScript Roadmap for Beginners: Step-by-Step Guide",
       "primaryKeyword": "javascript roadmap",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1444,7 +1444,7 @@
     {
       "url": "/blog/javascript-interview-questions-and-output-challenges",
       "category": "blog-article",
-      "title": "JavaScript Interview Questions & Output Challenges With Explanations",
+      "title": "JavaScript Interview Questions & Output Challenges",
       "primaryKeyword": "javascript interview questions",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1452,7 +1452,7 @@
     {
       "url": "/blog/how-javascript-executes-code-internally",
       "category": "blog-article",
-      "title": "How JavaScript Executes Code Internally: Call Stack & Execution Context",
+      "title": "How JavaScript Executes Code: Call Stack & Context Guide",
       "primaryKeyword": "how javascript works internally",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1460,7 +1460,7 @@
     {
       "url": "/blog/javascript-event-loop-output-questions-and-answers",
       "category": "blog-article",
-      "title": "JavaScript Event Loop Output Questions With Step-by-Step Traces",
+      "title": "JavaScript Event Loop Output Questions & Traces",
       "primaryKeyword": "javascript event loop output questions",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1468,7 +1468,7 @@
     {
       "url": "/blog/javascript-hoisting-tricky-output-questions",
       "category": "blog-article",
-      "title": "JavaScript Hoisting Output Questions: var, let, const & Functions",
+      "title": "JavaScript Hoisting Output Questions: var, let & const",
       "primaryKeyword": "javascript hoisting output questions",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1476,7 +1476,7 @@
     {
       "url": "/blog/javascript-equality-double-vs-triple-equals-coercion",
       "category": "blog-article",
-      "title": "== vs === in JavaScript: Type Coercion Rules & Surprising Examples",
+      "title": "== vs === in JavaScript: Type Coercion Rules & Examples",
       "primaryKeyword": "== vs === javascript",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1484,7 +1484,7 @@
     {
       "url": "/blog/javascript-prototype-chain-and-inheritance-explained",
       "category": "blog-article",
-      "title": "JavaScript Prototype Chain Explained: __proto__ vs prototype & class",
+      "title": "JavaScript Prototype Chain: __proto__, prototype & class",
       "primaryKeyword": "javascript prototype chain explained",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1492,7 +1492,7 @@
     {
       "url": "/blog/javascript-async-race-conditions-abortcontroller-fix",
       "category": "blog-article",
-      "title": "Fix Async Race Conditions in JavaScript Fetch With AbortController",
+      "title": "Fix Async Race Conditions in JS Fetch With AbortController",
       "primaryKeyword": "javascript async race condition fix",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1500,7 +1500,7 @@
     {
       "url": "/blog/javascript-closure-visualizer-and-examples",
       "category": "blog-article",
-      "title": "Visualize JavaScript Closures: Step-by-Step Scope & Heap Guide",
+      "title": "Visualize JavaScript Closures: Scope & Heap Step-by-Step",
       "primaryKeyword": "javascript closure visualizer",
       "searchIntent": "informational",
       "status": "optimized"
@@ -1508,7 +1508,7 @@
     {
       "url": "/projects/rw-closure-state-store",
       "category": "project-build",
-      "title": "Closure-Backed Reactive State Store: JavaScript Implementation & Tests",
+      "title": "Closure-Backed Reactive State Store: JavaScript Build",
       "primaryKeyword": "implement closure-backed reactive state store in javascript",
       "searchIntent": "transactional",
       "status": "optimized"
@@ -1516,7 +1516,7 @@
     {
       "url": "/projects/rw-deep-clone-utility",
       "category": "project-build",
-      "title": "Cycle-Safe Deep Clone Utility (with Documented Boundaries): JavaScript Implementation & Tests",
+      "title": "Cycle-Safe Deep Clone Utility (with Documented Boundaries)",
       "primaryKeyword": "implement cycle-safe deep clone utility (with documented boundaries) in javascript",
       "searchIntent": "transactional",
       "status": "optimized"
@@ -1524,7 +1524,7 @@
     {
       "url": "/projects/rw-custom-event-emitter",
       "category": "project-build",
-      "title": "Production Pub/Sub Event Emitter: JavaScript Implementation & Tests",
+      "title": "Production Pub/Sub Event Emitter: JavaScript Build & Tests",
       "primaryKeyword": "implement production pub/sub event emitter in javascript",
       "searchIntent": "transactional",
       "status": "optimized"
@@ -1532,7 +1532,7 @@
     {
       "url": "/projects/rw-memoize-utility",
       "category": "project-build",
-      "title": "Bounded LRU Memoization Utility: JavaScript Implementation & Tests",
+      "title": "Bounded LRU Memoization Utility: JavaScript Build & Tests",
       "primaryKeyword": "implement bounded lru memoization utility in javascript",
       "searchIntent": "transactional",
       "status": "optimized"
@@ -1540,7 +1540,7 @@
     {
       "url": "/projects/rw-data-transform-pipeline",
       "category": "project-build",
-      "title": "Configurable Record Transformation Pipeline: JavaScript Implementation & Tests",
+      "title": "Configurable Record Transformation Pipeline: JavaScript",
       "primaryKeyword": "implement configurable record transformation pipeline in javascript",
       "searchIntent": "transactional",
       "status": "optimized"
@@ -1548,7 +1548,7 @@
     {
       "url": "/projects/rw-function-composition-kit",
       "category": "project-build",
-      "title": "Reusable Function Composition & Currying Toolkit: JavaScript Implementation & Tests",
+      "title": "Reusable Function Composition & Currying Toolkit",
       "primaryKeyword": "implement reusable function composition & currying toolkit in javascript",
       "searchIntent": "transactional",
       "status": "optimized"
@@ -1556,7 +1556,7 @@
     {
       "url": "/projects/rw-custom-array-library",
       "category": "project-build",
-      "title": "Zero-Builtin Functional Array Utility Library: JavaScript Implementation & Tests",
+      "title": "Zero-Builtin Functional Array Utility Library: JavaScript",
       "primaryKeyword": "implement zero-builtin functional array utility library in javascript",
       "searchIntent": "transactional",
       "status": "optimized"
@@ -1564,7 +1564,7 @@
     {
       "url": "/projects/rw-my-bind-event-emitter",
       "category": "project-build",
-      "title": "Prototype-Safe Event Emitter & Method Binder: JavaScript Implementation & Tests",
+      "title": "Prototype-Safe Event Emitter & Method Binder: JavaScript",
       "primaryKeyword": "implement prototype-safe event emitter & method binder in javascript",
       "searchIntent": "transactional",
       "status": "optimized"
@@ -1572,7 +1572,7 @@
     {
       "url": "/projects/rw-promise-retry-timeout-client",
       "category": "project-build",
-      "title": "Resilient Async Task Runner with Timeout & Backoff: JavaScript Implementation & Tests",
+      "title": "Resilient Async Task Runner with Timeout & Backoff",
       "primaryKeyword": "implement resilient async task runner with timeout & backoff in javascript",
       "searchIntent": "transactional",
       "status": "optimized"
@@ -1580,7 +1580,7 @@
     {
       "url": "/projects/rw-bounded-concurrency-pool",
       "category": "project-build",
-      "title": "Bounded Concurrency Worker Pool (Order-Preserving): JavaScript Implementation & Tests",
+      "title": "Bounded Concurrency Worker Pool (Order-Preserving)",
       "primaryKeyword": "implement bounded concurrency worker pool (order-preserving) in javascript",
       "searchIntent": "transactional",
       "status": "optimized"
@@ -1588,7 +1588,7 @@
     {
       "url": "/projects/rw-dedup-latest-search-client",
       "category": "project-build",
-      "title": "Deduplicated & Stale-Proof Search Client: JavaScript Implementation & Tests",
+      "title": "Deduplicated & Stale-Proof Search Client: JavaScript Build",
       "primaryKeyword": "implement deduplicated & stale-proof search client in javascript",
       "searchIntent": "transactional",
       "status": "optimized"

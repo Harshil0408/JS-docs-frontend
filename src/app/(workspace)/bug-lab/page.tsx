@@ -7,9 +7,9 @@ import { buildPublicMetadata } from '@/lib/seo/metadata';
 import { buildBreadcrumbSchema, buildFaqSchema } from '@/lib/seo/schema';
 
 export const metadata: Metadata = buildPublicMetadata({
-  title: 'JavaScript Live Bug Lab: Debug Stale Closures & Async Widgets',
+  title: 'JavaScript Live Bug Lab: Debug Real Widgets',
   description:
-    'Reproduce real JavaScript frontend bugs inside live sandboxed widgets—stale closures, debounce floods, shared mutations, and async race conditions—then verify your fix.',
+    'Reproduce real JavaScript frontend bugs in live sandboxed widgets—stale closures, debounce floods, shared mutations, and async races—then verify your fix.',
   pathname: '/bug-lab',
 });
 

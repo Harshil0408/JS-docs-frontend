@@ -13,9 +13,9 @@ import {
 } from '@/lib/seo/schema';
 
 export const metadata: Metadata = buildPublicMetadata({
-  title: 'JavaScript Engineering Blog — Deep Guides, Internals & Interview Prep',
+  title: 'JavaScript Engineering Blog & Guides',
   description:
-    'Practical JavaScript deep dives covering fundamentals, roadmaps, hoisting, TDZ, closures, the Event Loop, Promises vs async/await, shallow vs deep copy, debounce, and interview questions.',
+    'Practical JavaScript deep dives covering fundamentals, roadmaps, hoisting, TDZ, closures, the Event Loop, Promises, deep copy, debounce, and interview prep.',
   pathname: '/blog',
 });
 

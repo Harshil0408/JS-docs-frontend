@@ -12,7 +12,7 @@ import { feedService } from '@/server/services/feed.service';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = buildPublicMetadata({
-  title: 'JavaScript Quick-Fire Practice & 60-Second Blitz Quiz',
+  title: 'JavaScript Quick-Fire Quiz & 60s Blitz',
   description:
     'Sharpen JavaScript output prediction and bug-spotting reflexes with 732 bite-sized practice cards, keyboard shortcuts, and timed 60-second Blitz rounds.',
   pathname: '/feed',
