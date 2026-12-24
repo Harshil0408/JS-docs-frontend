@@ -9,6 +9,7 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     optimizePackageImports: ['lucide-react', 'radix-ui'],
+    inlineCss: true,
   },
   async headers() {
     return [

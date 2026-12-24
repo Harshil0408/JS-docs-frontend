@@ -145,12 +145,18 @@ export function FooterAccountLinksClient() {
     return (
       <>
         <li>
-          <Link href="/dashboard" className="hover:text-foreground hover:underline">
+          <Link
+            href="/dashboard"
+            className="inline-flex min-h-7 items-center py-0.5 hover:text-foreground hover:underline"
+          >
             Your Dashboard
           </Link>
         </li>
         <li>
-          <Link href="/settings" className="hover:text-foreground hover:underline">
+          <Link
+            href="/settings"
+            className="inline-flex min-h-7 items-center py-0.5 hover:text-foreground hover:underline"
+          >
             Workspace Settings
           </Link>
         </li>
@@ -161,12 +167,18 @@ export function FooterAccountLinksClient() {
   return (
     <>
       <li>
-        <Link href="/register" className="hover:text-foreground hover:underline">
+        <Link
+          href="/register"
+          className="inline-flex min-h-7 items-center py-0.5 hover:text-foreground hover:underline"
+        >
           Create Account
         </Link>
       </li>
       <li>
-        <Link href="/login" className="hover:text-foreground hover:underline">
+        <Link
+          href="/login"
+          className="inline-flex min-h-7 items-center py-0.5 hover:text-foreground hover:underline"
+        >
           Sign In
         </Link>
       </li>
