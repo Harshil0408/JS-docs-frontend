@@ -113,6 +113,106 @@ const CURATED_TOPIC_SEO: Record<
       'stack overflow javascript',
     ],
   },
+  'what-is-javascript': {
+    title: 'What Is JavaScript? How It Works in Browsers & Node.js',
+    extraKeywords: ['what is javascript', 'how javascript works', 'javascript beginner guide'],
+  },
+  'let-and-const': {
+    title: 'JavaScript let and const: Block Scope, Reassignment & Examples',
+    extraKeywords: ['let vs const javascript', 'block scope javascript', 'const object mutation'],
+  },
+  'var-legacy-quirks': {
+    title: 'JavaScript var Explained: Function Scope, Hoisting & Loop Bugs',
+    extraKeywords: ['javascript var explained', 'why avoid var javascript', 'var function scope'],
+  },
+  'undefined-vs-null': {
+    title: 'undefined vs null in JavaScript: Key Differences & Examples',
+    extraKeywords: ['undefined vs null javascript', 'typeof null object bug'],
+  },
+  'comparison-and-equality': {
+    title: '== vs === in JavaScript: Strict Equality & Type Coercion',
+    extraKeywords: ['== vs === javascript', 'strict equality javascript', 'type coercion'],
+  },
+  'nullish-coalescing-and-assignment': {
+    title: 'JavaScript Nullish Coalescing (??) vs Logical OR (||) Explained',
+    extraKeywords: ['nullish coalescing javascript', '?? vs || javascript'],
+  },
+  'for-loop': {
+    title: 'JavaScript for Loop Explained: Syntax, Flow & Examples',
+    extraKeywords: ['javascript for loop', 'for loop examples javascript'],
+  },
+  'for-of-and-for-in': {
+    title: 'for...of vs for...in in JavaScript: Differences & When to Use Each',
+    extraKeywords: ['for of vs for in javascript', 'loop over object javascript'],
+  },
+  'destructuring-shorthand-computed': {
+    title: 'JavaScript Object Destructuring Explained with Examples',
+    extraKeywords: ['javascript object destructuring', 'nested destructuring javascript'],
+  },
+  'slice-splice-concat-flat': {
+    title: 'JavaScript Array slice() vs splice(): Differences & Examples',
+    extraKeywords: ['slice vs splice javascript', 'array flat concat javascript'],
+  },
+  'foreach-vs-map': {
+    title: 'JavaScript forEach vs map: Differences, Return Values & Examples',
+    extraKeywords: ['foreach vs map javascript', 'when to use map vs foreach'],
+  },
+  'filter-and-reduce': {
+    title: 'JavaScript Array filter() and reduce() Explained with Examples',
+    extraKeywords: ['javascript array filter', 'javascript array reduce examples'],
+  },
+  'map-vs-object': {
+    title: 'JavaScript Map vs Object: Key Differences & When to Use Each',
+    extraKeywords: ['javascript map vs object', 'es6 map javascript'],
+  },
+  'set-vs-array': {
+    title: 'JavaScript Set vs Array: Unique Values & Lookup Performance',
+    extraKeywords: ['javascript set vs array', 'remove duplicates array set javascript'],
+  },
+  'weakmap-and-weakset': {
+    title: 'JavaScript WeakMap & WeakSet Explained: GC & Memory Use Cases',
+    extraKeywords: ['weakmap javascript', 'weakmap vs map javascript'],
+  },
+  'es-modules-import-export': {
+    title: 'JavaScript ES Modules: Named vs Default import/export Guide',
+    extraKeywords: ['javascript es modules', 'import export javascript', 'dynamic import'],
+  },
+  'built-in-errors-try-catch': {
+    title: 'JavaScript try...catch & Error Handling Explained with Examples',
+    extraKeywords: ['javascript try catch', 'javascript error handling'],
+  },
+  'async-await-and-traps': {
+    title: 'JavaScript async/await Explained: Error Handling & Common Traps',
+    extraKeywords: ['async await javascript', 'async await error handling'],
+  },
+  'debounce-and-throttle': {
+    title: 'JavaScript Debounce and Throttle: Implementation & Examples',
+    extraKeywords: ['debounce javascript', 'throttle javascript', 'debounce vs throttle'],
+  },
+  'events-bubbling-capturing': {
+    title: 'JavaScript Event Bubbling & Capturing Explained with Examples',
+    extraKeywords: ['event bubbling javascript', 'event capturing', 'stopPropagation'],
+  },
+  'event-delegation-and-defaults': {
+    title: 'JavaScript Event Delegation Explained: Dynamic Lists & preventDefault',
+    extraKeywords: ['event delegation javascript', 'preventDefault javascript'],
+  },
+  'fetch-requests-responses-status': {
+    title: 'JavaScript fetch() API Explained: GET, POST, JSON & Errors',
+    extraKeywords: ['javascript fetch api', 'fetch post json javascript'],
+  },
+  'web-storage-and-cookies-limits': {
+    title: 'localStorage vs sessionStorage vs Cookies in JavaScript',
+    extraKeywords: ['localstorage vs sessionstorage vs cookies', 'web storage api javascript'],
+  },
+  'generators-yield-for-await': {
+    title: 'JavaScript Generators & yield Explained with Practical Examples',
+    extraKeywords: ['javascript generators', 'yield keyword javascript'],
+  },
+  'property-attributes-and-proxies': {
+    title: 'JavaScript Proxy, Reflect & Property Descriptors Explained',
+    extraKeywords: ['javascript proxy reflect', 'object.defineProperty javascript'],
+  },
 };
 
 export function buildLessonSeoTitle(topic: TopicDefinition): string {

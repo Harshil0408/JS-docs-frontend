@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, ArrowRight, BookOpen, Clock } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, ChevronDown, Clock } from 'lucide-react';
 import { WorkspaceMetaSync } from '@/components/layout/WorkspaceMetaSync';
 import { JsonLd } from '@/components/shared/JsonLd';
 import { Badge } from '@/components/ui/badge';
@@ -22,6 +22,7 @@ import {
 import {
   buildBreadcrumbSchema,
   buildCollectionPageSchema,
+  buildFaqSchema,
 } from '@/lib/seo/schema';
 
 interface StagePageProps {
@@ -74,6 +75,24 @@ export default async function StageHubPage({ params }: StagePageProps) {
   const capstone = getStageCapstone(stage.number);
 
   const cleanSubtitle = stripMarkdownPlainText(stage.subtitle);
+  const totalStageLessons = stage.modules.reduce(
+    (sum, mod) => sum + mod.topics.length,
+    0
+  );
+  const stageFaqs = [
+    {
+      question: `What does ${stage.title} cover in JavaScript?`,
+      answer: `${cleanSubtitle} This stage includes ${totalStageLessons} lessons organized into ${stage.modules.length} concept groups: ${stage.modules.map((m) => m.title).join(', ')}.`,
+    },
+    {
+      question: `How should I practice ${stage.title} concepts?`,
+      answer: `Read each lesson in order, edit and run the inline Web Worker examples, complete the randomized 5-question recall quiz, and finish with the Stage ${stage.number} capstone challenge.`,
+    },
+    {
+      question: `Do I need an account to study ${stage.title}?`,
+      answer: `No. Every lesson, code runner, and visualizer in ${stage.title} is free and open without signing up.`,
+    },
+  ];
   const relatedBlogPosts = getBlogPostsForLessonSlugs(
     stage.modules.flatMap((mod) => mod.topics.map((t) => t.slug))
   );
@@ -92,6 +111,7 @@ export default async function StageHubPage({ params }: StagePageProps) {
         pathname: getGroupHref(group.id),
       })),
     }),
+    buildFaqSchema(stageFaqs),
   ];
 
   return (
@@ -237,6 +257,35 @@ export default async function StageHubPage({ params }: StagePageProps) {
             </div>
           </section>
         ) : null}
+
+        <section
+          id="faq"
+          aria-labelledby="stage-faq-heading"
+          className="space-y-3 border-t border-border pt-6"
+        >
+          <h2
+            id="stage-faq-heading"
+            className="text-base font-semibold tracking-tight text-foreground"
+          >
+            Frequently Asked Questions about {stage.title}
+          </h2>
+          <div className="space-y-2">
+            {stageFaqs.map((faq) => (
+              <details
+                key={faq.question}
+                className="group rounded-md border border-border bg-surface p-3.5"
+              >
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-xs font-semibold text-foreground select-none sm:text-sm">
+                  <span>{faq.question}</span>
+                  <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-150 group-open:rotate-180 motion-reduce:transition-none" />
+                </summary>
+                <p className="mt-2 border-t border-border/60 pt-2 text-xs leading-relaxed text-muted-foreground sm:text-[13px]">
+                  {faq.answer}
+                </p>
+              </details>
+            ))}
+          </div>
+        </section>
 
         <nav
           aria-label="Stage navigation"

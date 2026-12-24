@@ -226,14 +226,18 @@ export default async function BlogArticlePage({ params }: BlogArticlePageProps) 
 
                 {section.codeExample ? (
                   <div className="overflow-hidden rounded-lg border border-border bg-surface">
-                    <div className="flex items-center justify-between border-b border-border bg-surface-subtle/50 px-4 py-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-surface-subtle/50 px-4 py-2">
                       <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium text-foreground">
                         <Terminal className="h-3.5 w-3.5 text-accent" />
                         {section.codeExample.title}
                       </span>
-                      <span className="font-mono text-[10px] text-muted-foreground">
-                        JavaScript
-                      </span>
+                      <Link
+                        href={`/playground?code=${encodeURIComponent(section.codeExample.code)}&title=${encodeURIComponent(section.codeExample.title)}`}
+                        className="inline-flex items-center gap-1 font-mono text-[11px] font-medium text-accent hover:underline"
+                      >
+                        <span>Run &amp; Edit Live</span>
+                        <ArrowRight className="h-3 w-3" />
+                      </Link>
                     </div>
                     <pre className="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-foreground">
                       <code>{section.codeExample.code}</code>

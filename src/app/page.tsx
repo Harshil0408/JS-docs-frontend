@@ -21,6 +21,7 @@ import { JsonLd } from '@/components/shared/JsonLd';
 import { Badge } from '@/components/ui/badge';
 import { ALL_CHALLENGES } from '@/config/challenges';
 import { ALL_CONTENT_BUNDLES } from '@/content';
+import { getAllBlogPosts } from '@/content/blog/posts';
 import { DailyPuzzleCardClient } from '@/features/engagement/components/DailyPuzzleCardClient';
 import { DAILY_JS_PUZZLES } from '@/features/engagement/data/daily-puzzles';
 import { LIVE_BUG_SCENARIOS } from '@/features/engagement/data/live-bugs';
@@ -229,6 +230,7 @@ export default function LandingPage() {
     (sum, mod) => sum + mod.topics.filter((t) => Boolean(t.labKind)).length,
     0
   );
+  const featuredGuides = getAllBlogPosts().slice(0, 6);
 
   const pillars = [
     {
@@ -714,6 +716,49 @@ export default function LandingPage() {
                     {track.focus}
                   </p>
                 </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Featured Deep-Dive Guides (Direct Internal Equity to High-Intent Blog Guides) */}
+          <div className="space-y-4 pt-4">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div className="space-y-1">
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-accent">
+                  Deep-Dive Guides
+                </p>
+                <h3 className="text-lg font-semibold tracking-tight text-foreground">
+                  Popular JavaScript explanations and output challenges
+                </h3>
+              </div>
+              <Link
+                href="/blog"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent hover:underline"
+              >
+                <span>Read all {getAllBlogPosts().length} guides</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {featuredGuides.map((post) => (
+                <Link
+                  key={post.slug}
+                  href={`/blog/${post.slug}`}
+                  className="flex flex-col justify-between gap-2.5 rounded-lg border border-border bg-surface p-4 transition-colors hover:border-accent/50"
+                >
+                  <div className="space-y-1.5">
+                    <span className="font-mono text-[10px] text-accent">
+                      {post.category} · {post.readingMinutes} min read
+                    </span>
+                    <p className="text-xs font-semibold leading-snug text-foreground">
+                      {post.title}
+                    </p>
+                  </div>
+                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
+                    <span>Read guide</span>
+                    <ArrowRight className="h-3 w-3 text-accent" />
+                  </span>
+                </Link>
               ))}
             </div>
           </div>

@@ -990,6 +990,448 @@ console.log(square(4));`,
       },
     ],
   },
+  {
+    slug: 'javascript-event-loop-output-questions-and-answers',
+    title: 'JavaScript Event Loop Output Questions & Answers (Promise vs setTimeout Traces)',
+    seoTitle: 'JavaScript Event Loop Output Questions With Step-by-Step Traces',
+    metaDescription:
+      'Practice tricky JavaScript Event Loop output questions mixing synchronous logs, Promise.then, async/await, queueMicrotask, and setTimeout with exact traces.',
+    directAnswer:
+      'To solve any JavaScript Event Loop output question reliably, trace three buckets in order: run all synchronous code on the Call Stack first, drain every queued microtask (Promise.then, await continuations, queueMicrotask), and only then execute the next macrotask (setTimeout).',
+    category: 'Async JavaScript',
+    publishedAt: '2026-12-24',
+    updatedAt: '2026-12-24',
+    readingMinutes: 7,
+    keywords: [
+      'javascript event loop output questions',
+      'promise vs settimeout output questions',
+      'async await output prediction javascript',
+      'javascript microtask queue interview questions',
+    ],
+    relatedLessonSlugs: [
+      'event-loop-queues',
+      'async-await-and-traps',
+      'callbacks-promises-async-await',
+    ],
+    sections: [
+      {
+        id: 'promise-constructor-sync',
+        heading: 'Question 1: Code Inside new Promise() Runs Synchronously',
+        paragraphs: [
+          'One of the most common interview traps is assuming the Promise executor function runs asynchronously. In reality, the executor runs immediately on the Call Stack—only the .then() callback is queued as a microtask.',
+        ],
+        codeExample: {
+          title: 'Tracing synchronous Promise executor vs .then() microtask',
+          code: `console.log('A');
+
+const p = new Promise((resolve) => {
+  console.log('B');
+  resolve('C');
+});
+
+p.then((val) => console.log(val));
+console.log('D');`,
+          output: `A\nB\nD\nC`,
+          explanation:
+            'A, B, and D execute synchronously on the Call Stack. C runs immediately afterward from the Microtask Queue.',
+        },
+      },
+      {
+        id: 'nested-microtasks',
+        heading: 'Question 2: Nested Microtasks Drain Before Any setTimeout Runs',
+        paragraphs: [
+          'If a microtask schedules another microtask, the Event Loop runs that newly queued microtask in the same turn before moving on to setTimeout.',
+        ],
+        codeExample: {
+          title: 'Nested Promise.then vs setTimeout(0)',
+          code: `setTimeout(() => console.log('timeout'), 0);
+
+Promise.resolve().then(() => {
+  console.log('micro 1');
+  Promise.resolve().then(() => console.log('micro 2'));
+});
+
+console.log('sync');`,
+          output: `sync\nmicro 1\nmicro 2\ntimeout`,
+          explanation:
+            'micro 2 is added to the Microtask Queue while micro 1 runs, so it executes before the Task Queue pops timeout.',
+        },
+      },
+    ],
+    faqs: [
+      {
+        question: 'Does code before the first await inside an async function run synchronously?',
+        answer:
+          'Yes. Everything inside an async function up to the first await expression executes synchronously when the function is called. Only the lines after await resume in a microtask.',
+      },
+      {
+        question: 'Which runs first: queueMicrotask() or Promise.resolve().then()?',
+        answer:
+          'Both use the same FIFO Microtask Queue, so whichever was scheduled first runs first.',
+      },
+    ],
+  },
+  {
+    slug: 'javascript-hoisting-tricky-output-questions',
+    title: 'JavaScript Hoisting & TDZ Output Questions: var, let, Function Declarations & Expressions',
+    seoTitle: 'JavaScript Hoisting Output Questions: var, let, const & Functions',
+    metaDescription:
+      'Solve tricky JavaScript hoisting output questions covering shadowed variables, function declarations vs expressions, and Temporal Dead Zone ReferenceErrors.',
+    directAnswer:
+      'Function declarations hoist with their full body, var hoists initialized to undefined, and let/const hoist uninitialized in the Temporal Dead Zone. Function expressions assigned to var hoist only the variable name as undefined, causing a TypeError if called early.',
+    category: 'Runtime Internals',
+    publishedAt: '2026-12-24',
+    updatedAt: '2026-12-24',
+    readingMinutes: 6,
+    keywords: [
+      'javascript hoisting output questions',
+      'function declaration vs expression hoisting',
+      'temporal dead zone output examples',
+      'javascript shadowing hoisting bug',
+    ],
+    relatedLessonSlugs: [
+      'hoisting-tdz',
+      'var-legacy-quirks',
+      'let-and-const',
+    ],
+    sections: [
+      {
+        id: 'shadowing-tdz-trap',
+        heading: 'Trap 1: Local let Shadows an Outer Variable and Triggers TDZ',
+        paragraphs: [
+          'Even if a global variable with the same name already exists, declaring a local let later in the function puts that name in the Temporal Dead Zone from line 1 of the function.',
+        ],
+        codeExample: {
+          title: 'Local let shadows outer variable before its own declaration',
+          code: `let x = 'outer';
+
+function test() {
+  try {
+    console.log(x);
+  } catch (err) {
+    console.log(err.name);
+  }
+  let x = 'inner';
+  console.log(x);
+}
+
+test();`,
+          output: `ReferenceError\ninner`,
+          explanation:
+            'Because test() declares let x locally, JavaScript registers x in test() scope at entry and refuses to fall back to the outer x.',
+        },
+      },
+      {
+        id: 'fn-decl-vs-expr',
+        heading: 'Trap 2: Calling a var Function Expression Before Assignment',
+        paragraphs: [
+          'A function declaration can be invoked above its definition, but var greet = function() {} initializes greet to undefined until the assignment line executes.',
+        ],
+        codeExample: {
+          title: 'Declaration succeeds; var expression throws TypeError',
+          code: `console.log(sayHi());
+
+function sayHi() {
+  return 'declaration works';
+}
+
+try {
+  sayBye();
+} catch (err) {
+  console.log(err.name);
+}
+var sayBye = function () {
+  return 'expression';
+};`,
+          output: `declaration works\nTypeError`,
+          explanation:
+            'sayBye is undefined during Creation Phase, so calling undefined() throws TypeError: sayBye is not a function.',
+        },
+      },
+    ],
+    faqs: [
+      {
+        question: 'Are JavaScript classes hoisted?',
+        answer:
+          'Class declarations are registered during Creation Phase like let and const, but remain in the Temporal Dead Zone until evaluated—instantiating a class before its declaration throws ReferenceError.',
+      },
+      {
+        question: 'If both a var and a function share the same name, which wins during hoisting?',
+        answer:
+          'During Creation Phase, function declarations take precedence over var declarations. During Execution Phase, a var assignment statement later overwrites the binding.',
+      },
+    ],
+  },
+  {
+    slug: 'javascript-equality-double-vs-triple-equals-coercion',
+    title: '== vs === in JavaScript: Type Coercion Rules, Truthy/Falsy & Edge Cases',
+    seoTitle: '== vs === in JavaScript: Type Coercion Rules & Surprising Examples',
+    metaDescription:
+      'Understand the exact difference between == (loose equality) and === (strict equality) in JavaScript, including null == undefined, NaN, and Object.is.',
+    directAnswer:
+      'Strict equality (===) compares both value and type with zero implicit conversion. Loose equality (==) triggers JavaScript Abstract Equality coercion rules—converting strings, booleans, and objects to primitives—which causes surprising bugs like [] == false evaluating to true.',
+    category: 'Fundamentals',
+    publishedAt: '2026-12-24',
+    updatedAt: '2026-12-24',
+    readingMinutes: 6,
+    keywords: [
+      '== vs === javascript',
+      'double equals vs triple equals javascript',
+      'javascript type coercion rules',
+      'null == undefined javascript',
+    ],
+    relatedLessonSlugs: [
+      'comparison-and-equality',
+      'type-conversion-truthy-falsy',
+      'undefined-vs-null',
+    ],
+    sections: [
+      {
+        id: 'coercion-table',
+        heading: 'Surprising == vs === Results Side by Side',
+        paragraphs: [
+          'Always default to === so types are explicit. The single widely accepted use of == is checking value == null to match both null and undefined in one expression.',
+        ],
+        comparisonTable: {
+          headers: ['Expression', '== (Loose)', '=== (Strict)', 'Why'],
+          rows: [
+            ['0 == "0"', 'true', 'false', 'Loose equality coerces "0" to number 0'],
+            ['false == ""', 'true', 'false', 'Both coerce to number 0 under =='],
+            ['null == undefined', 'true', 'false', 'Special ECMAScript rule: null and undefined loosely equal only each other'],
+            ['NaN === NaN', 'false', 'false', 'NaN is never equal to itself; use Number.isNaN() or Object.is()'],
+          ],
+        },
+      },
+      {
+        id: 'object-is',
+        heading: 'When Even === Is Not Enough: NaN and -0 with Object.is()',
+        paragraphs: [
+          'Strict equality says NaN === NaN is false and +0 === -0 is true. Object.is() handles both edge cases accurately and is what React uses internally for state bailouts.',
+        ],
+        codeExample: {
+          title: 'Comparing === vs Object.is on NaN and -0',
+          code: `console.log(NaN === NaN, Object.is(NaN, NaN));
+console.log(+0 === -0, Object.is(+0, -0));`,
+          output: `false true\ntrue false`,
+          explanation:
+            'Object.is treats NaN as equal to NaN and distinguishes -0 from +0.',
+        },
+      },
+    ],
+    faqs: [
+      {
+        question: 'Is there any valid reason to use == in modern JavaScript?',
+        answer:
+          'Only one common case: value == null concisely checks for both null and undefined without matching 0, false, or empty strings. For all other comparisons, prefer ===.',
+      },
+      {
+        question: 'Why does [] == ![] evaluate to true in JavaScript?',
+        answer:
+          '![] turns the truthy array into false, then [] == false coerces both sides to numbers ("" -> 0 and false -> 0), resulting in 0 == 0 (true).',
+      },
+    ],
+  },
+  {
+    slug: 'javascript-prototype-chain-and-inheritance-explained',
+    title: 'JavaScript Prototype Chain Explained: __proto__, prototype, Object.create, and class',
+    seoTitle: 'JavaScript Prototype Chain Explained: __proto__ vs prototype & class',
+    metaDescription:
+      'Learn how JavaScript property lookup walks the prototype chain, the difference between __proto__ and Function.prototype, and how ES6 class syntax works underneath.',
+    directAnswer:
+      'Every JavaScript object has an internal [[Prototype]] link to another object. When you access a property not found directly on the object, the engine walks up the prototype chain until it finds the property or reaches null. ES6 class syntax is cleaner syntax over this exact same prototype delegation.',
+    category: 'Runtime Internals',
+    publishedAt: '2026-12-24',
+    updatedAt: '2026-12-24',
+    readingMinutes: 7,
+    keywords: [
+      'javascript prototype chain explained',
+      '__proto__ vs prototype javascript',
+      'prototypal inheritance javascript',
+      'object.create javascript example',
+    ],
+    relatedLessonSlugs: [
+      'object-creation-prototypes',
+      'composition-vs-inheritance',
+      'getters-setters-this',
+    ],
+    sections: [
+      {
+        id: 'lookup-chain',
+        heading: 'How Property Lookup Walks the Prototype Chain',
+        paragraphs: [
+          'Instead of copying methods onto every instance, JavaScript links instances to a shared prototype object. That saves memory and lets all instances share methods through delegation.',
+        ],
+        codeExample: {
+          title: 'Prototype delegation with Object.create',
+          code: `const animal = {
+  describe() {
+    return \`Species: \${this.species}\`;
+  },
+};
+
+const dog = Object.create(animal);
+dog.species = 'Canine';
+
+console.log(dog.describe());
+console.log(Object.getPrototypeOf(dog) === animal);`,
+          output: `Species: Canine\ntrue`,
+          explanation:
+            'dog does not have its own describe property, so JavaScript delegates the lookup up to animal while binding this to dog.',
+        },
+      },
+      {
+        id: 'proto-vs-prototype',
+        heading: 'The Difference Between [[Prototype]] (__proto__) and Function.prototype',
+        paragraphs: [
+          'Function.prototype is a regular object property on constructor functions that becomes the [[Prototype]] of instances created with new. Object.getPrototypeOf(obj) (or legacy __proto__) reads an existing instance internal prototype link.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'Does ES6 class replace prototypes in JavaScript?',
+        answer:
+          'No. Methods declared inside a class body are placed directly on ClassName.prototype, and extends wires up the prototype chain underneath.',
+      },
+      {
+        question: 'What sits at the very end of every standard JavaScript prototype chain?',
+        answer:
+          'Object.prototype sits at the top of standard chains, and its own [[Prototype]] is null—signaling the engine to stop searching and return undefined.',
+      },
+    ],
+  },
+  {
+    slug: 'javascript-async-race-conditions-abortcontroller-fix',
+    title: 'How to Fix Async Race Conditions in JavaScript Search Inputs Using AbortController',
+    seoTitle: 'Fix Async Race Conditions in JavaScript Fetch With AbortController',
+    metaDescription:
+      'Learn why out-of-order fetch responses overwrite newer UI results in JavaScript search boxes and how AbortController cancels stale requests cleanly.',
+    directAnswer:
+      'An async race condition happens when an earlier, slower network request resolves after a newer, faster request and overwrites fresh UI state with stale results. Passing an AbortController signal to fetch() lets you cancel superseded requests before starting the next one.',
+    category: 'Async JavaScript',
+    publishedAt: '2026-12-24',
+    updatedAt: '2026-12-24',
+    readingMinutes: 6,
+    keywords: [
+      'javascript async race condition fix',
+      'abortcontroller fetch example',
+      'cancel stale fetch request javascript',
+      'search input race condition javascript',
+    ],
+    relatedLessonSlugs: [
+      'fetch-requests-responses-status',
+      'async-await-and-traps',
+      'debounce-and-throttle',
+    ],
+    sections: [
+      {
+        id: 'why-race-happens',
+        heading: 'Why Out-of-Order Network Responses Corrupt UI State',
+        paragraphs: [
+          'Network latency is unpredictable. If a user types "re" (takes 600ms) and quickly types "react" (takes 120ms), the "react" results render first—and 480ms later, the stale "re" response arrives and overwrites the screen.',
+        ],
+        codeExample: {
+          title: 'Cancelling stale fetch requests with AbortController',
+          code: `function createLatestSearch(fetcher) {
+  let controller = null;
+
+  return async function search(query) {
+    if (controller) controller.abort();
+    controller = new AbortController();
+    const { signal } = controller;
+
+    try {
+      return await fetcher(query, { signal });
+    } catch (err) {
+      if (err.name === 'AbortError') return null;
+      throw err;
+    }
+  };
+}
+
+console.log(typeof createLatestSearch);`,
+          output: `function`,
+          explanation:
+            'Each new search() call aborts the previous AbortController signal, preventing stale responses from resolving into state.',
+        },
+      },
+    ],
+    faqs: [
+      {
+        question: 'Does debounce alone prevent async race conditions?',
+        answer:
+          'No. Debounce reduces how many requests are sent, but if two debounced requests overlap in flight, the slower one can still finish last. Combine debounce with AbortController or request sequence IDs.',
+      },
+      {
+        question: 'Should AbortError be shown as a user-facing error?',
+        answer:
+          'No. Aborting a superseded request is expected behavior—check err.name === "AbortError" and ignore it silently.',
+      },
+    ],
+  },
+  {
+    slug: 'javascript-closure-visualizer-and-examples',
+    title: 'How to Visualize JavaScript Closures: Call Stack, Lexical Scope & Retained Heap Memory',
+    seoTitle: 'Visualize JavaScript Closures: Step-by-Step Scope & Heap Guide',
+    metaDescription:
+      'See exactly what happens in the Call Stack and Heap when a JavaScript closure is created, why variables survive after return, and how to inspect them interactively.',
+    directAnswer:
+      'Visualizing a closure requires watching two places at once: the Call Stack (where the outer function frame pops off when it returns) and the Heap (where the outer Lexical Environment stays alive because the returned inner function still holds a [[Environment]] pointer to it).',
+    category: 'Runtime Internals',
+    publishedAt: '2026-12-24',
+    updatedAt: '2026-12-24',
+    readingMinutes: 6,
+    keywords: [
+      'javascript closure visualizer',
+      'visualize javascript closures',
+      'closure heap memory javascript',
+      'lexical environment diagram javascript',
+    ],
+    relatedLessonSlugs: [
+      'closures-lexical-env',
+      'execution-context-call-stack',
+    ],
+    relatedProjectIds: ['rw-closure-state-store'],
+    sections: [
+      {
+        id: 'stack-pops-heap-stays',
+        heading: 'Why Variables Survive After the Stack Frame Pops',
+        paragraphs: [
+          'Beginners often think all local variables disappear the moment a function returns. In JavaScript, only variables with zero remaining references are eligible for Garbage Collection—anything referenced by a returned closure stays reachable on the Heap.',
+        ],
+        codeExample: {
+          title: 'Two independent closure environments from one factory',
+          code: `function makeBankAccount(initial) {
+  let balance = initial;
+  return (amount) => {
+    balance += amount;
+    return balance;
+  };
+}
+
+const alice = makeBankAccount(100);
+const bob = makeBankAccount(500);
+
+console.log(alice(50), bob(-100));`,
+          output: `150 400`,
+          explanation:
+            'Calling makeBankAccount twice allocates two completely separate Heap environments, so alice and bob never overwrite each other.',
+        },
+      },
+    ],
+    faqs: [
+      {
+        question: 'Do two calls to the same outer function share one closure variable?',
+        answer:
+          'No. Every invocation of the outer function creates a brand-new Lexical Environment on the Heap. Only inner functions created during the same outer invocation share that environment.',
+      },
+      {
+        question: 'Where can I step through JavaScript closures interactively?',
+        answer:
+          'Open the Closures & Lexical Environment interactive lab on Mastery Lab to step line-by-line through Call Stack pushes, pops, and retained Heap variables.',
+      },
+    ],
+  },
 ];
 
 export function getAllBlogPosts(): BlogPost[] {
