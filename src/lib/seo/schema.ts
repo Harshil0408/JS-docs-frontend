@@ -173,3 +173,20 @@ export function buildFaqSchema(
     })),
   };
 }
+
+export function buildSiteNavigationSchema(
+  items: Array<{ name: string; pathname: string; description?: string }>
+) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: `${SITE_NAME} Primary Navigation`,
+    itemListElement: items.map((item, idx) => ({
+      '@type': 'SiteNavigationElement',
+      position: idx + 1,
+      name: item.name,
+      url: canonicalUrl(item.pathname),
+      ...(item.description ? { description: item.description } : {}),
+    })),
+  };
+}

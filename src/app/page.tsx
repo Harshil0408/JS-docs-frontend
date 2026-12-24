@@ -35,6 +35,7 @@ import {
 import {
   buildFaqSchema,
   buildOrganizationSchema,
+  buildSiteNavigationSchema,
   buildWebSiteSchema,
 } from '@/lib/seo/schema';
 import { getPublicSidebarNav } from '@/server/services/curriculum.service';
@@ -278,6 +279,38 @@ export default function LandingPage() {
     buildWebSiteSchema(
       'Learn JavaScript from first principles through 124 interactive lessons, 30 runtime visualizers, 42 coding challenges, 11 real-world builds, and 929 practice questions.'
     ),
+    buildSiteNavigationSchema([
+      {
+        name: 'JavaScript Docs',
+        pathname: '/javascript',
+        description: 'Complete 9-stage, 124-lesson interactive JavaScript curriculum.',
+      },
+      {
+        name: 'Engineering Blog',
+        pathname: '/blog',
+        description: '18 deep-dive JavaScript guides, output challenges, and interview explanations.',
+      },
+      {
+        name: 'Real-World Builds',
+        pathname: '/projects',
+        description: '11 JavaScript utility projects tested in isolated browser Web Workers.',
+      },
+      {
+        name: 'Quick-Fire Feed & 60s Blitz',
+        pathname: '/feed',
+        description: '732 rapid-fire JavaScript quiz cards and timed 60-second Blitz rounds.',
+      },
+      {
+        name: 'Live Bug Lab',
+        pathname: '/bug-lab',
+        description: 'Debug 6 broken frontend widgets live in sandboxed iframes.',
+      },
+      {
+        name: 'Daily JS Puzzle',
+        pathname: '/daily',
+        description: 'One daily 60-second JavaScript output prediction brainteaser.',
+      },
+    ]),
     buildFaqSchema([...FAQ_ITEMS]),
   ];
 
