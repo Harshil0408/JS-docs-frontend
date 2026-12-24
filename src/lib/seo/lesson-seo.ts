@@ -87,7 +87,7 @@ const CURATED_TOPIC_SEO: Record<
     ],
   },
   'getters-setters-this': {
-    title: 'JavaScript `this` Keyword, Getters & Setters Explained',
+    title: 'JavaScript this Keyword, Getters & Setters Explained',
     extraKeywords: [
       'javascript this keyword explained',
       'this binding rules javascript',
@@ -217,10 +217,11 @@ const CURATED_TOPIC_SEO: Record<
 
 export function buildLessonSeoTitle(topic: TopicDefinition): string {
   const override = CURATED_TOPIC_SEO[topic.slug]?.title;
-  if (override) return override;
+  if (override) return stripMarkdown(override);
 
-  const hasJs = /javascript|js\b|ecmascript/i.test(topic.title);
-  const base = hasJs ? topic.title : `${topic.title} in JavaScript`;
+  const cleanTitle = stripMarkdown(topic.title);
+  const hasJs = /javascript|js\b|ecmascript/i.test(cleanTitle);
+  const base = hasJs ? cleanTitle : `${cleanTitle} in JavaScript`;
 
   if (topic.labKind) {
     return `${base}: Examples & Visualizer`;
@@ -228,7 +229,7 @@ export function buildLessonSeoTitle(topic: TopicDefinition): string {
 
   const isConceptual =
     /^what is|^how |programming|algorithm|pseudocode|engine|runtime|history|architecture|pattern/i.test(
-      topic.title
+      cleanTitle
     );
   if (isConceptual) {
     return `${base}: Explained Simply`;

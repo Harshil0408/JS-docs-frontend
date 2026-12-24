@@ -564,8 +564,8 @@ logSearch('js');`,
   },
   {
     slug: 'javascript-this-keyword-call-apply-bind-explained',
-    title: 'The JavaScript `this` Keyword Explained: 4 Binding Rules, Arrow Functions, call, apply, and bind',
-    seoTitle: 'JavaScript `this` Keyword Explained: 4 Rules, Arrow Functions & bind',
+    title: 'The JavaScript this Keyword Explained: 4 Binding Rules, Arrow Functions, call, apply, and bind',
+    seoTitle: 'JavaScript this Keyword Explained: 4 Rules, Arrow Functions & bind',
     metaDescription:
       'Master how JavaScript determines `this` at call time: implicit binding, explicit call/apply/bind, new binding, and lexical `this` in arrow functions.',
     directAnswer:

@@ -46,14 +46,15 @@ export interface BuildPublicMetadataInput {
  * Ensures consistent canonical URLs, Open Graph, Twitter cards, and robots directives.
  */
 export function buildPublicMetadata(input: BuildPublicMetadataInput): Metadata {
+  const cleanTitle = stripMarkdownPlainText(input.title);
   const cleanDescription = truncateSeoText(input.description, 160);
   const fullUrl = canonicalUrl(input.pathname);
   const ogTitle = input.absoluteTitle
-    ? input.title
-    : `${input.title} | ${SITE_NAME}`;
+    ? cleanTitle
+    : `${cleanTitle} | ${SITE_NAME}`;
 
   return {
-    title: input.absoluteTitle ? { absolute: input.title } : input.title,
+    title: input.absoluteTitle ? { absolute: cleanTitle } : cleanTitle,
     description: cleanDescription,
     ...(input.keywords && input.keywords.length > 0
       ? { keywords: input.keywords }

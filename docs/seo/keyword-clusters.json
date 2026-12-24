@@ -1,0 +1,1015 @@
+{
+  "generatedAt": "2026-12-24",
+  "clusterCount": 12,
+  "clusters": {
+    "homepage": [
+      {
+        "url": "/",
+        "primaryKeyword": "interactive javascript learning platform free",
+        "intent": "commercial-investigation"
+      }
+    ],
+    "learning-hub": [
+      {
+        "url": "/javascript",
+        "primaryKeyword": "javascript tutorial and roadmap interactive",
+        "intent": "informational"
+      }
+    ],
+    "blog-hub": [
+      {
+        "url": "/blog",
+        "primaryKeyword": "javascript engineering blog and deep guides",
+        "intent": "informational"
+      }
+    ],
+    "projects-hub": [
+      {
+        "url": "/projects",
+        "primaryKeyword": "real world javascript projects with automated tests",
+        "intent": "commercial-investigation"
+      }
+    ],
+    "practice-tool": [
+      {
+        "url": "/daily",
+        "primaryKeyword": "daily javascript output puzzle online",
+        "intent": "transactional"
+      },
+      {
+        "url": "/feed",
+        "primaryKeyword": "javascript quick fire quiz and 60 second blitz",
+        "intent": "transactional"
+      },
+      {
+        "url": "/bug-lab",
+        "primaryKeyword": "interactive javascript debugging lab online",
+        "intent": "transactional"
+      }
+    ],
+    "marketing": [
+      {
+        "url": "/features",
+        "primaryKeyword": "mastery lab interactive javascript workspace features",
+        "intent": "commercial-investigation"
+      },
+      {
+        "url": "/about",
+        "primaryKeyword": "about mastery lab javascript education philosophy",
+        "intent": "navigational"
+      },
+      {
+        "url": "/contact",
+        "primaryKeyword": "contact mastery lab support and grievance",
+        "intent": "navigational"
+      }
+    ],
+    "legal": [
+      {
+        "url": "/privacy-policy",
+        "primaryKeyword": "mastery lab privacy policy zero trackers",
+        "intent": "navigational"
+      },
+      {
+        "url": "/terms",
+        "primaryKeyword": "mastery lab terms of service",
+        "intent": "navigational"
+      },
+      {
+        "url": "/cookie-policy",
+        "primaryKeyword": "mastery lab cookie policy essential cookies",
+        "intent": "navigational"
+      },
+      {
+        "url": "/privacy-rights",
+        "primaryKeyword": "mastery lab data export and account deletion",
+        "intent": "navigational"
+      }
+    ],
+    "stage-hub": [
+      {
+        "url": "/javascript/stages/stage-1",
+        "primaryKeyword": "stage 1: programming & javascript foundations javascript stage guide",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/stages/stage-2",
+        "primaryKeyword": "stage 2: variables, core data types & conversions javascript stage guide",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/stages/stage-3",
+        "primaryKeyword": "stage 3: operators & control flow javascript stage guide",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/stages/stage-4",
+        "primaryKeyword": "stage 4: objects, arrays, functions & collections javascript stage guide",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/stages/stage-5",
+        "primaryKeyword": "stage 5: memory, execution internals & closures javascript stage guide",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/stages/stage-6",
+        "primaryKeyword": "stage 6: oop, prototypes, modules, iterators & errors javascript stage guide",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/stages/stage-7",
+        "primaryKeyword": "stage 7: asynchronous javascript & event loop internals javascript stage guide",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/stages/stage-8",
+        "primaryKeyword": "stage 8: browser dom, events, storage, network & platform built-ins javascript stage guide",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/stages/stage-9",
+        "primaryKeyword": "stage 9: production js engineering & ecmascript spec internals javascript stage guide",
+        "intent": "informational"
+      }
+    ],
+    "group-hub": [
+      {
+        "url": "/javascript/groups/js-foundations-intro",
+        "primaryKeyword": "how programming & computers work javascript learning guide",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/groups/js-runtime-setup",
+        "primaryKeyword": "introduction to javascript & runtimes javascript learning guide",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/groups/js-syntax",
+        "primaryKeyword": "javascript syntax & program structure javascript learning guide",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/groups/js-variables",
+        "primaryKeyword": "variables & bindings javascript learning guide",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/groups/js-data-types",
+        "primaryKeyword": "core data types, strings, numbers & conversions javascript learning guide",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/groups/js-ops",
+        "primaryKeyword": "operators & expressions javascript learning guide",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/groups/js-flow",
+        "primaryKeyword": "control flow & iteration javascript learning guide",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/groups/js-objects",
+        "primaryKeyword": "objects & record utilities javascript learning guide",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/groups/js-arrays",
+        "primaryKeyword": "arrays & declarative pipelines javascript learning guide",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/groups/js-functions",
+        "primaryKeyword": "functions, parameters & pure architecture javascript learning guide",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/groups/js-collections",
+        "primaryKeyword": "map, set & weak collections javascript learning guide",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/groups/js-memory-references",
+        "primaryKeyword": "memory, references, cloning & garbage collection javascript learning guide",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/groups/js-execution-internals",
+        "primaryKeyword": "execution context, call stack, hoisting & scope javascript learning guide",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/groups/js-closures-functional",
+        "primaryKeyword": "closures, iifes, currying & composition javascript learning guide",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/groups/js-oop",
+        "primaryKeyword": "prototypes, this, classes & descriptors javascript learning guide",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/groups/js-modules-iterators-errors",
+        "primaryKeyword": "modules, iterators, generators & error handling javascript learning guide",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/groups/js-async",
+        "primaryKeyword": "event loop, promises, async/await & resilience javascript learning guide",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/groups/js-dom",
+        "primaryKeyword": "browser dom, events, storage, timers & workers javascript learning guide",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/groups/js-network",
+        "primaryKeyword": "network, cors, urls, regexp, dates/intl & binary buffers javascript learning guide",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/groups/js-engineering",
+        "primaryKeyword": "js security, debugging, testing, performance & architecture javascript learning guide",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/groups/js-internals",
+        "primaryKeyword": "ecmascript internals, proxies, symbols, engines & spec evolution javascript learning guide",
+        "intent": "informational"
+      }
+    ],
+    "concept-lesson": [
+      {
+        "url": "/javascript/what-is-programming",
+        "primaryKeyword": "what is programming, algorithms & logic? javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/languages-and-execution",
+        "primaryKeyword": "source code, machine code & compiled vs. interpreted javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/pseudocode-flowcharts-ipo",
+        "primaryKeyword": "input, processing, output, pseudocode & flowcharts javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/core-building-blocks",
+        "primaryKeyword": "building blocks: data, instructions, expressions & control javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/what-is-javascript",
+        "primaryKeyword": "what is javascript? history & capabilities javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/js-vs-ecmascript",
+        "primaryKeyword": "javascript vs. ecmascript vs. java javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/engines-and-runtimes",
+        "primaryKeyword": "js engines & runtimes: browser vs. node.js javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/tools-and-first-file",
+        "primaryKeyword": "code editor setup, running js in browser console & node.js javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/html-script-async-defer",
+        "primaryKeyword": "loading javascript in html: <script>, async & defer javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/devtools-terminal-npm",
+        "primaryKeyword": "browser devtools, console & intro to terminal / npm javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/statements-vs-expressions",
+        "primaryKeyword": "syntax rules: statements vs. expressions javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/identifiers-keywords-comments",
+        "primaryKeyword": "identifiers, reserved keywords, case & comments javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/semicolons-and-asi",
+        "primaryKeyword": "semicolons, whitespace & automatic semicolon insertion (asi) javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/strict-mode",
+        "primaryKeyword": "strict mode (\"use strict\") & silent error guards javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/syntax-runtime-logic-errors",
+        "primaryKeyword": "syntax, runtime & logical errors: first debugging habits javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/declaration-initialization-assignment",
+        "primaryKeyword": "variables: declaration, initialization & reassignment javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/naming-conventions",
+        "primaryKeyword": "naming rules, camelcase & clear variable names javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/let-and-const",
+        "primaryKeyword": "modern declarations: let vs. const javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/var-legacy-quirks",
+        "primaryKeyword": "legacy var: function scope & why modern js avoids it javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/var-let-const",
+        "primaryKeyword": "var, let, and const semantics javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/dynamic-typing-and-typeof",
+        "primaryKeyword": "what is a data type? dynamic typing & typeof quirks javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/string-basics-immutability",
+        "primaryKeyword": "strings: quotes, escaping, indexing, length & immutability javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/template-literals",
+        "primaryKeyword": "template literals, interpolation & multi-line strings javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/string-search-and-slice",
+        "primaryKeyword": "searching & extracting strings (includes, indexof, slice) javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/string-transform-split",
+        "primaryKeyword": "formatting strings (trim, case conversion, replace, split) javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/number-and-precision",
+        "primaryKeyword": "numbers: integers, floats & ieee-754 floating-point precision javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/nan-infinity-and-parsing",
+        "primaryKeyword": "nan, infinity, parsing (number(), parseint) & type guards javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/math-rounding-random",
+        "primaryKeyword": "the math object, rounding methods & random numbers javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/bigint",
+        "primaryKeyword": "bigint: arbitrary-precision integers, rules & limitations javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/boolean-fundamentals",
+        "primaryKeyword": "booleans: true, false & logical expressions javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/undefined-vs-null",
+        "primaryKeyword": "undefined vs. null: missing values vs. intentional absence javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/symbols-fundamentals",
+        "primaryKeyword": "symbol: guaranteed unique keys & well-known symbols javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/type-conversion-truthy-falsy",
+        "primaryKeyword": "explicit conversion, implicit coercion & truthy/falsy rules javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/arithmetic-and-assignment",
+        "primaryKeyword": "arithmetic (+ - * / % ), compound assignment & ++ javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/precedence-associativity",
+        "primaryKeyword": "operator precedence & associativity without guesswork javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/comparison-and-equality",
+        "primaryKeyword": "comparison, strict (===) vs loose (==) & relational pitfalls javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/logical-and-short-circuit",
+        "primaryKeyword": "logical operators (&&, ||, !) & short-circuit evaluation javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/nullish-coalescing-and-assignment",
+        "primaryKeyword": "nullish coalescing (??) & logical assignment (??=, ||=, &&=) javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/ternary-typeof-in-instanceof",
+        "primaryKeyword": "conditional ternary (?:), typeof, in & instanceof javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/if-else-conditionals",
+        "primaryKeyword": "if, else if & else: ordered decision branches javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/switch-statements",
+        "primaryKeyword": "switch, strict matching & intentional vs buggy fallthrough javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/guard-clauses-early-return",
+        "primaryKeyword": "guard clauses & early return for flat readable functions javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/for-loop",
+        "primaryKeyword": "the for loop: init, condition, step & off-by-one indexes javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/while-do-while",
+        "primaryKeyword": "while vs do...while: condition-driven & guaranteed-first iteration javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/for-of-and-for-in",
+        "primaryKeyword": "for...of (iterable values) vs for...in (enumerable object keys) javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/break-continue-infinite-loops",
+        "primaryKeyword": "loop control (break, continue), labeled exits & preventing infinite loops javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/literals-and-properties",
+        "primaryKeyword": "object literals, dot vs bracket keys & property manipulation javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/nested-methods-optional-chaining",
+        "primaryKeyword": "nested objects, methods & optional chaining (?.) javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/destructuring-shorthand-computed",
+        "primaryKeyword": "object destructuring, shorthand & computed property names javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/utilities-keys-values-entries",
+        "primaryKeyword": "object.keys/values/entries, fromentries, hasown & freeze javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/basics-indexing-mutability",
+        "primaryKeyword": "arrays: indexing, .at(-1), tail vs front & writability of .length javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/destructuring-spread-like",
+        "primaryKeyword": "array destructuring, spread, sparse holes & array.from / isarray javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/slice-splice-concat-flat",
+        "primaryKeyword": "pure slice/concat/flat/flatmap vs mutating splice & fill javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/searching-and-testing",
+        "primaryKeyword": "searching & predicates (includes, find, findlast, some, every) javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/foreach-vs-map",
+        "primaryKeyword": "foreach (side effects) vs map (declarative 1-to-1 transforms) javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/filter-and-reduce",
+        "primaryKeyword": "subsetting (filter) & folding (reduce / reduceright) safely javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/sorting-and-es2023-immutable",
+        "primaryKeyword": "sorting (.sort traps) & es2023 copy-on-write (tosorted, toreversed, with) javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/declaration-params-return",
+        "primaryKeyword": "functions: declarations, parameters, return vs console.log & local scope javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/default-and-rest-params",
+        "primaryKeyword": "default parameters (=) & rest parameters (...args) javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/function-forms",
+        "primaryKeyword": "declarations, expressions & arrow functions javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/callbacks-hof",
+        "primaryKeyword": "callbacks & higher-order functions javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/pure-functions-side-effects",
+        "primaryKeyword": "pure functions & side effects javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/recursion-fundamentals",
+        "primaryKeyword": "recursion: base case, recursive step & tree traversal javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/map-vs-object",
+        "primaryKeyword": "map: non-string keys, prototype safety & choosing map vs {} javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/set-vs-array",
+        "primaryKeyword": "set: unique collections, o(1) .has() & deduplicating arrays javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/weakmap-and-weakset",
+        "primaryKeyword": "weakmap & weakset: leak-free object metadata & gc cleanup javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/primitive-vs-reference",
+        "primaryKeyword": "primitive vs. reference types javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/object-references-mutation",
+        "primaryKeyword": "object references, aliasing & mutation javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/pass-by-value",
+        "primaryKeyword": "pass-by-value & function arguments javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/shallow-copy",
+        "primaryKeyword": "shallow copy: spread & object.assign() javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/deep-copy-structured-clone",
+        "primaryKeyword": "deep copy & structuredclone() javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/garbage-collection",
+        "primaryKeyword": "garbage collection & reachability javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/execution-contexts",
+        "primaryKeyword": "global & function execution contexts javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/creation-execution-phases",
+        "primaryKeyword": "memory creation vs. execution phase javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/call-stack",
+        "primaryKeyword": "call stack & frame lifecycle javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/hoisting-tdz",
+        "primaryKeyword": "hoisting & temporal dead zone (tdz) javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/lexical-scope-chain",
+        "primaryKeyword": "lexical scope & scope chain javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/closures-lexical-env",
+        "primaryKeyword": "closures & captured lexical environments javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/iife-modules",
+        "primaryKeyword": "iifes & module scope patterns javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/currying-partial-application",
+        "primaryKeyword": "currying & partial application javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/function-composition",
+        "primaryKeyword": "function composition pipelines javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/object-creation-prototypes",
+        "primaryKeyword": "object creation, prototypes & inheritance javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/constructors-classes-static",
+        "primaryKeyword": "constructors, classes, inheritance & static methods javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/getters-setters-and-descriptors",
+        "primaryKeyword": "getters, setters & property descriptors (defineproperty) javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/getters-setters-this",
+        "primaryKeyword": "getters, setters & how this works javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/call-apply-bind",
+        "primaryKeyword": "controlling this with call(), apply() & bind() javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/composition-vs-inheritance",
+        "primaryKeyword": "composition vs inheritance & shallow architecture trade-offs javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/es-modules-import-export",
+        "primaryKeyword": "es modules: named vs default exports, live bindings & dynamic import() javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/commonjs-vs-esm-circular",
+        "primaryKeyword": "commonjs vs es modules & circular dependency resolution javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/iterable-and-iterator-protocol",
+        "primaryKeyword": "iterable & iterator protocols (symbol.iterator & lazy cursors) javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/generators-yield-for-await",
+        "primaryKeyword": "generators (function*, yield, yield*) & for await...of javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/built-in-errors-try-catch",
+        "primaryKeyword": "built-in errors & resilient try / catch / finally boundaries javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/custom-errors-cause-propagation",
+        "primaryKeyword": "custom error classes, { cause } chaining & propagation design javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/sync-vs-async-callbacks-hell",
+        "primaryKeyword": "sync vs host async callbacks, error-first convention & promise evolution javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/callbacks-promises-async-await",
+        "primaryKeyword": "timers, callbacks, promises & async/await javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/event-loop-queues",
+        "primaryKeyword": "event loop, call stack, microtasks & task queues javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/async-await-and-traps",
+        "primaryKeyword": "async / await deep dive: waterfalls, foreach & return await in try/catch javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/promise-combinators",
+        "primaryKeyword": "promise.all, race, allsettled & any javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/abort-timeouts-concurrency-retries",
+        "primaryKeyword": "abortcontroller, timeouts, concurrency & retries javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/race-conditions-dedup-sequential-parallel",
+        "primaryKeyword": "race conditions, deduplication & async ordering javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/debounce-and-throttle",
+        "primaryKeyword": "debouncing & throttling high-frequency events with closures javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/document-dom-tree-traversal",
+        "primaryKeyword": "dom tree, queryselector & live vs static node collections javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/dom-creation-mutation-xss-safety",
+        "primaryKeyword": "creating dom nodes, textcontent vs innerhtml & xss safety javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/events-bubbling-capturing",
+        "primaryKeyword": "dom events: capturing, target, bubbling & target vs currenttarget javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/event-delegation-and-defaults",
+        "primaryKeyword": "event delegation, closest(), preventdefault & stoppropagation javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/web-storage-and-cookies-limits",
+        "primaryKeyword": "localstorage, sessionstorage, cookies & security limits javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/timers-raf-and-web-workers",
+        "primaryKeyword": "timer drift, requestanimationframe, observers & web workers javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/fetch-requests-responses-status",
+        "primaryKeyword": "fetch(), http status handling & single-use response streams javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/cors-json-serialization-pitfalls",
+        "primaryKeyword": "same-origin policy, cors headers & json serialization pitfalls javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/urls-searchparams-formdata",
+        "primaryKeyword": "url, urlsearchparams & formdata multipart uploads javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/regex-fundamentals-and-pitfalls",
+        "primaryKeyword": "regular expressions: anchors, /g lastindex trap, matchall & redos javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/dates-intl-localization",
+        "primaryKeyword": "dates, utc pitfalls, immutability & formatting with intl javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/typed-arrays-buffers-intro",
+        "primaryKeyword": "binary basics: arraybuffer, uint8array, subarray() & textencoder javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/security-xss-prototype-pollution-eval",
+        "primaryKeyword": "security: xss sinks, prototype pollution, eval & csp javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/debugging-devtools-breakpoints-profiling",
+        "primaryKeyword": "debugging workflows, source maps & conditional breakpoints javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/testing-unit-mocking-boundaries",
+        "primaryKeyword": "unit testing, clock/network injection & test isolation javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/performance-dom-paint-memory-leaks",
+        "primaryKeyword": "performance: long tasks, layout thrashing & memory retention javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/functional-patterns-and-immutability",
+        "primaryKeyword": "immutable updates, structural sharing & es2023 copy methods javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/event-emitter-pub-sub-architecture",
+        "primaryKeyword": "pub/sub event bus architecture (on, off, once, emit) javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/strict-mode-and-sloppy-quirks",
+        "primaryKeyword": "strict mode semantics vs legacy sloppy-mode quirks javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/property-attributes-and-proxies",
+        "primaryKeyword": "proxy, reflect, internal slots & proxy invariants javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/symbols-well-known-hooks",
+        "primaryKeyword": "well-known symbols (symbol.toprimitive, tostringtag, registry) javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/realms-engines-jit-hidden-classes",
+        "primaryKeyword": "realms, engine bytecode vs jit & consistent object shapes javascript lesson",
+        "intent": "informational"
+      },
+      {
+        "url": "/javascript/ecmascript-spec-and-tc39-stages",
+        "primaryKeyword": "ecmascript spec operations, tc39 stages 0–4 & spec boundaries javascript lesson",
+        "intent": "informational"
+      }
+    ],
+    "blog-article": [
+      {
+        "url": "/blog/var-vs-let-vs-const-javascript-hoisting-tdz",
+        "primaryKeyword": "var vs let vs const javascript",
+        "intent": "informational"
+      },
+      {
+        "url": "/blog/javascript-closures-explained-stale-state-examples",
+        "primaryKeyword": "javascript closures explained",
+        "intent": "informational"
+      },
+      {
+        "url": "/blog/javascript-event-loop-microtasks-macrotasks-promises",
+        "primaryKeyword": "javascript event loop explained",
+        "intent": "informational"
+      },
+      {
+        "url": "/blog/shallow-copy-vs-deep-copy-javascript-structuredclone",
+        "primaryKeyword": "shallow copy vs deep copy javascript",
+        "intent": "informational"
+      },
+      {
+        "url": "/blog/javascript-promises-vs-async-await-error-handling",
+        "primaryKeyword": "promises vs async await javascript",
+        "intent": "informational"
+      },
+      {
+        "url": "/blog/how-to-implement-debounce-and-throttle-javascript",
+        "primaryKeyword": "debounce vs throttle javascript",
+        "intent": "informational"
+      },
+      {
+        "url": "/blog/javascript-this-keyword-call-apply-bind-explained",
+        "primaryKeyword": "javascript this keyword explained",
+        "intent": "informational"
+      },
+      {
+        "url": "/blog/javascript-array-map-filter-reduce-explained",
+        "primaryKeyword": "javascript map filter reduce explained",
+        "intent": "informational"
+      },
+      {
+        "url": "/blog/what-is-javascript-beginners-guide",
+        "primaryKeyword": "what is javascript",
+        "intent": "informational"
+      },
+      {
+        "url": "/blog/javascript-roadmap-for-beginners",
+        "primaryKeyword": "javascript roadmap",
+        "intent": "informational"
+      },
+      {
+        "url": "/blog/javascript-interview-questions-and-output-challenges",
+        "primaryKeyword": "javascript interview questions",
+        "intent": "informational"
+      },
+      {
+        "url": "/blog/how-javascript-executes-code-internally",
+        "primaryKeyword": "how javascript works internally",
+        "intent": "informational"
+      },
+      {
+        "url": "/blog/javascript-event-loop-output-questions-and-answers",
+        "primaryKeyword": "javascript event loop output questions",
+        "intent": "informational"
+      },
+      {
+        "url": "/blog/javascript-hoisting-tricky-output-questions",
+        "primaryKeyword": "javascript hoisting output questions",
+        "intent": "informational"
+      },
+      {
+        "url": "/blog/javascript-equality-double-vs-triple-equals-coercion",
+        "primaryKeyword": "== vs === javascript",
+        "intent": "informational"
+      },
+      {
+        "url": "/blog/javascript-prototype-chain-and-inheritance-explained",
+        "primaryKeyword": "javascript prototype chain explained",
+        "intent": "informational"
+      },
+      {
+        "url": "/blog/javascript-async-race-conditions-abortcontroller-fix",
+        "primaryKeyword": "javascript async race condition fix",
+        "intent": "informational"
+      },
+      {
+        "url": "/blog/javascript-closure-visualizer-and-examples",
+        "primaryKeyword": "javascript closure visualizer",
+        "intent": "informational"
+      }
+    ],
+    "project-build": [
+      {
+        "url": "/projects/rw-closure-state-store",
+        "primaryKeyword": "implement closure-backed reactive state store in javascript",
+        "intent": "transactional"
+      },
+      {
+        "url": "/projects/rw-deep-clone-utility",
+        "primaryKeyword": "implement cycle-safe deep clone utility (with documented boundaries) in javascript",
+        "intent": "transactional"
+      },
+      {
+        "url": "/projects/rw-custom-event-emitter",
+        "primaryKeyword": "implement production pub/sub event emitter in javascript",
+        "intent": "transactional"
+      },
+      {
+        "url": "/projects/rw-memoize-utility",
+        "primaryKeyword": "implement bounded lru memoization utility in javascript",
+        "intent": "transactional"
+      },
+      {
+        "url": "/projects/rw-data-transform-pipeline",
+        "primaryKeyword": "implement configurable record transformation pipeline in javascript",
+        "intent": "transactional"
+      },
+      {
+        "url": "/projects/rw-function-composition-kit",
+        "primaryKeyword": "implement reusable function composition & currying toolkit in javascript",
+        "intent": "transactional"
+      },
+      {
+        "url": "/projects/rw-custom-array-library",
+        "primaryKeyword": "implement zero-builtin functional array utility library in javascript",
+        "intent": "transactional"
+      },
+      {
+        "url": "/projects/rw-my-bind-event-emitter",
+        "primaryKeyword": "implement prototype-safe event emitter & method binder in javascript",
+        "intent": "transactional"
+      },
+      {
+        "url": "/projects/rw-promise-retry-timeout-client",
+        "primaryKeyword": "implement resilient async task runner with timeout & backoff in javascript",
+        "intent": "transactional"
+      },
+      {
+        "url": "/projects/rw-bounded-concurrency-pool",
+        "primaryKeyword": "implement bounded concurrency worker pool (order-preserving) in javascript",
+        "intent": "transactional"
+      },
+      {
+        "url": "/projects/rw-dedup-latest-search-client",
+        "primaryKeyword": "implement deduplicated & stale-proof search client in javascript",
+        "intent": "transactional"
+      }
+    ]
+  }
+}
