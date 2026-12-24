@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, ArrowRight, BookOpen, Clock } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, ChevronDown, Clock } from 'lucide-react';
 import { WorkspaceMetaSync } from '@/components/layout/WorkspaceMetaSync';
 import { JsonLd } from '@/components/shared/JsonLd';
 import { Badge } from '@/components/ui/badge';
@@ -20,6 +20,7 @@ import {
 import {
   buildBreadcrumbSchema,
   buildCollectionPageSchema,
+  buildFaqSchema,
 } from '@/lib/seo/schema';
 
 interface GroupPageProps {
@@ -69,6 +70,23 @@ export default async function GroupHubPage({ params }: GroupPageProps) {
     idx >= 0 && idx < allGroups.length - 1 ? allGroups[idx + 1] : null;
 
   const href = getGroupHref(group.id);
+  const cleanGroupDesc = stripMarkdownPlainText(
+    group.groupSummary ?? group.description
+  );
+  const groupFaqs = [
+    {
+      question: `What does ${group.title} cover in JavaScript?`,
+      answer: `${cleanGroupDesc} This concept group includes ${group.topics.length} dedicated lessons: ${group.topics.map((t) => stripMarkdownPlainText(t.title)).join(', ')}.`,
+    },
+    {
+      question: `In what order should I study ${group.title}?`,
+      answer: `Follow the lessons from top to bottom—starting with ${stripMarkdownPlainText(group.topics[0]?.title ?? group.title)}—because each lesson builds directly on the previous mental model and examples.`,
+    },
+    {
+      question: `How can I practice ${group.title} concepts interactively?`,
+      answer: `Every lesson in ${group.title} includes editable Web Worker code examples, common mistakes, and randomized 5-question recall drills that automatically feed missed items into your Spaced Revision queue.`,
+    },
+  ];
   const relatedBlogPosts = getBlogPostsForLessonSlugs(
     group.topics.map((t) => t.slug)
   );
@@ -82,13 +100,14 @@ export default async function GroupHubPage({ params }: GroupPageProps) {
     ]),
     buildCollectionPageSchema({
       name: group.title,
-      description: stripMarkdownPlainText(group.description),
+      description: cleanGroupDesc,
       pathname: href,
       itemUrls: group.topics.map((topic) => ({
-        name: topic.title,
+        name: stripMarkdownPlainText(topic.title),
         pathname: getTopicHref(topic),
       })),
     }),
+    buildFaqSchema(groupFaqs),
   ];
 
   return (
@@ -202,6 +221,35 @@ export default async function GroupHubPage({ params }: GroupPageProps) {
             </div>
           </section>
         ) : null}
+
+        <section
+          id="faq"
+          aria-labelledby="group-faq-heading"
+          className="space-y-3 border-t border-border pt-6"
+        >
+          <h2
+            id="group-faq-heading"
+            className="text-base font-semibold tracking-tight text-foreground"
+          >
+            Frequently Asked Questions about {group.title}
+          </h2>
+          <div className="space-y-2">
+            {groupFaqs.map((faq) => (
+              <details
+                key={faq.question}
+                className="group rounded-md border border-border bg-surface p-3.5"
+              >
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-xs font-semibold text-foreground select-none sm:text-sm">
+                  <span>{faq.question}</span>
+                  <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-150 group-open:rotate-180 motion-reduce:transition-none" />
+                </summary>
+                <p className="mt-2 border-t border-border/60 pt-2 text-xs leading-relaxed text-muted-foreground sm:text-[13px]">
+                  {faq.answer}
+                </p>
+              </details>
+            ))}
+          </div>
+        </section>
 
         <nav
           aria-label="Concept group navigation"
