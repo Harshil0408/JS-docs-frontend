@@ -61,7 +61,7 @@ export function BrandLogo({
             TEXT_SIZE[size]
           )}
         >
-          Mastery <span className="text-[#0D9488] dark:text-accent">Lab</span>
+          Mastery <span className="text-accent">Lab</span>
         </span>
       ) : null}
     </span>

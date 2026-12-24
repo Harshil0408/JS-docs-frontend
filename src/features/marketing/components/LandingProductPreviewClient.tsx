@@ -179,7 +179,7 @@ export function LandingProductPreviewClient({
               </div>
               <div className="space-y-1 rounded-sm border border-border bg-surface p-2.5">
                 <div>score -&gt; undefined (var binding initialized)</div>
-                <div className="text-amber-600 dark:text-amber-400">
+                <div className="text-amber-700 dark:text-amber-400">
                   bonus -&gt; &lt;uninitialized TDZ&gt; (let binding)
                 </div>
                 <div>applyBonus() -&gt; fn reference hoisted</div>
